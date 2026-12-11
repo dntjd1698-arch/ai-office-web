@@ -532,7 +532,14 @@
       log.appendChild(renderItem(item));
     });
     // 처음 여는 화면과 바닥 근처에 있을 때는 최신 대화가 보이게 내린다.
-    if (forceBottom || nearBottom) log.scrollTop = log.scrollHeight;
+    // 탭을 막 열어 레이아웃이 아직 계산되지 않았을 수 있어 다음 프레임에 맞춘다.
+    if (forceBottom || nearBottom) {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          log.scrollTop = log.scrollHeight;
+        });
+      });
+    }
   }
 
   function renderItem(item) {
