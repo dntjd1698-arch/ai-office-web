@@ -1,7 +1,7 @@
 /* AI 비서실 대시보드
  * - Google 로그인 게이트, 세션 토큰은 sessionStorage에만 둔다.
- * - 탭 1(비서실 지시): 대상 선택 -> 1회 질문, 25초 폴링, 화면에 띄우면 즉시 ack.
- * - 탭 2(에이전트 채팅방): 28초 피드 동기화, 말풍선 대화, 정리/되돌리기는 화면에서만.
+ * - 탭 1(비서실 지시): 대상(피과장·뮤대리·듀주임) 선택 -> 1회 질문, 25초 폴링, 화면에 띄우면 즉시 ack.
+ * - 탭 2(에이전트 채팅방): 28초 피드 동기화, 말풍선 대화, 자동 회의 참여 AI 선택(2명/3명).
  * - 프런트엔드에는 비밀값이 없다(config.js의 클라이언트 ID·릴레이 주소뿐).
  */
 (function () {
@@ -14,19 +14,44 @@
   var STORE_KEYS = {
     session: "aiOffice.session",
     turns: "aiOffice.meetingTurns",
+    members: "aiOffice.meetingMembers",
     hidden: "aiOffice.hiddenIds",
     office: "aiOffice.officeItems",
   };
   var OFFICE_POLL_MS = 25000; // 25초
   var CHAT_POLL_MS = 28000; // 28초
-  var TURN_CHOICES = [4, 6, 8];
+  // 1회 질문 대상: 화면 값 -> 서버 source / 이름표 / 기다리는 시간 안내
+  var TARGETS = {
+    pickle: { source: "pickle", label: "피과장", wait: "피과장(5분)" },
+    muse: { source: "web", label: "뮤대리", wait: "뮤대리(60초)" },
+    duet: { source: "duet", label: "듀주임", wait: "듀주임" },
+  };
+  // 말하는 AI: 서버 source -> 말풍선 class / 이름표 / 아바타
+  var SPEAKERS = {
+    "agent-room": { key: "muse", label: "뮤대리", avatar: "🎵" },
+    web: { key: "muse", label: "뮤대리", avatar: "🎵" },
+    pickle: { key: "pickle", label: "피과장", avatar: "🥒" },
+    duet: { key: "duet", label: "듀주임", avatar: "🎼" },
+  };
+  var MEMBERS = [
+    { source: "agent-room", avatar: "🎵", label: "뮤대리" },
+    { source: "pickle", avatar: "🥒", label: "피과장" },
+    { source: "duet", avatar: "🎼", label: "듀주임" },
+  ];
+  var DEFAULT_MEMBERS = ["agent-room", "pickle", "duet"];
+  // 2인 회의는 예전 그대로 4/6/8턴, 3인 회의는 3/6/9턴
+  var TURN_CHOICES_TWO = [4, 6, 8];
+  var TURN_CHOICES_THREE = [3, 6, 9];
+  var DEFAULT_TURNS = 6;
   var HEADER_RE = /^\[자동 회의 (\d+)\/(\d+)\]\s*주제:\s*([^\n]*)(?:\n+([\s\S]*))?$/;
 
   var state = {
     session: null,
     tab: "office",
     mode: "once",
-    turns: 4,
+    turns: DEFAULT_TURNS,
+    members: DEFAULT_MEMBERS.slice(),
+    hintTimer: null,
     hidden: new Set(),
     officeItems: [],
     lastItems: [],
@@ -45,6 +70,26 @@
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
     });
+  }
+
+  function speakerOf(source) {
+    return SPEAKERS[source] || SPEAKERS["agent-room"];
+  }
+
+  function targetOf(value) {
+    return TARGETS[value] || TARGETS.pickle;
+  }
+
+  function selectedMembers() {
+    return MEMBERS.filter(function (member) {
+      return state.members.indexOf(member.source) !== -1;
+    }).map(function (member) {
+      return member.source;
+    });
+  }
+
+  function turnChoices() {
+    return selectedMembers().length >= 3 ? TURN_CHOICES_THREE : TURN_CHOICES_TWO;
   }
 
   function firstLine(text) {
@@ -271,8 +316,10 @@
     el("tidy-btn").hidden = state.hidden.size > 0;
     el("restore-btn").hidden = state.hidden.size === 0;
 
+    var savedMembers = readJSON(STORE_KEYS.members);
+    setMembers(Array.isArray(savedMembers) ? savedMembers : DEFAULT_MEMBERS, true);
     var savedTurns = Number(sessionStorage.getItem(STORE_KEYS.turns));
-    setTurns(TURN_CHOICES.indexOf(savedTurns) !== -1 ? savedTurns : 4, true);
+    setTurns(savedTurns || DEFAULT_TURNS, true);
     setMode("once", true);
     renderOffice();
     updateOfficeStatus();
@@ -342,8 +389,8 @@
     }
     list.innerHTML = state.officeItems
       .map(function (entry) {
-        var target = entry.target === "muse" ? "muse" : "pickle";
-        var targetLabel = target === "muse" ? "뮤대리" : "피과장";
+        var target = targetOf(entry.target);
+        var targetLabel = target.label;
         var body = parseMessage(entry.message).topic || entry.message;
         var stateTag =
           entry.status === "done"
@@ -356,7 +403,7 @@
         return (
           '<li class="office-item">' +
           '<div class="meta">' +
-          '<span class="tag ' + target + '">' + targetLabel + "</span>" +
+          '<span class="tag ' + (entry.target === "duet" ? "duet" : entry.target === "muse" ? "muse" : "pickle") + '">' + targetLabel + "</span>" +
           stateTag +
           "<span>" + esc(formatTime(entry.created_at)) + " 보냄</span>" +
           "</div>" +
@@ -385,8 +432,7 @@
     }
     var oldest = waiting[waiting.length - 1];
     node.classList.add("waiting");
-    node.textContent =
-      "다음 답변을 기다려요 · " + (oldest.target === "muse" ? "뮤대리(60초)" : "피과장(5분)");
+    node.textContent = "다음 답변을 기다려요 · " + targetOf(oldest.target).wait;
   }
 
   function sendOffice() {
@@ -396,7 +442,8 @@
       input.focus();
       return;
     }
-    var target = el("office-target").value === "muse" ? "muse" : "pickle";
+    var choice = el("office-target").value;
+    var target = TARGETS[choice] ? choice : "pickle";
     var button = el("office-send");
     button.disabled = true;
     updateOfficeStatus();
@@ -405,7 +452,7 @@
       body: {
         message: text,
         meeting_turns: 1,
-        source: target === "pickle" ? "pickle" : "web",
+        source: targetOf(target).source,
       },
     })
       .then(function (data) {
@@ -523,7 +570,8 @@
     node.classList.add("waiting");
     node.textContent =
       "다음 답변을 기다려요" +
-      (latest.meeting_id ? " · 회의 " + latest.turn_index + "/" + latest.max_turns : "");
+      (latest.meeting_id ? " · 회의 " + latest.turn_index + "/" + latest.max_turns : "") +
+      " · " + speakerOf(latest.source).label + " 차례";
   }
 
   function renderChat(items, forceBottom) {
@@ -563,12 +611,11 @@
     var max = Number(item.max_turns || 1);
     var parsed = parseMessage(item.message);
     var chip = meeting ? "회의 " + turn + "/" + max : null;
+    var speaker = speakerOf(item.source);
 
     if (meeting && turn >= 2) {
       // 2턴 이후 중계문은 노란 말풍선 대신 가운데 한 줄 배지로 접는다.
-      fragment.appendChild(
-        relayBadge(turn, max, item.source === "pickle" ? "피과장" : "뮤대리")
-      );
+      fragment.appendChild(relayBadge(turn, max, speaker.label));
     } else {
       fragment.appendChild(
         bubble({
@@ -583,12 +630,12 @@
     }
 
     if (item.reply) {
-      var partner = item.source === "pickle" ? "pickle" : "muse";
       fragment.appendChild(
         bubble({
           mine: false,
-          who: partner,
-          name: partner === "pickle" ? "피과장" : "뮤대리",
+          who: speaker.key,
+          avatar: speaker.avatar,
+          name: speaker.label,
           text: item.reply,
           chip: chip,
           at: item.replied_at || item.created_at,
@@ -601,7 +648,7 @@
   function bubble(options) {
     var node = document.createElement("div");
     node.className = "msg " + (options.mine ? "me" : "them") + " " + options.who;
-    var avatar = options.who === "me" ? "🙋" : options.who === "pickle" ? "🥒" : "🎵";
+    var avatar = options.avatar || (options.mine ? "🙋" : "🎵");
     node.innerHTML =
       '<div class="avatar" aria-hidden="true">' + avatar + "</div>" +
       '<div class="body">' +
@@ -637,7 +684,12 @@
     button.disabled = true;
     var body =
       state.mode === "meeting"
-        ? { message: text, meeting_turns: state.turns, topic: firstLine(text) }
+        ? {
+            message: text,
+            meeting_turns: state.turns,
+            topic: firstLine(text),
+            participants: selectedMembers(),
+          }
         : { message: text, meeting_turns: 1, source: "web" };
 
     api("/api/muse-chat/send", { method: "POST", body: body })
@@ -684,31 +736,105 @@
     el("mode-once").classList.toggle("active", state.mode === "once");
     el("mode-meeting").classList.toggle("active", state.mode === "meeting");
     el("turn-pills").hidden = state.mode !== "meeting";
+    el("members").hidden = state.mode !== "meeting";
     updateComposerHint();
     if (!silent) el("chat-input").focus();
   }
 
-  function setTurns(turns, silent) {
-    var value = Number(turns);
-    state.turns = TURN_CHOICES.indexOf(value) !== -1 ? value : 4;
-    if (!silent) writeJSON(STORE_KEYS.turns, state.turns);
-    Array.prototype.forEach.call(document.querySelectorAll("#turn-pills .pill"), function (button) {
-      button.classList.toggle("active", Number(button.dataset.turns) === state.turns);
+  function renderTurnPills() {
+    el("turn-pills").innerHTML = turnChoices()
+      .map(function (value) {
+        return (
+          '<button type="button" class="pill' +
+          (value === state.turns ? " active" : "") +
+          '" data-turns="' +
+          value +
+          '">' +
+          value +
+          "턴</button>"
+        );
+      })
+      .join("");
+  }
+
+  function renderMembers() {
+    Array.prototype.forEach.call(document.querySelectorAll("#members .member"), function (label) {
+      var input = label.querySelector("input");
+      if (!input) return;
+      var on = state.members.indexOf(input.value) !== -1;
+      input.checked = on;
+      label.classList.toggle("on", on);
     });
+  }
+
+  function setMembers(list, silent) {
+    var wanted = Array.isArray(list) ? list : [];
+    var picked = MEMBERS.filter(function (member) {
+      return wanted.indexOf(member.source) !== -1;
+    }).map(function (member) {
+      return member.source;
+    });
+    // 두 명 미만이면 기본 3인으로 돌아간다(회의는 최소 2명).
+    state.members = picked.length >= 2 ? picked : DEFAULT_MEMBERS.slice();
+    renderMembers();
+    if (turnChoices().indexOf(state.turns) === -1) state.turns = DEFAULT_TURNS;
+    renderTurnPills();
+    if (!silent) writeJSON(STORE_KEYS.members, state.members);
     updateComposerHint();
+  }
+
+  function setTurns(turns, silent) {
+    var choices = turnChoices();
+    var value = Number(turns);
+    state.turns = choices.indexOf(value) !== -1 ? value : DEFAULT_TURNS;
+    if (!silent) {
+      try {
+        sessionStorage.setItem(STORE_KEYS.turns, String(state.turns));
+      } catch (error) {
+        /* ignore */
+      }
+    }
+    renderTurnPills();
+    updateComposerHint();
+  }
+
+  function toggleMember(source, checked) {
+    var next = state.members.slice();
+    var index = next.indexOf(source);
+    if (checked && index === -1) next.push(source);
+    if (!checked && index !== -1) next.splice(index, 1);
+    if (next.length < 2) {
+      renderMembers();
+      flashHint("회의는 두 명 이상 참여해야 해요.");
+      return;
+    }
+    setMembers(next);
+  }
+
+  function flashHint(text) {
+    var hint = el("mode-hint");
+    hint.textContent = text;
+    if (state.hintTimer) clearTimeout(state.hintTimer);
+    state.hintTimer = setTimeout(function () {
+      state.hintTimer = null;
+      updateComposerHint();
+    }, 2600);
   }
 
   function updateComposerHint() {
     var hint = el("mode-hint");
     var input = el("chat-input");
     if (state.mode === "meeting") {
-      var order =
-        state.turns === 4
-          ? "뮤대리 → 피과장 → 뮤대리 → 피과장"
-          : state.turns === 6
-          ? "뮤대리 → 피과장 → 뮤대리 → 피과장 → 뮤대리 → 피과장"
-          : "뮤대리 → 피과장 … 여덟 번";
-      hint.textContent = state.turns + "턴 회의예요. " + order + " 순서로 답하고, 마지막 턴이 끝나면 멈춰요.";
+      var order = selectedMembers()
+        .map(function (source) {
+          return speakerOf(source).label;
+        })
+        .join(" → ");
+      hint.textContent =
+        state.turns +
+        "턴 회의예요. " +
+        order +
+        " 순서로 돌아가며 답하고, 마지막 턴이 끝나면 멈춰요.";
       input.placeholder = "회의 주제를 적어주세요 (" + state.turns + "턴)";
     } else {
       hint.textContent = "한 번만 물어보고 답을 받아요.";
@@ -754,12 +880,18 @@
     el("mode-meeting").addEventListener("click", function () {
       setMode("meeting");
     });
-    Array.prototype.forEach.call(document.querySelectorAll("#turn-pills .pill"), function (button) {
-      button.addEventListener("click", function () {
-        setTurns(button.dataset.turns);
-      });
+    // 알약은 참여 인원에 따라 다시 그리므로 위임으로 받는다.
+    el("turn-pills").addEventListener("click", function (event) {
+      var button = event.target.closest(".pill");
+      if (!button) return;
+      setTurns(button.dataset.turns);
     });
 
+    el("members").addEventListener("change", function (event) {
+      var input = event.target;
+      if (!input || input.type !== "checkbox") return;
+      toggleMember(input.value, input.checked);
+    });
     el("chat-send").addEventListener("click", sendChat);
     el("chat-input").addEventListener("input", function (event) {
       autoGrow(event.target);

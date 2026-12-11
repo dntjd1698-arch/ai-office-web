@@ -6,6 +6,9 @@
   --mint-strong: #2f8f5b;
   --lilac: #ece5ff;
   --lilac-strong: #6f4fd0;
+  --duet: #ffe6d9;
+  --duet-strong: #b4551f;
+  --duet-ink: #45230f;
   --ink: #17171b;
   --muted: #6b6b76;
   --line: #e6e6ec;
@@ -207,6 +210,7 @@ button { cursor: pointer; }
 }
 .tag.pickle { background: var(--mint); color: #1f6a44; }
 .tag.muse { background: var(--lilac); color: #4f37a1; }
+.tag.duet { background: var(--duet); color: #8a3d16; }
 .tag.done { background: #e8f6ee; color: #237a4c; }
 .tag.waiting { background: #fff4cc; color: #7a5c00; }
 .office-item .a {
@@ -265,6 +269,7 @@ button { cursor: pointer; }
 }
 .msg.muse .avatar { background: var(--lilac); border-color: #ded5fb; }
 .msg.pickle .avatar { background: var(--mint); border-color: #c3ecd3; }
+.msg.duet .avatar { background: var(--duet); border-color: #f5cbb6; }
 .msg.me .avatar { background: var(--yellow); border-color: #ecd400; }
 
 .msg .body { max-width: 78%; display: flex; flex-direction: column; gap: 4px; }
@@ -297,6 +302,7 @@ button { cursor: pointer; }
 .msg.me .bubble { background: var(--yellow); color: var(--yellow-ink); border-top-right-radius: 4px; }
 .msg.muse .bubble { background: var(--lilac); color: #241a45; border-top-left-radius: 4px; }
 .msg.pickle .bubble { background: var(--mint); color: #123a28; border-top-left-radius: 4px; }
+.msg.duet .bubble { background: var(--duet); color: var(--duet-ink); border-top-left-radius: 4px; }
 .time { font-size: 10.5px; color: #9a9aa5; padding: 0 2px; }
 
 .relay-badge {
@@ -337,6 +343,30 @@ button { cursor: pointer; }
   font-weight: 700;
 }
 .pills { display: flex; gap: 8px; margin: 0 0 8px; }
+
+/* 회의 참여 AI 선택 — 참여 인원에 따라 턴 알약도 바뀐다 */
+.members { display: flex; gap: 6px; margin: 0 0 8px; flex-wrap: wrap; }
+.member {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 11px 6px 9px;
+  font-size: 12.5px;
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.member input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
+.member .member-face { font-size: 13px; line-height: 1; }
+.member.on { color: var(--ink); font-weight: 700; border-color: #cfcfdb; background: #f4f4f8; }
+.member.m-agent.on { background: var(--lilac); border-color: #ded5fb; }
+.member.m-pickle.on { background: var(--mint); border-color: #c3ecd3; }
+.member.m-duet.on { background: var(--duet); border-color: #f5cbb6; }
+.member:focus-within { outline: 2px solid #9d9dae; outline-offset: 2px; }
 .pill {
   border: 1px solid var(--line);
   background: #fff;
