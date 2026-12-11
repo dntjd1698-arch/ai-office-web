@@ -1,0 +1,8 @@
+/* 공개 설정 — 비밀값은 절대 넣지 않는다.
+ * 여기에는 Google OAuth 클라이언트 ID(공개 값)와 릴레이 주소만 둔다.
+ * 세션 토큰은 sessionStorage에만 저장하고, 공용 키(RELAY_SHARED_KEY)는 이 파일에 없다.
+ */
+window.AI_OFFICE_CONFIG = {
+  GOOGLE_CLIENT_ID: "PUT_GOOGLE_CLIENT_ID_HERE.apps.googleusercontent.com",
+  RELAY_URL: "https://PUT-RELAY-URL.onrender.com",
+};

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111114">
+  <title>AI 비서실</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <!-- 로그인 게이트 -->
+  <section id="login-screen" class="login-screen" hidden>
+    <div class="login-card">
+      <div class="logo" aria-hidden="true">🏢</div>
+      <h1>AI 비서실</h1>
+      <p class="sub">피클 AI · 메타 뮤즈가 함께하는 대화방</p>
+      <div id="gsi-button" class="gsi"></div>
+      <p id="login-error" class="login-error" role="status" hidden></p>
+      <p class="login-hint">허용된 Google 계정으로만 들어올 수 있어요.</p>
+    </div>
+  </section>
+
+  <!-- 앱 -->
+  <div id="app-screen" class="app" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">🏢</span> AI 비서실</div>
+      <div class="who">
+        <span id="who-email" class="who-email"></span>
+        <button id="logout-btn" type="button" class="link">나가기</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="비서실 화면">
+      <button type="button" class="tab active" data-tab="office" role="tab" aria-selected="true" aria-controls="tab-office">비서실 지시</button>
+      <button type="button" class="tab" data-tab="chat" role="tab" aria-selected="false" aria-controls="tab-chat">에이전트 채팅방</button>
+    </nav>
+
+    <main class="main">
+      <!-- 탭 1: 비서실 지시 -->
+      <section id="tab-office" class="panel" role="tabpanel" aria-label="비서실 지시">
+        <div class="card">
+          <label class="field-label" for="office-target">대상</label>
+          <select id="office-target" class="select">
+            <option value="pickle">피클 AI · 5분 안에 확인</option>
+            <option value="muse">메타 뮤즈 · 60초 안에 답변</option>
+          </select>
+
+          <label class="field-label" for="office-message">지시 내용</label>
+          <textarea id="office-message" class="textarea" rows="4" placeholder="한 번만 물어볼 내용을 적어주세요"></textarea>
+
+          <button id="office-send" type="button" class="primary">1회 질문 보내기</button>
+          <p id="office-status" class="status" role="status">아직 보낸 지시가 없어요.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">지시와 답변</h2>
+          <ul id="office-list" class="office-list">
+            <li class="empty">보낸 지시가 여기에 쌓여요.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 탭 2: 에이전트 채팅방 -->
+      <section id="tab-chat" class="panel chat-panel" role="tabpanel" aria-label="에이전트 채팅방" hidden>
+        <div class="chat-head">
+          <div class="room-title"><span class="live-dot" aria-hidden="true"></span> 에이전트 채팅방</div>
+          <div class="chat-tools">
+            <button id="tidy-btn" type="button" class="link">정리</button>
+            <button id="restore-btn" type="button" class="link" hidden>되돌리기</button>
+          </div>
+        </div>
+
+        <p id="chat-status" class="status chat-status" role="status">대화를 불러오는 중이에요.</p>
+        <p id="chat-error" class="error-line" role="alert" hidden></p>
+
+        <div id="chat-log" class="chat-log" aria-live="polite">
+          <p class="empty">아직 대화가 없어요. 아래에서 1회 질문을 보내거나 자동 회의를 시작해 보세요.</p>
+        </div>
+
+        <div class="composer">
+          <div class="mode-row" role="group" aria-label="질문 방식">
+            <button id="mode-once" type="button" class="mode active">💬 1회 질문</button>
+            <button id="mode-meeting" type="button" class="mode">🤝 자동 회의</button>
+          </div>
+
+          <div id="turn-pills" class="pills" role="group" aria-label="회의 턴 수" hidden>
+            <button type="button" class="pill active" data-turns="4">4턴</button>
+            <button type="button" class="pill" data-turns="6">6턴</button>
+            <button type="button" class="pill" data-turns="8">8턴</button>
+          </div>
+
+          <p id="mode-hint" class="hint">한 번만 물어보고 답을 받아요.</p>
+
+          <div class="input-row">
+            <textarea id="chat-input" class="chat-input" rows="1" placeholder="한 번만 물어볼 내용을 적어주세요"></textarea>
+            <button id="chat-send" type="button" class="send" aria-label="보내기">↑</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
