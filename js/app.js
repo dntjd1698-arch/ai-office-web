@@ -574,7 +574,7 @@
         bubble({
           mine: true,
           who: "me",
-          name: "나",
+          name: "사장님",
           text: meeting ? parsed.topic : parsed.text,
           chip: chip,
           at: item.created_at,
