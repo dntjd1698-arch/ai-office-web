@@ -343,7 +343,7 @@
     list.innerHTML = state.officeItems
       .map(function (entry) {
         var target = entry.target === "muse" ? "muse" : "pickle";
-        var targetLabel = target === "muse" ? "메타 뮤즈" : "피클 AI";
+        var targetLabel = target === "muse" ? "뮤대리" : "피과장";
         var body = parseMessage(entry.message).topic || entry.message;
         var stateTag =
           entry.status === "done"
@@ -386,7 +386,7 @@
     var oldest = waiting[waiting.length - 1];
     node.classList.add("waiting");
     node.textContent =
-      "다음 답변을 기다려요 · " + (oldest.target === "muse" ? "메타 뮤즈(60초)" : "피클 AI(5분)");
+      "다음 답변을 기다려요 · " + (oldest.target === "muse" ? "뮤대리(60초)" : "피과장(5분)");
   }
 
   function sendOffice() {
@@ -567,7 +567,7 @@
     if (meeting && turn >= 2) {
       // 2턴 이후 중계문은 노란 말풍선 대신 가운데 한 줄 배지로 접는다.
       fragment.appendChild(
-        relayBadge(turn, max, item.source === "pickle" ? "피클AI" : "메타 뮤즈")
+        relayBadge(turn, max, item.source === "pickle" ? "피과장" : "뮤대리")
       );
     } else {
       fragment.appendChild(
@@ -588,7 +588,7 @@
         bubble({
           mine: false,
           who: partner,
-          name: partner === "pickle" ? "피클 AI" : "메타 뮤즈",
+          name: partner === "pickle" ? "피과장" : "뮤대리",
           text: item.reply,
           chip: chip,
           at: item.replied_at || item.created_at,
@@ -704,10 +704,10 @@
     if (state.mode === "meeting") {
       var order =
         state.turns === 4
-          ? "뮤즈 → 피클 → 뮤즈 → 피클"
+          ? "뮤대리 → 피과장 → 뮤대리 → 피과장"
           : state.turns === 6
-          ? "뮤즈 → 피클 → 뮤즈 → 피클 → 뮤즈 → 피클"
-          : "뮤즈 → 피클 … 여덟 번";
+          ? "뮤대리 → 피과장 → 뮤대리 → 피과장 → 뮤대리 → 피과장"
+          : "뮤대리 → 피과장 … 여덟 번";
       hint.textContent = state.turns + "턴 회의예요. " + order + " 순서로 답하고, 마지막 턴이 끝나면 멈춰요.";
       input.placeholder = "회의 주제를 적어주세요 (" + state.turns + "턴)";
     } else {
