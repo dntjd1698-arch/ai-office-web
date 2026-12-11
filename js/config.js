@@ -3,6 +3,6 @@
  * 세션 토큰은 sessionStorage에만 저장하고, 공용 키(RELAY_SHARED_KEY)는 이 파일에 없다.
  */
 window.AI_OFFICE_CONFIG = {
-  GOOGLE_CLIENT_ID: "PUT_GOOGLE_CLIENT_ID_HERE.apps.googleusercontent.com",
+  GOOGLE_CLIENT_ID: "88308198210-a991ldhq8b1t7qgikqnrk79hal96705t.apps.googleusercontent.com",
   RELAY_URL: "https://PUT-RELAY-URL.onrender.com",
 };
