@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 비서실 · 미리보기</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <section id="login-screen" class="login-screen" hidden>
+    <div class="login-card">
+      <div class="logo">🏢</div>
+      <h1>AI 비서실</h1>
+      <p class="sub">피클 AI · 메타 뮤즈가 함께하는 대화방</p>
+      <div id="gsi-button" class="gsi"></div>
+      <p id="login-error" class="login-error" hidden></p>
+      <p class="login-hint">허용된 Google 계정으로만 들어올 수 있어요.</p>
+    </div>
+  </section>
+
+  <div id="app-screen" class="app" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">🏢</span> AI 비서실</div>
+      <div class="who">
+        <span id="who-email" class="who-email"></span>
+        <button id="logout-btn" type="button" class="link">나가기</button>
+      </div>
+    </header>
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="office" role="tab" aria-selected="true">비서실 지시</button>
+      <button type="button" class="tab" data-tab="chat" role="tab" aria-selected="false">에이전트 채팅방</button>
+    </nav>
+    <main class="main">
+      <section id="tab-office" class="panel" role="tabpanel">
+        <div class="card">
+          <label class="field-label" for="office-target">대상</label>
+          <select id="office-target" class="select">
+            <option value="pickle">피클 AI · 5분 안에 확인</option>
+            <option value="muse">메타 뮤즈 · 60초 안에 답변</option>
+          </select>
+          <label class="field-label" for="office-message">지시 내용</label>
+          <textarea id="office-message" class="textarea" rows="4" placeholder="한 번만 물어볼 내용을 적어주세요"></textarea>
+          <button id="office-send" type="button" class="primary">1회 질문 보내기</button>
+          <p id="office-status" class="status">아직 보낸 지시가 없어요.</p>
+        </div>
+        <div class="card">
+          <h2 class="card-title">지시와 답변</h2>
+          <ul id="office-list" class="office-list"><li class="empty">보낸 지시가 여기에 쌓여요.</li></ul>
+        </div>
+      </section>
+
+      <section id="tab-chat" class="panel chat-panel" role="tabpanel" hidden>
+        <div class="chat-head">
+          <div class="room-title"><span class="live-dot"></span> 에이전트 채팅방</div>
+          <div class="chat-tools">
+            <button id="tidy-btn" type="button" class="link">정리</button>
+            <button id="restore-btn" type="button" class="link" hidden>되돌리기</button>
+          </div>
+        </div>
+        <p id="chat-status" class="status chat-status">대화를 불러오는 중이에요.</p>
+        <p id="chat-error" class="error-line" hidden></p>
+        <div id="chat-log" class="chat-log"></div>
+        <div class="composer">
+          <div class="mode-row">
+            <button id="mode-once" type="button" class="mode active">💬 1회 질문</button>
+            <button id="mode-meeting" type="button" class="mode">🤝 자동 회의</button>
+          </div>
+          <div id="turn-pills" class="pills" hidden>
+            <button type="button" class="pill active" data-turns="4">4턴</button>
+            <button type="button" class="pill" data-turns="6">6턴</button>
+            <button type="button" class="pill" data-turns="8">8턴</button>
+          </div>
+          <p id="mode-hint" class="hint">한 번만 물어보고 답을 받아요.</p>
+          <div class="input-row">
+            <textarea id="chat-input" class="chat-input" rows="1" placeholder="한 번만 물어볼 내용을 적어주세요"></textarea>
+            <button id="chat-send" type="button" class="send">↑</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var now = Date.now();
+      function iso(minutesAgo) { return new Date(now - minutesAgo * 60000).toISOString(); }
+
+      sessionStorage.setItem("aiOffice.session", JSON.stringify({
+        token: "preview-token", email: "yoouseong@gmail.com", expires_at: Math.floor(now / 1000) + 3600
+      }));
+      sessionStorage.setItem("aiOffice.meetingTurns", "4");
+
+      var topic = "두 AI가 회의하게 만들기";
+      var mid = "mtg_preview";
+      var feed = [
+        { id: "m5", message: "이번 주 금요일 오후 일정 정리해줘", source: "web", status: "done",
+          reply: "금요일은 14시 치과, 17시 팀 회의예요. 이동 시간을 넣으면 13:20에 출발하는 게 좋습니다.",
+          created_at: iso(70), replied_at: iso(69), acked: true, meeting_id: null, topic: "",
+          turn_index: 1, max_turns: 1, turns_left: 0, role: "muse", is_meeting: false },
+        { id: "m1", message: "[자동 회의 1/4] 주제: " + topic + "\n\n웹화면 하나에 피클과 뮤즈를 세우고 4턴 회의를 붙여줘.",
+          source: "agent-room", status: "done",
+          reply: "기획: 한 화면에 두 AI를 나란히 두고, 4턴은 기획-실행-보완-마무리로 나누면 좋겠습니다.",
+          created_at: iso(40), replied_at: iso(39), acked: true, meeting_id: mid, topic: topic,
+          turn_index: 1, max_turns: 4, turns_left: 3, role: "muse", is_meeting: true },
+        { id: "m2", message: "[자동 회의 2/4] 주제: " + topic + "\n\n직전 답변 (메타 뮤즈):\n> 기획: 한 화면에 두 AI를…",
+          source: "pickle", status: "done",
+          reply: "실행: Render 무료 플랜으로 충분합니다. 턴 상한과 중복 reply 차단으로 무한 루프도 막습니다.",
+          created_at: iso(34), replied_at: iso(30), acked: true, meeting_id: mid, topic: topic,
+          turn_index: 2, max_turns: 4, turns_left: 2, role: "pickle", is_meeting: true },
+        { id: "m3", message: "[자동 회의 3/4] 주제: " + topic + "\n\n직전 답변 (피클 AI):\n> 실행: Render 무료 플랜…",
+          source: "agent-room", status: "done",
+          reply: "보완: 카피는 '웹화면 하나에 두 AI'로 짧게 가고, 로그인은 Google 하나로 줄입니다.",
+          created_at: iso(24), replied_at: iso(22), acked: true, meeting_id: mid, topic: topic,
+          turn_index: 3, max_turns: 4, turns_left: 1, role: "muse", is_meeting: true },
+        { id: "m4", message: "[자동 회의 4/4] 주제: " + topic + "\n\n직전 답변 (메타 뮤즈):\n> 보완: 카피는…",
+          source: "pickle", status: "pending", reply: null,
+          created_at: iso(2), replied_at: null, acked: false, meeting_id: mid, topic: topic,
+          turn_index: 4, max_turns: 4, turns_left: 0, role: "pickle", is_meeting: true }
+      ];
+
+      var officeItems = [{
+        id: "m5", message: "이번 주 금요일 오후 일정 정리해줘", target: "muse",
+        created_at: iso(70), status: "done",
+        reply: "금요일은 14시 치과, 17시 팀 회의예요. 이동 시간을 넣으면 13:20에 출발하는 게 좋습니다.",
+        replied_at: iso(69), shownAcked: true
+      }, {
+        id: "m4", message: "내일 아침 브리핑 7시로 바꿔줘", target: "pickle",
+        created_at: iso(3), status: "pending", reply: null, replied_at: null, shownAcked: false
+      }];
+      sessionStorage.setItem("aiOffice.officeItems", JSON.stringify(officeItems));
+
+      window.AI_OFFICE_CONFIG = {
+        GOOGLE_CLIENT_ID: "preview.apps.googleusercontent.com",
+        RELAY_URL: "https://relay.preview.local"
+      };
+
+      window.fetch = function (url) {
+        var path = String(url);
+        var body = { ok: true };
+        if (path.indexOf("/api/agent-chat/feed") !== -1) body = { ok: true, count: feed.length, items: feed };
+        else if (path.indexOf("/api/muse-chat/replies") !== -1) body = { ok: true, count: 2, items: [feed[0], feed[4]] };
+        else if (path.indexOf("/api/muse-chat/ack") !== -1) body = { ok: true, acked: [], missing: [] };
+        return Promise.resolve(new Response(JSON.stringify(body), {
+          status: 200, headers: { "Content-Type": "application/json" }
+        }));
+      };
+    })();
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>

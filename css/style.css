@@ -19,6 +19,9 @@
 
 * { box-sizing: border-box; }
 
+/* hidden 속성이 display 규칙에 지지 않도록 한다(로그인/앱 화면 전환의 핵심) */
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   padding: 0;
