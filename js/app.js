@@ -31,6 +31,7 @@
     officeItems: [],
     lastItems: [],
     chatRendered: false,
+    chatNeedsBottom: true,
     officeTimer: null,
     chatTimer: null,
   };
@@ -300,7 +301,11 @@
     el("tab-office").hidden = tab !== "office";
     el("tab-chat").hidden = tab !== "chat";
     if (tab === "office") pollOffice();
-    else syncChat();
+    else {
+      // 채팅방을 열 때마다 최신 대화가 보이게 내린다.
+      state.chatNeedsBottom = true;
+      syncChat();
+    }
   }
 
   // ---------------------------------------------------------------- office
@@ -471,7 +476,8 @@
         var items = data.items || [];
         state.lastItems = items;
         el("chat-error").hidden = true;
-        renderChat(items, !state.chatRendered);
+        renderChat(items, state.chatNeedsBottom);
+        state.chatNeedsBottom = false;
         state.chatRendered = true;
         updateChatStatus(items);
         var toAck = items
