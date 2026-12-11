@@ -169,6 +169,14 @@
   function signOut(message) {
     state.session = null;
     removeKey(STORE_KEYS.session);
+    // 화면에만 두는 값들도 함께 비운다(다음 로그인에 남지 않게).
+    removeKey(STORE_KEYS.office);
+    removeKey(STORE_KEYS.hidden);
+    state.officeItems = [];
+    state.hidden = new Set();
+    state.lastItems = [];
+    state.chatRendered = false;
+    state.chatNeedsBottom = true;
     stopTimers();
     el("app-screen").hidden = true;
     el("login-screen").hidden = false;
