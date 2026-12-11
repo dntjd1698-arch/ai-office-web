@@ -30,6 +30,7 @@
     hidden: new Set(),
     officeItems: [],
     lastItems: [],
+    chatRendered: false,
     officeTimer: null,
     chatTimer: null,
   };
@@ -470,7 +471,8 @@
         var items = data.items || [];
         state.lastItems = items;
         el("chat-error").hidden = true;
-        renderChat(items);
+        renderChat(items, !state.chatRendered);
+        state.chatRendered = true;
         updateChatStatus(items);
         var toAck = items
           .filter(function (item) {
@@ -510,7 +512,7 @@
       (latest.meeting_id ? " · 회의 " + latest.turn_index + "/" + latest.max_turns : "");
   }
 
-  function renderChat(items) {
+  function renderChat(items, forceBottom) {
     var log = el("chat-log");
     var visible = items.filter(function (item) {
       return !state.hidden.has(item.id);
@@ -529,7 +531,8 @@
     visible.forEach(function (item) {
       log.appendChild(renderItem(item));
     });
-    if (nearBottom) log.scrollTop = log.scrollHeight;
+    // 처음 여는 화면과 바닥 근처에 있을 때는 최신 대화가 보이게 내린다.
+    if (forceBottom || nearBottom) log.scrollTop = log.scrollHeight;
   }
 
   function renderItem(item) {
