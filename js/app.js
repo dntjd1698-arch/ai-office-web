@@ -38,13 +38,13 @@
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
-  // 이 배열 순서가 곧 발화 순서다(기본값: 뮤대리 → 피과장 → 마사원).
+  // 이 배열 순서가 곧 발화 순서다(기본값: 피과장 → 뮤대리 → 마사원).
   var MEMBERS = [
-    { source: "agent-room", label: "뮤대리", avatar: "🎵" },
     { source: "pickle", label: "피과장", avatar: "🥒" },
+    { source: "agent-room", label: "뮤대리", avatar: "🎵" },
     { source: "manus", label: "마사원", avatar: "🤖" },
   ];
-  var DEFAULT_MEMBERS = ["agent-room", "pickle", "manus"];
+  var DEFAULT_MEMBERS = ["pickle", "agent-room", "manus"];
   var MIN_MEMBERS = 2;
   // 턴 수는 ‘비서 1인당 발화 횟수(회차)’로 고른다. 실제 meeting_turns = 회차 × 참여 인원.
   var ROUND_CHOICES = [1, 2, 3, 4];
