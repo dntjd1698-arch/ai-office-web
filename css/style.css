@@ -234,6 +234,8 @@ body { min-height: 100dvh; }
 .avi-duet { background: var(--duet); color: #4a2412; }
 
 /* 단체방 2x2 아바타 */
+/* 단체방 아바타 */
+.avi-team { background: linear-gradient(150deg, #32323a, #1e1e22); font-size: 25px; }
 .avi-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
