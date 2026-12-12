@@ -54,9 +54,12 @@
   var DEFAULT_MEMBERS = ["pickle", "agent-room", "manus"];
   var MIN_MEMBERS = 2;
   // 턴 수는 ‘비서 1인당 발화 횟수(회차)’로 고른다. 실제 meeting_turns = 회차 × 참여 인원.
-  var ROUND_CHOICES = [1, 2, 3, 4];
+  // 마지막 값 0 은 ‘무제한(결론 시 종료)’ — AI들이 합의하면 그 턴에서 끝나고, 아니면 서버 안전 상한(36턴)까지 이어진다.
+  var ROUND_CHOICES = [1, 2, 3, 4, 0];
   var DEFAULT_ROUNDS = 2;
-  var HEADER_RE = /^\[자동 회의 (\d+)\/(\d+)\]\s*주제:\s*([^\n]*)(?:\n+([\s\S]*))?$/;
+  var UNLIMITED_ROUNDS = 0;
+  // `[자동 회의 3/12] 주제: …` 와 `[자동 회의 3턴 · 무제한] 주제: …` 둘 다 읽는다.
+  var HEADER_RE = /^\[자동 회의 (\d+)(?:\/(\d+)|\s*턴\s*·\s*무제한)\]\s*주제:\s*([^\n]*)(?:\n+([\s\S]*))?$/;
 
   /* --------------------------------------------------------------- 방 정의 */
   var DIVISION_RULES = [
@@ -202,11 +205,17 @@
     });
   }
 
-  /* 회차(1~4) → 실제로 보내는 전체 턴 수(참여 인원 × 회차). 예: 3명 × 2회 = 6턴 */
+  /* 회차(1~4) → 실제로 보내는 전체 턴 수(참여 인원 × 회차). 예: 3명 × 2회 = 6턴 / 0 = 무제한 */
   function meetingTurns(rounds) {
+    var number = Number(rounds);
+    var value = turnChoices().indexOf(number) !== -1 ? number : state.rounds;
+    if (value === UNLIMITED_ROUNDS) return 0;
     var count = selectedMembers().length || MIN_MEMBERS;
-    var value = ROUND_CHOICES.indexOf(Number(rounds)) !== -1 ? Number(rounds) : state.rounds;
     return value * count;
+  }
+
+  function isUnlimited(rounds) {
+    return Number(rounds) === UNLIMITED_ROUNDS;
   }
 
   function turnChoices() {
@@ -214,8 +223,17 @@
   }
 
   function turnLabel(rounds) {
+    if (isUnlimited(rounds)) return "무제한 (결론 시 종료)";
     var count = selectedMembers().length || MIN_MEMBERS;
     return rounds + "회씩 (" + rounds * count + "턴)";
+  }
+
+  /* 회의 말풍선 배지: 무제한은 `회의 5/0` 처럼 보이지 않게 `회의 5턴 · 무제한` */
+  function meetingChip(item) {
+    if (!item || !item.meeting_id) return "";
+    var turn = Number(item.turn_index || 1);
+    if (item.unlimited) return "회의 " + turn + "턴 · 무제한";
+    return "회의 " + turn + "/" + Number(item.max_turns || 1);
   }
 
   function firstLine(text) {
@@ -309,7 +327,8 @@
     if (!match) return { text: text, topic: text, body: "" };
     return {
       turn: Number(match[1]),
-      max: Number(match[2]),
+      max: match[2] ? Number(match[2]) : 0,
+      unlimited: !match[2],
       topic: match[3].trim(),
       body: String(match[4] || "").trim(),
       text: match[3].trim(),
@@ -736,6 +755,9 @@
       var latest = items[items.length - 1];
       var speaker = speakerOf(latest.source);
       if (latest.meeting_id) {
+        if (latest.unlimited) {
+          return "🤝 회의 " + latest.turn_index + "턴 진행 중 (무제한) · " + speaker.label + " 차례";
+        }
         return "🤝 회의 " + latest.turn_index + "/" + latest.max_turns + " 진행 중 · " + speaker.label + " 차례";
       }
       return "⏳ " + speaker.label + " 답변을 기다리는 중" + (items.length > 1 ? " · " + items.length + "건" : "");
@@ -781,11 +803,52 @@
     return node;
   }
 
-  function relayPill(turn, max, label) {
+  function relayPill(turn, max, label, unlimited) {
     var node = document.createElement("div");
     node.className = "relay-pill";
-    node.textContent = "🤝 회의 " + turn + "/" + max + " · " + label + "에게 전달";
+    node.textContent = unlimited
+      ? "🤝 회의 " + turn + "턴 · 무제한 · " + label + "에게 전달"
+      : "🤝 회의 " + turn + "/" + max + " · " + label + "에게 전달";
     return node;
+  }
+
+  /* 무제한 회의 마지막 알약: 결론 도달 / 안전 상한 도달 */
+  function meetingEndPill(items) {
+    if (!items.length) return null;
+    var latest = items[items.length - 1];
+    if (!latest || !latest.meeting_id) return null;
+    var turns = items.filter(function (item) {
+      return item.meeting_id === latest.meeting_id;
+    });
+    if (!turns.length) return null;
+    var waiting = turns.some(function (item) {
+      return item.status === "pending" && !item.reply;
+    });
+    if (waiting) return null;
+    var concluded = null;
+    turns.forEach(function (item) {
+      if (item.concluded === true) concluded = item;
+    });
+    var text = "";
+    if (concluded) {
+      text = "✅ 회의 " + Number(concluded.turn_index || 1) + "턴 결론 완료";
+    } else if (latest.unlimited && latest.status === "done" && Number(latest.turns_left) === 0) {
+      text = "✅ 회의 " + Number(latest.turn_index || 1) + "턴 종료 (안전 상한)";
+    }
+    if (!text) return null;
+    var node = document.createElement("div");
+    node.className = "relay-pill meeting-end-pill";
+    node.textContent = text;
+    return node;
+  }
+
+  /* 무제한 회의 결론 턴의 답변에서는 `[회의 종료]` 표시를 빼고 알약으로 보여 준다. */
+  function replyText(item) {
+    var text = String((item && item.reply) || "");
+    if (item && item.concluded === true) {
+      text = text.replace(/\[\s*(?:회의\s*종료|결론\s*완료)\s*\]\s*$/g, "").trim();
+    }
+    return text;
   }
 
   function datePill(at) {
@@ -797,7 +860,7 @@
 
   function typingBubble(item) {
     var speaker = speakerOf(item.source);
-    var chip = item.meeting_id ? "회의 " + item.turn_index + "/" + item.max_turns : "";
+    var chip = meetingChip(item);
     var node = document.createElement("div");
     node.className = "msg them";
     node.innerHTML =
@@ -845,18 +908,21 @@
         var meeting = Boolean(item.meeting_id);
         var turn = Number(item.turn_index || 1);
         var max = Number(item.max_turns || 1);
-        var chip = meeting ? "회의 " + turn + "/" + max : "";
+        var unlimited = item.unlimited === true;
+        var chip = meetingChip(item);
         if (meeting && turn >= 2) {
-          log.appendChild(relayPill(turn, max, speakerOf(item.source).label));
+          log.appendChild(relayPill(turn, max, speakerOf(item.source).label, unlimited));
         } else {
           log.appendChild(myBubble(stripPrefix(parsed.topic) || parsed.text, chip, item.created_at));
         }
         if (item.reply) {
           log.appendChild(
-            themBubble(speakerOf(item.source), item.reply, chip, item.replied_at || item.created_at)
+            themBubble(speakerOf(item.source), replyText(item), chip, item.replied_at || item.created_at)
           );
         }
       });
+      var endPill = meetingEndPill(items);
+      if (endPill) log.appendChild(endPill);
       var pending = items.filter(function (item) {
         return item.status === "pending" && !item.reply;
       });
@@ -943,7 +1009,9 @@
     el("turn-row").innerHTML = turnChoices()
       .map(function (value) {
         return (
-          '<button type="button" class="opt turn-opt' + (value === state.rounds ? " is-on" : "") +
+          '<button type="button" class="opt turn-opt' +
+          (isUnlimited(value) ? " turn-opt-wide" : "") +
+          (value === state.rounds ? " is-on" : "") +
           '" data-rounds="' + value + '">' + esc(turnLabel(value)) + "</button>"
         );
       })
@@ -1109,6 +1177,7 @@
           topic: firstLine(outgoing),
           participants: selectedMembers(),
         };
+        if (isUnlimited(state.rounds)) body.unlimited = true;
       } else {
         body = { message: outgoing, meeting_turns: 1, source: state.target };
       }
@@ -1242,8 +1311,9 @@
         })
       : DEFAULT_MEMBERS.slice();
     if (state.members.length < 2) state.members = DEFAULT_MEMBERS.slice();
-    var savedRounds = Number(sessionStorage.getItem(STORE_KEYS.rounds));
-    state.rounds = ROUND_CHOICES.indexOf(savedRounds) !== -1 ? savedRounds : DEFAULT_ROUNDS;
+    var savedRoundsRaw = sessionStorage.getItem(STORE_KEYS.rounds);
+    var savedRounds = savedRoundsRaw === null || savedRoundsRaw === "" ? NaN : Number(savedRoundsRaw);
+    state.rounds = turnChoices().indexOf(savedRounds) !== -1 ? savedRounds : DEFAULT_ROUNDS;
     var savedMode = sessionStorage.getItem(STORE_KEYS.mode);
     state.mode = savedMode === "meeting" ? "meeting" : "once";
     var savedTarget = sessionStorage.getItem(STORE_KEYS.target);

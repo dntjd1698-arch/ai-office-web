@@ -713,6 +713,16 @@ body { min-height: 100dvh; }
   line-height: 1.4;
 }
 
+/* 무제한 회의 마무리: ✅ 회의 3턴 결론 완료 */
+.relay-pill.meeting-end-pill {
+  background: rgba(254, 229, 0, 0.14);
+  border: 1px solid rgba(254, 229, 0, 0.35);
+  color: var(--yellow);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+}
+
 .msg { display: flex; gap: 9px; margin: 9px 0; align-items: flex-start; }
 .msg.me { justify-content: flex-end; }
 .avi-sm { width: 34px; height: 34px; font-size: 17px; margin-top: 2px; }
@@ -1023,9 +1033,10 @@ body { min-height: 100dvh; }
   margin-left: 4px;
 }
 
-/* 턴 수는 ‘1회씩 (2턴)’처럼 라벨이 길어서 2×2로 놓는다. */
+/* 턴 수는 ‘1회씩 (2턴)’처럼 라벨이 길어서 2×2로 놓고, ‘무제한(결론 시 종료)’은 한 줄을 다 쓴다. */
 .opt-row#turn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .opt.turn-opt { justify-content: center; padding: 10px 8px; letter-spacing: -0.2px; }
+.opt.turn-opt.turn-opt-wide { grid-column: 1 / -1; }
 
 .menu-list { display: flex; flex-direction: column; gap: 6px; }
 .menu-item {
