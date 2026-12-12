@@ -3,19 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#0B132B">
   <meta name="color-scheme" content="dark">
-  <title>AI 비서실</title>
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <title>유노바 (YOUNOVA)</title>
+  <meta name="description" content="유노바(YOUNOVA) AI 비서실 — 영업부·경영지원부 2본부 5팀 6인과 함께하는 대화방">
+  <link rel="icon" type="image/svg+xml" href="assets/younova-mark.svg">
+  <link rel="apple-touch-icon" href="assets/younova-mark.svg">
+  <link rel="stylesheet" href="css/style.css?v=24">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <!-- 로그인 게이트 (기존과 동일: Google ID 토큰 -> /api/auth/google) -->
   <section id="login-screen" class="login-screen" hidden>
     <div class="login-card">
-      <div class="logo" aria-hidden="true">🏢</div>
-      <h1>AI 비서실</h1>
-      <p class="sub">피과장 · 뮤대리 · 마사원과 함께하는 대화방</p>
+      <div class="logo" aria-hidden="true">
+        <img src="assets/younova-mark.svg" alt="" width="64" height="64">
+      </div>
+      <h1>유노바 <span class="brand-en">YOUNOVA</span></h1>
+      <p class="slogan">매일의 기회를 당신의 궤도로</p>
+      <p class="sub">영업부 4인 · 경영지원부 2인이 함께하는 AI 비서실</p>
       <div id="gsi-button" class="gsi"></div>
       <p id="login-error" class="login-error" role="status" hidden></p>
       <p class="login-hint">허용된 Google 계정으로만 들어올 수 있어요.</p>
@@ -27,6 +33,10 @@
     <div class="viewport">
       <!-- ───────────────────────────── 화면 1: 채팅 목록 -->
       <section id="view-chat" class="view view-chat" aria-label="채팅">
+        <div class="brand-bar">
+          <img class="brand-wordmark" src="assets/younova-logo.svg" alt="YOUNOVA" width="139" height="34">
+          <span class="brand-slogan">매일의 기회를 당신의 궤도로</span>
+        </div>
         <header class="list-head">
           <h1 class="list-title">채팅</h1>
           <div class="head-actions">
@@ -49,7 +59,7 @@
         <div class="chips" id="list-chips" role="group" aria-label="채팅 필터">
           <button type="button" class="chip is-on" data-filter="all">전체</button>
           <button type="button" class="chip" data-filter="unread">안읽음 <span class="chip-badge" id="chip-unread" hidden>0</span></button>
-          <button type="button" class="chip" data-filter="division">사업부</button>
+          <button type="button" class="chip" data-filter="division">팀</button>
           <button type="button" class="chip" data-filter="dm">1:1</button>
           <button type="button" class="chip chip-plus" id="chip-plus" aria-label="채팅방 고르기">+</button>
         </div>
@@ -75,28 +85,26 @@
               <span class="me-name">유우성 사장님</span>
               <span class="me-sub" id="me-email">내 프로필</span>
             </span>
-            <span class="me-tag">사장님</span>
+            <span class="me-tag">사장 · CEO</span>
           </button>
 
-          <h2 class="section-title">직원 <b>4</b></h2>
+          <div class="org-hero">
+            <p class="org-eyebrow">YOUNOVA ORGANIZATION</p>
+            <p class="org-title">2본부 5팀 6인</p>
+            <p class="org-desc">영업부 4인 · 경영지원부 2인. 최종 의사결정은 유우성 사장님.</p>
+          </div>
+
+          <h2 class="section-title">영업부 <b>4</b></h2>
+          <p class="dept-note">총괄 피과장 · 영업부 회의는 이 4명만 참여해요.</p>
           <div class="people" id="people-list">
             <button type="button" class="person" data-room="pickle">
               <span class="avi avi-lg avi-photo avi-mint" aria-hidden="true">
                 <img src="assets/avatars/pickle.jpg" alt="" width="320" height="320" loading="lazy">
               </span>
               <span class="person-main">
-                <span class="person-name">피과장</span>
-                <span class="person-sub">피클 AI · 실행/총괄</span>
-              </span>
-              <span class="person-go" aria-hidden="true">채팅</span>
-            </button>
-            <button type="button" class="person" data-room="muse">
-              <span class="avi avi-lg avi-photo avi-lilac" aria-hidden="true">
-                <img src="assets/avatars/muse.jpg" alt="" width="320" height="320" loading="lazy">
-              </span>
-              <span class="person-main">
-                <span class="person-name">뮤대리</span>
-                <span class="person-sub">메타 뮤즈 · 전략/기획</span>
+                <span class="person-name">피과장 <span class="team-chip t1">영업1팀</span></span>
+                <span class="person-sub">공모전·이벤트·경품 응모 · 영업부 총괄</span>
+                <span class="person-tags"><span class="tag">Pickle AI</span><span class="tag">실행·총괄</span></span>
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
@@ -105,8 +113,20 @@
                 <img src="assets/avatars/gemini.jpg" alt="" width="320" height="320" loading="lazy">
               </span>
               <span class="person-main">
-                <span class="person-name">지주임</span>
-                <span class="person-sub">Gemini AI · 검색·팩트체크</span>
+                <span class="person-name">지주임 <span class="team-chip t2">영업2팀</span></span>
+                <span class="person-sub">로얄캐닌 영업·매장 프로모션·P4H 분석 · 1차 조사</span>
+                <span class="person-tags"><span class="tag">Gemini</span><span class="tag tag-paid">유료</span><span class="tag tag-on">웹검색 ON</span></span>
+              </span>
+              <span class="person-go" aria-hidden="true">채팅</span>
+            </button>
+            <button type="button" class="person" data-room="muse">
+              <span class="avi avi-lg avi-photo avi-lilac" aria-hidden="true">
+                <img src="assets/avatars/muse.jpg" alt="" width="320" height="320" loading="lazy">
+              </span>
+              <span class="person-main">
+                <span class="person-name">뮤대리 <span class="team-chip t3">영업3팀</span></span>
+                <span class="person-sub">꼬롱또롱 블로그·체험단·제휴 수익화 · 교차검증</span>
+                <span class="person-tags"><span class="tag">메타 뮤즈</span><span class="tag">전략·초안</span></span>
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
@@ -115,42 +135,86 @@
                 <img src="assets/avatars/manus.jpg" alt="" width="320" height="320" loading="lazy">
               </span>
               <span class="person-main">
-                <span class="person-name">마사원</span>
-                <span class="person-sub">Manus AI · 조사·분석·보고서</span>
+                <span class="person-name">마사원 <span class="team-chip t4">전 팀 서포트</span></span>
+                <span class="person-sub">전 팀 실행 지원·브라우저 보조 · 6항목 교차검증</span>
+                <span class="person-tags"><span class="tag">Manus AI</span><span class="tag">자료 정리</span></span>
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
           </div>
 
-          <h2 class="section-title">3대 사업부</h2>
-          <div class="divisions">
-            <button type="button" class="division d1" data-room="div1">
-              <span class="division-mark" aria-hidden="true">🎁</span>
-              <span class="division-main">
-                <span class="division-name">1사업부</span>
-                <span class="division-sub">공모전 · 이벤트 · 퀴즈 응모</span>
+          <h2 class="section-title">경영지원부 <b>2</b></h2>
+          <p class="dept-note">총괄 유우성 사장님 · 영업부 회의에는 참여하지 않아요(규칙 제9조).</p>
+          <div class="people">
+            <button type="button" class="person" data-room="finance">
+              <span class="avi avi-lg avi-photo avi-finance" aria-hidden="true">
+                <img src="assets/avatars/finance.jpg" alt="" width="320" height="320" loading="lazy">
               </span>
-              <span class="division-count" data-count="div1" hidden>0</span>
+              <span class="person-main">
+                <span class="person-name">제계장 <span class="team-chip t5">재무회계팀</span></span>
+                <span class="person-sub">영업1·3팀 수익 정산·장부 · 현금/현물·기프티콘 시가 구분</span>
+                <span class="person-tags"><span class="tag">Gemini</span><span class="tag tag-free">무료</span><span class="tag tag-off">웹검색 OFF</span></span>
+              </span>
+              <span class="person-go" aria-hidden="true">채팅</span>
             </button>
-            <button type="button" class="division d2" data-room="div2">
-              <span class="division-mark" aria-hidden="true">🐾</span>
-              <span class="division-main">
-                <span class="division-name">2사업부</span>
-                <span class="division-sub">로얄캐닌 아웃소싱 · 영업/마케팅</span>
+            <button type="button" class="person" data-room="hr">
+              <span class="avi avi-lg avi-photo avi-hr" aria-hidden="true">
+                <img src="assets/avatars/hr.jpg" alt="" width="320" height="320" loading="lazy">
               </span>
-              <span class="division-count" data-count="div2" hidden>0</span>
-            </button>
-            <button type="button" class="division d3" data-room="div3">
-              <span class="division-mark" aria-hidden="true">✍️</span>
-              <span class="division-main">
-                <span class="division-name">3사업부</span>
-                <span class="division-sub">꼬롱또롱 블로그 · 애드포스트 · 체험단</span>
+              <span class="person-main">
+                <span class="person-name">잼사원 <span class="team-chip t6">인사팀</span></span>
+                <span class="person-sub">운영 규칙·복지·공유지식 · 주간/월말 효율 점검</span>
+                <span class="person-tags"><span class="tag">Gemini</span><span class="tag tag-free">무료</span><span class="tag tag-off">웹검색 OFF</span></span>
               </span>
-              <span class="division-count" data-count="div3" hidden>0</span>
+              <span class="person-go" aria-hidden="true">채팅</span>
             </button>
           </div>
 
-          <p class="org-note">직원이나 사업부를 누르면 그 채팅방으로 바로 들어가요.</p>
+          <h2 class="section-title">조직도 <span class="h2-hint">2본부 5팀 6인</span></h2>
+          <div class="org-chart">
+            <div class="org-ceo">
+              <span class="org-role">사장 (CEO)</span>
+              <b>유우성 사장님</b>
+              <small>최종 의사결정 · 경영지원부 총괄</small>
+            </div>
+            <div class="org-dept dept-sales">
+              <div class="org-dept-head">
+                <span class="org-dept-name">영업부</span>
+                <span class="org-dept-lead">총괄 피과장</span>
+              </div>
+              <ul class="team-list">
+                <li><span class="team-name">영업1팀</span><span class="team-who">피과장</span><span class="team-task">공모전·이벤트·경품 응모 / 현황판·대시보드</span></li>
+                <li><span class="team-name">영업2팀</span><span class="team-who">지주임</span><span class="team-task">로얄캐닌 영업·프로모션·P4H / 1차 조사·팩트체크</span></li>
+                <li><span class="team-name">영업3팀</span><span class="team-who">뮤대리</span><span class="team-task">꼬롱또롱 블로그·체험단·제휴 / 교차검증·초안</span></li>
+                <li><span class="team-name">전 팀 서포트</span><span class="team-who">마사원</span><span class="team-task">전 팀 실행 지원·브라우저 보조 / 6항목 교차검증</span></li>
+              </ul>
+            </div>
+            <div class="org-dept dept-mgmt">
+              <div class="org-dept-head">
+                <span class="org-dept-name">경영지원부</span>
+                <span class="org-dept-lead">총괄 사장님</span>
+              </div>
+              <ul class="team-list">
+                <li><span class="team-name">재무회계팀</span><span class="team-who">제계장</span><span class="team-task">영업1·3팀 수익 정산·장부 (현금 vs 현물·기프티콘 시가)</span></li>
+                <li><span class="team-name">인사팀</span><span class="team-who">잼사원</span><span class="team-task">운영 규칙·직원 복지·공유지식 / 주간·월말 점검</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <h2 class="section-title">운영규칙</h2>
+          <div class="rule-card">
+            <div class="rule-head">
+              <span class="rule-no">제9조</span>
+              <b>부서 회의 분리 원칙</b>
+            </div>
+            <ul class="rule-body">
+              <li>경영지원부 직원(제계장·잼사원)은 사장님의 별도 지시가 없는 한 <b>영업부 회의에 불참</b>합니다.</li>
+              <li><b>영업부 회의</b>는 피과장·지주임·뮤대리·마사원 <b>4명만</b> 참여합니다.</li>
+              <li>경영지원부 회의는 제계장·잼사원이 참여하고, 총괄은 사장님입니다.</li>
+            </ul>
+          </div>
+
+          <p class="org-note">직원을 누르면 그 직원과의 1:1 방으로 들어가요. 회의는 영업부 방·경영지원부 방에서 열려요.</p>
         </div>
       </section>
 
@@ -184,7 +248,7 @@
           <div class="setting-list">
             <div class="setting-row">
               <span class="setting-label">화면 테마</span>
-              <span class="setting-value">카카오톡 다크</span>
+              <span class="setting-value">유노바 다크 (네이비·청록)</span>
             </div>
             <div class="setting-row">
               <span class="setting-label">새 답변 확인</span>
@@ -200,7 +264,11 @@
           <div class="setting-list">
             <div class="setting-row">
               <span class="setting-label">앱</span>
-              <span class="setting-value">AI 비서실 2.0</span>
+              <span class="setting-value">유노바 2.0</span>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">조직</span>
+              <span class="setting-value">2본부 5팀 6인</span>
             </div>
             <div class="setting-row">
               <span class="setting-label">릴레이</span>
@@ -239,8 +307,8 @@
           <span id="room-back-count" class="back-count" hidden>0</span>
         </button>
         <div class="room-title-wrap">
-          <h2 id="room-title" class="room-title">AI 비서실 전체방</h2>
-          <span id="room-members" class="room-members">4</span>
+          <h2 id="room-title" class="room-title">영업부 방</h2>
+          <span id="room-members" class="room-members">5</span>
         </div>
         <div class="head-right">
           <button type="button" id="room-refresh" class="pill-tool" aria-label="새로고침">
@@ -299,20 +367,24 @@
         <section class="sheet-group" id="group-target">
           <h4>대상 AI</h4>
           <div class="opt-row" id="target-row">
-            <button type="button" class="opt" data-target="pickle"><span aria-hidden="true">🥒</span>피과장</button>
-            <button type="button" class="opt is-on" data-target="web"><span aria-hidden="true">🎵</span>뮤대리</button>
-            <button type="button" class="opt" data-target="gemini"><span aria-hidden="true">🔎</span>지주임</button>
-            <button type="button" class="opt" data-target="manus"><span aria-hidden="true">🤖</span>마사원</button>
+            <button type="button" class="opt" data-target="pickle" data-dept="sales"><span aria-hidden="true">🥒</span>피과장</button>
+            <button type="button" class="opt is-on" data-target="web" data-dept="sales"><span aria-hidden="true">🎵</span>뮤대리</button>
+            <button type="button" class="opt" data-target="gemini" data-dept="sales"><span aria-hidden="true">🔎</span>지주임</button>
+            <button type="button" class="opt" data-target="manus" data-dept="sales"><span aria-hidden="true">🤖</span>마사원</button>
+            <button type="button" class="opt" data-target="finance" data-dept="mgmt"><span aria-hidden="true">🧾</span>제계장</button>
+            <button type="button" class="opt" data-target="hr" data-dept="mgmt"><span aria-hidden="true">🗂️</span>잼사원</button>
           </div>
         </section>
 
         <section class="sheet-group" id="group-members">
           <h4>회의 참여자 <span class="h4-hint">2명 이상</span></h4>
           <div class="opt-row" id="member-row">
-            <button type="button" class="opt is-on" data-member="pickle"><span aria-hidden="true">🥒</span>피과장</button>
-            <button type="button" class="opt is-on" data-member="agent-room"><span aria-hidden="true">🎵</span>뮤대리</button>
-            <button type="button" class="opt is-on" data-member="gemini"><span aria-hidden="true">🔎</span>지주임</button>
-            <button type="button" class="opt is-on" data-member="manus"><span aria-hidden="true">🤖</span>마사원</button>
+            <button type="button" class="opt is-on" data-member="pickle" data-dept="sales"><span aria-hidden="true">🥒</span>피과장</button>
+            <button type="button" class="opt is-on" data-member="agent-room" data-dept="sales"><span aria-hidden="true">🎵</span>뮤대리</button>
+            <button type="button" class="opt is-on" data-member="gemini" data-dept="sales"><span aria-hidden="true">🔎</span>지주임</button>
+            <button type="button" class="opt is-on" data-member="manus" data-dept="sales"><span aria-hidden="true">🤖</span>마사원</button>
+            <button type="button" class="opt is-on" data-member="finance" data-dept="mgmt"><span aria-hidden="true">🧾</span>제계장</button>
+            <button type="button" class="opt is-on" data-member="hr" data-dept="mgmt"><span aria-hidden="true">🗂️</span>잼사원</button>
           </div>
           <p class="sheet-note" id="member-note">피과장 → 뮤대리 → 지주임 → 마사원 순서로 답해요.</p>
         </section>
@@ -358,6 +430,6 @@
   </div>
 
   <script src="js/config.js?v=12"></script>
-  <script src="js/app.js?v=30"></script>
+  <script src="js/app.js?v=31"></script>
 </body>
 </html>

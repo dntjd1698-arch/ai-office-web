@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="YOUNOVA">
+  <defs>
+    <linearGradient id="yn-teal" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0D9488"/>
+      <stop offset="1" stop-color="#5EEAD4"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0B132B"/>
+  <g fill="none" stroke="url(#yn-teal)" stroke-width="2.6" stroke-linecap="round">
+    <ellipse cx="32" cy="34" rx="20" ry="9.4" transform="rotate(-26 32 34)"/>
+    <ellipse cx="32" cy="34" rx="20" ry="9.4" transform="rotate(26 32 34)" opacity="0.5"/>
+  </g>
+  <path d="M25.5 20.5 32 30.2 38.5 20.5M32 30.2V43" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50.2" cy="18.4" r="2.9" fill="#14B8A6"/>
+</svg>

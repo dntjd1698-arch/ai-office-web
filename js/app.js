@@ -17,10 +17,12 @@
     session: "aiOffice.session",
     rounds: "aiOffice.meetingRounds",
     members: "aiOffice.meetingMembers",
+    mgmtMembers: "aiOffice.meetingMembersMgmt",
     hidden: "aiOffice.hiddenIds",
     notice: "aiOffice.closedNotices",
     mode: "aiOffice.sendMode",
     target: "aiOffice.sendTarget",
+    mgmtTarget: "aiOffice.sendTargetMgmt",
   };
   var CHAT_POLL_MS = 25000;
 
@@ -30,6 +32,8 @@
     muse: { source: "web", label: "뮤대리" },
     manus: { source: "manus", label: "마사원" },
     gemini: { source: "gemini", label: "지주임" },
+    finance: { source: "finance", label: "제계장" },
+    hr: { source: "hr", label: "잼사원" },
   };
   /* 직원 프로필 사진(실사풍 아바타). 파일이 없으면 예전 이모지로 되돌아간다. */
   var AVATAR_DIR = "assets/avatars/";
@@ -38,6 +42,8 @@
     muse: AVATAR_DIR + "muse.jpg",
     manus: AVATAR_DIR + "manus.jpg",
     gemini: AVATAR_DIR + "gemini.jpg",
+    finance: AVATAR_DIR + "finance.jpg",
+    hr: AVATAR_DIR + "hr.jpg",
   };
   var SPEAKERS = {
     "agent-room": { key: "muse", label: "뮤대리", avatar: "🎵", photo: PHOTOS.muse, cls: "avi-lilac" },
@@ -45,17 +51,25 @@
     pickle: { key: "pickle", label: "피과장", avatar: "🥒", photo: PHOTOS.pickle, cls: "avi-mint" },
     manus: { key: "manus", label: "마사원", avatar: "🤖", photo: PHOTOS.manus, cls: "avi-sky" },
     gemini: { key: "gemini", label: "지주임", avatar: "🔎", photo: PHOTOS.gemini, cls: "avi-gemini" },
+    finance: { key: "finance", label: "제계장", avatar: "🧾", photo: PHOTOS.finance, cls: "avi-finance" },
+    hr: { key: "hr", label: "잼사원", avatar: "🗂️", photo: PHOTOS.hr, cls: "avi-hr" },
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
-  // 이 배열 순서가 곧 발화 순서다(기본값: 피과장 → 뮤대리 → 지주임 → 마사원).
+  // 이 배열 순서가 곧 영업부 발화 순서다(기본값: 피과장 → 뮤대리 → 지주임 → 마사원).
   var MEMBERS = [
     { source: "pickle", label: "피과장", avatar: "🥒", photo: PHOTOS.pickle },
     { source: "agent-room", label: "뮤대리", avatar: "🎵", photo: PHOTOS.muse },
     { source: "gemini", label: "지주임", avatar: "🔎", photo: PHOTOS.gemini },
     { source: "manus", label: "마사원", avatar: "🤖", photo: PHOTOS.manus },
   ];
+  // 경영지원부(제계장 → 잼사원) — 운영규칙 제9조로 영업부 회의와 섞지 않는다.
+  var MGMT_MEMBERS = [
+    { source: "finance", label: "제계장", avatar: "🧾", photo: PHOTOS.finance },
+    { source: "hr", label: "잼사원", avatar: "🗂️", photo: PHOTOS.hr },
+  ];
   var DEFAULT_MEMBERS = ["pickle", "agent-room", "gemini", "manus"];
+  var DEFAULT_MGMT_MEMBERS = ["finance", "hr"];
   var MIN_MEMBERS = 2;
   // 턴 수는 ‘비서 1인당 발화 횟수(회차)’로 고른다. 실제 meeting_turns = 회차 × 참여 인원.
   // 마지막 값 0 은 ‘무제한(결론 시 종료)’ — AI들이 합의하면 그 턴에서 끝나고, 아니면 서버 안전 상한(36턴)까지 이어진다.
@@ -83,50 +97,69 @@
 
   var ROOMS = [
     {
-      key: "all",
+      key: "sales",
       kind: "group",
-      name: "AI 비서실 전체방",
+      dept: "sales",
+      name: "영업부 방",
       members: 5,
       avatar: "grid",
+      emoji: "🏢",
       pinned: true,
-      desc: "사장님·피과장·뮤대리·마사원·지주임 5명이 모두 모인 방이에요. 자동 회의도 여기서 열려요.",
+      desc: "사장님 + 영업부 4인(피과장·지주임·뮤대리·마사원)의 방이에요. 영업부 자동 회의는 여기서 열려요.",
+      empty: "아직 영업부 대화가 없어요.\n공모전·로얄캐닌·블로그 지시를 여기서 보내 보세요.",
+    },
+    {
+      key: "mgmt",
+      kind: "group",
+      dept: "mgmt",
+      name: "경영지원부 방",
+      members: 3,
+      avatar: "grid",
+      emoji: "🧾",
+      cls: "avi-mgmt",
+      desc: "사장님 + 경영지원부 2인(제계장·잼사원)의 방이에요. 정산·규칙·복지 이야기를 여기서 해요.",
+      empty: "아직 경영지원부 대화가 없어요.\n정산·장부·운영규칙 지시를 여기서 보내 보세요.",
     },
     {
       key: "div1",
       kind: "division",
-      name: "1사업부 · 공모전·이벤트",
+      dept: "sales",
+      name: "영업1팀 · 공모전·이벤트",
       emoji: "🎁",
       cls: "avi-d1",
       members: 3,
       prefix: "[1사업부]",
       desc: "공모전·이벤트·퀴즈 대화만 모아 봐요. 보내면 [1사업부] 말머리가 자동으로 붙어요.",
-      empty: "아직 1사업부 대화가 없어요.\n공모전·이벤트 지시를 여기서 보내 보세요.",
+      empty: "아직 영업1팀 대화가 없어요.\n공모전·이벤트 지시를 여기서 보내 보세요.",
     },
     {
       key: "div2",
       kind: "division",
-      name: "2사업부 · 로얄캐닌 아웃소싱",
+      dept: "sales",
+      name: "영업2팀 · 로얄캐닌",
       emoji: "🐾",
       cls: "avi-d2",
       members: 3,
       prefix: "[2사업부]",
-      desc: "로얄캐닌 아웃소싱·영업·마케팅 대화만 모아 봐요. 보내면 [2사업부] 말머리가 붙어요.",
-      empty: "아직 2사업부 대화가 없어요.\n로얄캐닌·영업 지시를 여기서 보내 보세요.",
+      desc: "로얄캐닌 영업·마케팅 대화만 모아 봐요. 보내면 [2사업부] 말머리가 붙어요.",
+      empty: "아직 영업2팀 대화가 없어요.\n로얄캐닌·영업 지시를 여기서 보내 보세요.",
     },
     {
       key: "div3",
       kind: "division",
-      name: "3사업부 · 꼬롱또롱 블로그",
+      dept: "sales",
+      name: "영업3팀 · 꼬롱또롱 블로그",
       emoji: "✍️",
       cls: "avi-d3",
       members: 3,
       prefix: "[3사업부]",
       desc: "블로그·애드포스트·체험단 대화만 모아 봐요. 보내면 [3사업부] 말머리가 붙어요.",
-      empty: "아직 3사업부 대화가 없어요.\n블로그·체험단 지시를 여기서 보내 보세요.",
+      empty: "아직 영업3팀 대화가 없어요.\n블로그·체험단 지시를 여기서 보내 보세요.",
     },
     {
       key: "pickle",
       kind: "dm",
+      dept: "sales",
       name: "피과장",
       emoji: "🥒",
       photo: PHOTOS.pickle,
@@ -139,6 +172,7 @@
     {
       key: "muse",
       kind: "dm",
+      dept: "sales",
       name: "뮤대리",
       emoji: "🎵",
       photo: PHOTOS.muse,
@@ -151,6 +185,7 @@
     {
       key: "manus",
       kind: "dm",
+      dept: "sales",
       name: "마사원",
       emoji: "🤖",
       photo: PHOTOS.manus,
@@ -163,21 +198,50 @@
     {
       key: "gemini",
       kind: "dm",
+      dept: "sales",
       name: "지주임",
       emoji: "🔎",
       photo: PHOTOS.gemini,
       cls: "avi-gemini",
       source: "gemini",
-      role: "Gemini AI · 검색/팩트체크",
+      role: "Gemini AI · 유료 · 웹검색 ON",
       desc: "지주임에게 1회 지시를 보내는 1:1 방이에요. 보내면 바로 Gemini가 실시간 검색으로 답해요.",
       empty: "지주임과의 1:1 대화가 아직 없어요.\n아래에 1회 지시를 적어 보세요.",
+    },
+    {
+      key: "finance",
+      kind: "dm",
+      dept: "mgmt",
+      room: "mgmt",
+      name: "제계장",
+      emoji: "🧾",
+      photo: PHOTOS.finance,
+      cls: "avi-finance",
+      source: "finance",
+      role: "Gemini AI · 무료 · 웹검색 OFF",
+      desc: "제계장에게 1회 지시를 보내는 1:1 방이에요. 수익 정산·장부를 맡아요.",
+      empty: "제계장과의 1:1 대화가 아직 없어요.\n아래에 정산·장부 지시를 적어 보세요.",
+    },
+    {
+      key: "hr",
+      kind: "dm",
+      dept: "mgmt",
+      room: "mgmt",
+      name: "잼사원",
+      emoji: "🗂️",
+      photo: PHOTOS.hr,
+      cls: "avi-hr",
+      source: "hr",
+      role: "Gemini AI · 무료 · 웹검색 OFF",
+      desc: "잼사원에게 1회 지시를 보내는 1:1 방이에요. 운영규칙·복지·공유지식을 맡아요.",
+      empty: "잼사원과의 1:1 대화가 아직 없어요.\n아래에 규칙·점검 지시를 적어 보세요.",
     },
   ];
   var ROOM_MAP = {};
   ROOMS.forEach(function (room) {
     ROOM_MAP[room.key] = room;
   });
-  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1, gemini: 1 };
+  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1, gemini: 1, finance: 1, hr: 1 };
 
   /* ------------------------------------------------------------------ 상태 */
   var state = {
@@ -188,7 +252,9 @@
     roomKey: null,
     mode: "once",
     target: "web",
+    mgmtTarget: "finance",
     members: DEFAULT_MEMBERS.slice(),
+    mgmtMembers: DEFAULT_MGMT_MEMBERS.slice(),
     rounds: DEFAULT_ROUNDS,
     items: [],
     hidden: new Set(),
@@ -196,8 +262,9 @@
     signature: "",
     chatNeedsBottom: true,
     polling: null,
-    // 서버 /healthz 기준 지주임 활성 여부(null = 아직 확인 전).
+    // 서버 /healthz 기준 직원 활성 여부(null = 아직 확인 전).
     geminiActive: null,
+    staffActive: { finance: null, hr: null },
   };
 
   /* ------------------------------------------------------------- 유틸리티 */
@@ -215,12 +282,29 @@
     return SPEAKERS[source] || SPEAKERS["agent-room"];
   }
 
-  function selectedMembers() {
-    return MEMBERS.filter(function (member) {
-      return state.members.indexOf(member.source) !== -1;
-    }).map(function (member) {
-      return member.source;
-    });
+  function currentDept() {
+    var room = ROOM_MAP[state.roomKey];
+    return room && room.dept === "mgmt" ? "mgmt" : "sales";
+  }
+
+  function deptMembers(dept) {
+    return dept === "mgmt" ? MGMT_MEMBERS : MEMBERS;
+  }
+
+  function deptSelection(dept) {
+    return dept === "mgmt" ? state.mgmtMembers : state.members;
+  }
+
+  function selectedMembers(dept) {
+    dept = dept || currentDept();
+    var chosen = deptSelection(dept);
+    return deptMembers(dept)
+      .filter(function (member) {
+        return chosen.indexOf(member.source) !== -1;
+      })
+      .map(function (member) {
+        return member.source;
+      });
   }
 
   /* 회차(1~4) → 실제로 보내는 전체 턴 수(참여 인원 × 회차). 예: 3명 × 2회 = 6턴 / 0 = 무제한 */
@@ -546,14 +630,26 @@
     return !item.meeting_id;
   }
 
+  /* 항목의 방(부서) — room 이 없는 예전 기록은 발신자로 판단한다. */
+  function itemDept(item) {
+    if (item.room === "mgmt") return "mgmt";
+    if (item.room === "all") return "all";
+    if (item.room === "sales") return "sales";
+    return item.source === "finance" || item.source === "hr" ? "mgmt" : "sales";
+  }
+
   function matchesRoom(item, key) {
-    if (key === "all") return true;
-    if (key === "div1" || key === "div2" || key === "div3") return divisionOf(item) === key;
     var room = ROOM_MAP[key];
-    if (!room || room.kind !== "dm") return false;
-    if (!isOnceItem(item)) return false;
-    if (room.source === "web") return item.source === "web" || item.source === "agent-room";
-    return item.source === room.source;
+    if (!room) return false;
+    if (room.kind === "division") return divisionOf(item) === key;
+    if (room.kind === "dm") {
+      if (!isOnceItem(item)) return false;
+      if (room.source === "web") return item.source === "web" || item.source === "agent-room";
+      return item.source === room.source;
+    }
+    // 영업부 방·경영지원부 방: 소속 부서로 나누고, 두 부서가 함께한 회의(room=all)는 양쪽에 보인다.
+    var dept = itemDept(item);
+    return dept === room.dept || dept === "all";
   }
 
   function itemTime(item) {
@@ -570,13 +666,15 @@
   }
 
   function pendingCount(key) {
-    if (key === "all") {
-      return state.items.filter(function (item) {
-        return item.status === "pending" && !state.hidden.has(item.id);
-      }).length;
-    }
     return roomItems(key).filter(function (item) {
       return item.status === "pending";
+    }).length;
+  }
+
+  /* 전체 안읽음(모든 방) — 탭 배지·필터 칩에 쓴다. */
+  function pendingCountAll() {
+    return state.items.filter(function (item) {
+      return item.status === "pending" && !state.hidden.has(item.id);
     }).length;
   }
 
@@ -623,7 +721,10 @@
 
   function avatarHTML(room) {
     if (room.avatar === "grid") {
-      return '<span class="avi avi-lg avi-team" aria-hidden="true">🏢</span>';
+      return (
+        '<span class="avi avi-lg avi-team ' + esc(room.cls || "") + '" aria-hidden="true">' +
+        (room.emoji || "🏢") + "</span>"
+      );
     }
     if (room.photo) {
       return photoAviHTML(room.photo, room.cls, "avi-lg", room.emoji);
@@ -654,7 +755,7 @@
     var latest = items.length ? items[items.length - 1] : null;
     var pending = pendingCount(room.key);
     var countHTML =
-      room.key === "all" ? '<span class="row-members">' + room.members + "</span>" : "";
+      room.kind === "group" ? '<span class="row-members">' + room.members + "</span>" : "";
     var pinHTML = room.pinned ? '<span class="row-pin" aria-hidden="true">📌</span>' : "";
     return (
       '<button type="button" class="room-row" data-room="' + esc(room.key) + '">' +
@@ -693,7 +794,7 @@
   }
 
   function renderGlobalCounts() {
-    var pending = pendingCount("all");
+    var pending = pendingCountAll();
     var badge = el("tab-badge");
     badge.hidden = pending === 0;
     badge.textContent = pending > 99 ? "99+" : String(pending);
@@ -909,7 +1010,7 @@
       empty.className = "room-empty";
       var emptyIcon = room.photo
         ? photoAviHTML(room.photo, "avi-empty", "avi-xl", room.emoji)
-        : '<span class="big" aria-hidden="true">' + (room.key === "all" ? "🏢" : room.emoji || "💬") + "</span>";
+        : '<span class="big" aria-hidden="true">' + (room.emoji || (room.kind === "group" ? "🏢" : "💬")) + "</span>";
       empty.innerHTML = total
         ? '<span class="big" aria-hidden="true">🧹</span>이 방의 대화 ' + total + "개를 화면에서 숨겼어요.<br>메뉴에서 되돌릴 수 있어요."
         : emptyIcon +
@@ -982,8 +1083,15 @@
   }
 
   /* ------------------------------------------------------------- 입력 칩/시트 */
+  function currentTargetKey() {
+    var dept = currentDept();
+    var key = dept === "mgmt" ? state.mgmtTarget : state.target;
+    if (TARGETS[key]) return key;
+    return dept === "mgmt" ? "finance" : "web";
+  }
+
   function currentTargetLabel() {
-    return (TARGETS[state.target] || TARGETS.muse).label;
+    return (TARGETS[currentTargetKey()] || TARGETS.muse).label;
   }
 
   function renderComposerChips() {
@@ -994,10 +1102,13 @@
       return;
     }
     var chips = [];
+    var dept = room.dept === "mgmt" ? "mgmt" : "sales";
     if (room.kind === "dm") {
       chips.push("💬 1회 지시 · " + room.name);
     } else if (state.mode === "meeting") {
-      chips.push("🤝 자동 회의 · " + turnLabel(state.rounds) + " · " + selectedMembers().length + "명");
+      chips.push(
+        "🤝 " + (dept === "mgmt" ? "경영지원부" : "영업부") + " 회의 · " + turnLabel(state.rounds) + " · " + selectedMembers(dept).length + "명"
+      );
     } else {
       chips.push("💬 1회 지시 · " + currentTargetLabel());
     }
@@ -1022,8 +1133,13 @@
   }
 
   function setTarget(value) {
-    state.target = TARGETS[value] ? value : "web";
-    writeJSON(STORE_KEYS.target, state.target);
+    if (currentDept() === "mgmt") {
+      state.mgmtTarget = TARGETS[value] ? value : "finance";
+      writeJSON(STORE_KEYS.mgmtTarget, state.mgmtTarget);
+    } else {
+      state.target = TARGETS[value] ? value : "web";
+      writeJSON(STORE_KEYS.target, state.target);
+    }
     syncSheet();
     renderComposerChips();
   }
@@ -1045,6 +1161,8 @@
     var room = ROOM_MAP[state.roomKey];
     if (!room) return;
     var isDm = room.kind === "dm";
+    var dept = room.dept === "mgmt" ? "mgmt" : "sales";
+    var isMgmt = dept === "mgmt";
     el("mode-once").classList.toggle("is-on", state.mode === "once");
     el("mode-meeting").classList.toggle("is-on", state.mode === "meeting");
     el("mode-meeting").disabled = isDm;
@@ -1059,11 +1177,19 @@
     el("group-members").hidden = isDm || state.mode !== "meeting";
     el("group-turns").hidden = isDm || state.mode !== "meeting";
 
+    // 방(부서)에 맞는 직원만 보여 준다 — 운영규칙 제9조.
     Array.prototype.forEach.call(document.querySelectorAll("#target-row .opt"), function (opt) {
-      opt.classList.toggle("is-on", opt.getAttribute("data-target") === state.target);
+      var optDept = opt.getAttribute("data-dept") === "mgmt";
+      opt.hidden = optDept !== isMgmt;
+      opt.classList.toggle("is-on", opt.getAttribute("data-target") === currentTargetKey());
     });
     Array.prototype.forEach.call(document.querySelectorAll("#member-row .opt"), function (opt) {
-      opt.classList.toggle("is-on", state.members.indexOf(opt.getAttribute("data-member")) !== -1);
+      var optDept = opt.getAttribute("data-dept") === "mgmt";
+      opt.hidden = optDept !== isMgmt;
+      opt.classList.toggle(
+        "is-on",
+        deptSelection(dept).indexOf(opt.getAttribute("data-member")) !== -1
+      );
     });
     renderTurnRow();
 
@@ -1072,12 +1198,14 @@
       note = "이 방에서 보내면 " + room.name + "에게 1회 지시로 바로 가요.";
     } else if (room.prefix) {
       note = "보낼 때 말머리 " + room.prefix + " 가 자동으로 붙어요.";
+    } else if (isMgmt) {
+      note = "경영지원부 방은 제계장·잼사원과 회의해요. 영업부 직원은 들어오지 않아요(규칙 제9조).";
     } else {
-      note = "전체방은 모든 AI에게 보낼 수 있고, 자동 회의도 여기서 열려요.";
+      note = "영업부 방은 피과장·지주임·뮤대리·마사원 4인과 회의해요.";
     }
     el("sheet-room-note").textContent = note;
-    var picked = MEMBERS.filter(function (member) {
-      return state.members.indexOf(member.source) !== -1;
+    var picked = deptMembers(dept).filter(function (member) {
+      return deptSelection(dept).indexOf(member.source) !== -1;
     });
     var order = picked
       .map(function (member) {
@@ -1087,29 +1215,47 @@
     el("member-note").textContent =
       (picked.length >= 3
         ? order + " 순서로 돌아가며 답해요."
-        : order + " 두 명이 번갈아 답해요. (동료는 언제든 다시 넣을 수 있어요)") +
-      geminiHint(picked);
+        : order + (picked.length === 2 ? " 두 명이 번갈아 답해요." : "")) +
+      staffHint(picked);
   }
 
-  /* 서버에 Gemini 키가 아직 없으면 지주임 차례가 대기로 남는다는 것을 미리 알린다. */
-  function geminiHint(picked) {
-    var wantsGemini = (picked || []).some(function (member) {
-      return member.source === "gemini";
+  /* 서버에 키가 아직 없는 직원(지주임·제계장·잼사원)은 대기하거나 안내 답변을 남긴다. */
+  function staffHint(picked) {
+    var hints = [];
+    (picked || []).forEach(function (member) {
+      if (member.source === "gemini" && state.geminiActive === false) {
+        hints.push("지주임은 서버에 Gemini 키를 넣기 전까지 대기로 남아요");
+      }
+      if (member.source === "finance" && state.staffActive.finance === false) {
+        hints.push("제계장은 GEMINI_FINANCE_API_KEY 등록 전까지 안내 답변만 해요");
+      }
+      if (member.source === "hr" && state.staffActive.hr === false) {
+        hints.push("잼사원은 GEMINI_HR_API_KEY 등록 전까지 안내 답변만 해요");
+      }
     });
-    if (!wantsGemini || state.geminiActive !== false) return "";
-    return " (지주임은 서버에 Gemini 키를 넣기 전까지 대기로 남아요)";
+    return hints.length ? " (" + hints.join(" · ") + ")" : "";
   }
 
-  function loadGeminiStatus() {
+  function loadStaffStatus() {
     if (!RELAY) return;
     fetch(RELAY + "/healthz", { headers: { Accept: "application/json" } })
       .then(function (response) {
         return response.ok ? response.json() : null;
       })
       .then(function (body) {
-        if (!body || typeof body.gemini_active !== "boolean") return;
-        var changed = state.geminiActive !== body.gemini_active;
-        state.geminiActive = body.gemini_active;
+        if (!body) return;
+        var changed = false;
+        if (typeof body.gemini_active === "boolean" && state.geminiActive !== body.gemini_active) {
+          state.geminiActive = body.gemini_active;
+          changed = true;
+        }
+        ["finance", "hr"].forEach(function (key) {
+          var flag = body[key + "_active"];
+          if (typeof flag === "boolean" && state.staffActive[key] !== flag) {
+            state.staffActive[key] = flag;
+            changed = true;
+          }
+        });
         if (changed && state.roomKey) syncSheet();
       })
       .catch(function () {
@@ -1117,29 +1263,38 @@
       });
   }
 
-  function setMembers(list) {
+  function setMembers(list, dept) {
+    dept = dept || currentDept();
     var wanted = Array.isArray(list) ? list : [];
-    var picked = MEMBERS.filter(function (member) {
-      return wanted.indexOf(member.source) !== -1;
-    }).map(function (member) {
-      return member.source;
-    });
+    var picked = deptMembers(dept)
+      .filter(function (member) {
+        return wanted.indexOf(member.source) !== -1;
+      })
+      .map(function (member) {
+        return member.source;
+      });
     if (picked.length < MIN_MEMBERS) return false;
-    state.members = picked;
+    if (dept === "mgmt") {
+      state.mgmtMembers = picked;
+      writeJSON(STORE_KEYS.mgmtMembers, picked);
+    } else {
+      state.members = picked;
+      writeJSON(STORE_KEYS.members, picked);
+    }
     if (turnChoices().indexOf(state.rounds) === -1) state.rounds = DEFAULT_ROUNDS;
-    writeJSON(STORE_KEYS.members, state.members);
     syncSheet();
     renderComposerChips();
     return true;
   }
 
   function toggleMember(source) {
-    // 참여 AI는 4명 중 2명 이상 고를 수 있다(기본 4명 전원).
-    var next = state.members.slice();
+    // 참여 AI는 그 부서 인원 중 2명 이상 고를 수 있다(영업부 4명·경영지원부 2명).
+    var dept = currentDept();
+    var next = deptSelection(dept).slice();
     var index = next.indexOf(source);
     if (index === -1) next.push(source);
     else next.splice(index, 1);
-    if (!setMembers(next)) {
+    if (!setMembers(next, dept)) {
       el("member-note").textContent = "회의는 두 명 이상 참여해야 해요.";
     }
   }
@@ -1216,8 +1371,9 @@
     el("room-error").hidden = true;
 
     var body;
+    var dept = room.dept === "mgmt" ? "mgmt" : "sales";
     if (room.kind === "dm") {
-      body = { message: text, meeting_turns: 1, source: room.source };
+      body = { message: text, meeting_turns: 1, source: room.source, room: room.room || dept };
     } else {
       var outgoing = withPrefix(room, text);
       if (state.mode === "meeting") {
@@ -1225,11 +1381,12 @@
           message: outgoing,
           meeting_turns: meetingTurns(state.rounds),
           topic: firstLine(outgoing),
-          participants: selectedMembers(),
+          participants: selectedMembers(dept),
+          room: dept,
         };
         if (isUnlimited(state.rounds)) body.unlimited = true;
       } else {
-        body = { message: outgoing, meeting_turns: 1, source: state.target };
+        body = { message: outgoing, meeting_turns: 1, source: currentTargetKey(), room: dept };
       }
     }
 
@@ -1369,6 +1526,15 @@
         })
       : DEFAULT_MEMBERS.slice();
     if (state.members.length < 2) state.members = DEFAULT_MEMBERS.slice();
+    var savedMgmt = readJSON(STORE_KEYS.mgmtMembers);
+    state.mgmtMembers = Array.isArray(savedMgmt) && savedMgmt.length >= 2
+      ? MGMT_MEMBERS.filter(function (member) {
+          return savedMgmt.indexOf(member.source) !== -1;
+        }).map(function (member) {
+          return member.source;
+        })
+      : DEFAULT_MGMT_MEMBERS.slice();
+    if (state.mgmtMembers.length < 2) state.mgmtMembers = DEFAULT_MGMT_MEMBERS.slice();
     var savedRoundsRaw = sessionStorage.getItem(STORE_KEYS.rounds);
     var savedRounds = savedRoundsRaw === null || savedRoundsRaw === "" ? NaN : Number(savedRoundsRaw);
     state.rounds = turnChoices().indexOf(savedRounds) !== -1 ? savedRounds : DEFAULT_ROUNDS;
@@ -1376,8 +1542,10 @@
     state.mode = savedMode === "meeting" ? "meeting" : "once";
     var savedTarget = sessionStorage.getItem(STORE_KEYS.target);
     state.target = TARGETS[savedTarget] ? savedTarget : "web";
+    var savedMgmtTarget = sessionStorage.getItem(STORE_KEYS.mgmtTarget);
+    state.mgmtTarget = TARGETS[savedMgmtTarget] ? savedMgmtTarget : "finance";
 
-    loadGeminiStatus();
+    loadStaffStatus();
     setView("chat");
     renderAll();
     el("hidden-count").textContent = state.hidden.size + "건";
