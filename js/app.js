@@ -55,7 +55,7 @@
     },
     {
       key: "div2",
-      re: /로얄캐닌|royal\s*canin|아웃소싱|영업|마케팅|프로모션|premia|pdp|idp|샘플|펫샵|핏어펫|사료|반려견|매장/,
+      re: /로얄캐닌|royal\s*canin|아웃소싱|영업|마케팅|프로모션|premia|pdp|idp|샘플|매장|sr\s*콜|방문/,
     },
     {
       key: "div3",
