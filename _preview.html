@@ -155,7 +155,7 @@
         });
       }
 
-      realFetch("index.html")
+      realFetch("index.html?cb=" + Date.now(), { cache: "no-store" })
         .then(function (response) {
           return response.text();
         })
