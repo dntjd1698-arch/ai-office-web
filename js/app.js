@@ -196,6 +196,8 @@
     signature: "",
     chatNeedsBottom: true,
     polling: null,
+    // 서버 /healthz 기준 지주임 활성 여부(null = 아직 확인 전).
+    geminiActive: null,
   };
 
   /* ------------------------------------------------------------- 유틸리티 */
@@ -1083,9 +1085,36 @@
       })
       .join(" → ");
     el("member-note").textContent =
-      picked.length >= 3
+      (picked.length >= 3
         ? order + " 순서로 돌아가며 답해요."
-        : order + " 두 명이 번갈아 답해요. (동료는 언제든 다시 넣을 수 있어요)";
+        : order + " 두 명이 번갈아 답해요. (동료는 언제든 다시 넣을 수 있어요)") +
+      geminiHint(picked);
+  }
+
+  /* 서버에 Gemini 키가 아직 없으면 지주임 차례가 대기로 남는다는 것을 미리 알린다. */
+  function geminiHint(picked) {
+    var wantsGemini = (picked || []).some(function (member) {
+      return member.source === "gemini";
+    });
+    if (!wantsGemini || state.geminiActive !== false) return "";
+    return " (지주임은 서버에 Gemini 키를 넣으면 답해요 — 그 전까지는 대기로 남습니다)";
+  }
+
+  function loadGeminiStatus() {
+    if (!RELAY) return;
+    fetch(RELAY + "/healthz", { headers: { Accept: "application/json" } })
+      .then(function (response) {
+        return response.ok ? response.json() : null;
+      })
+      .then(function (body) {
+        if (!body || typeof body.gemini_active !== "boolean") return;
+        var changed = state.geminiActive !== body.gemini_active;
+        state.geminiActive = body.gemini_active;
+        if (changed && state.roomKey) syncSheet();
+      })
+      .catch(function () {
+        /* 상태를 모르면 안내 문구를 넣지 않는다 */
+      });
   }
 
   function setMembers(list) {
@@ -1348,6 +1377,7 @@
     var savedTarget = sessionStorage.getItem(STORE_KEYS.target);
     state.target = TARGETS[savedTarget] ? savedTarget : "web";
 
+    loadGeminiStatus();
     setView("chat");
     renderAll();
     el("hidden-count").textContent = state.hidden.size + "건";
