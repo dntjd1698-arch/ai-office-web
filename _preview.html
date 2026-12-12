@@ -170,10 +170,10 @@
             }
           });
           document.body.innerHTML = doc.body.innerHTML;
-          return loadScript("js/config.js");
+          return loadScript("js/config.js?cb=" + Date.now());
         })
         .then(function () {
-          return loadScript("js/app.js");
+          return loadScript("js/app.js?cb=" + Date.now());
         })
         .then(function () {
           document.dispatchEvent(new Event("DOMContentLoaded", { bubbles: true }));
