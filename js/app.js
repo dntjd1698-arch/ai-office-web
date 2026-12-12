@@ -1097,7 +1097,7 @@
       return member.source === "gemini";
     });
     if (!wantsGemini || state.geminiActive !== false) return "";
-    return " (지주임은 서버에 Gemini 키를 넣으면 답해요 — 그 전까지는 대기로 남습니다)";
+    return " (지주임은 서버에 Gemini 키를 넣기 전까지 대기로 남아요)";
   }
 
   function loadGeminiStatus() {
