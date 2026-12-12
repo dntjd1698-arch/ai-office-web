@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 56" width="232" height="56" role="img" aria-label="YOUNOVA — 매일의 기회를 당신의 궤도로">
   <defs>
-    <linearGradient id="yn-teal" x1="6" y1="52" x2="50" y2="6" gradientUnits="userSpaceOnUse">
+    <linearGradient id="yn-teal" x1="8" y1="44" x2="48" y2="20" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#0D9488"/>
       <stop offset="1" stop-color="#5EEAD4"/>
     </linearGradient>
   </defs>
   <g transform="translate(4 4)">
     <rect width="48" height="48" rx="14" fill="#0B132B" stroke="#1E293B" stroke-width="1"/>
-    <g fill="none" stroke="url(#yn-teal)" stroke-width="2" stroke-linecap="round">
-      <ellipse cx="24" cy="25.5" rx="15" ry="7" transform="rotate(-26 24 25.5)"/>
-      <ellipse cx="24" cy="25.5" rx="15" ry="7" transform="rotate(26 24 25.5)" opacity="0.5"/>
+    <path d="M18.8 14.6 24 22.5 29.2 14.6M24 22.5v6.4" fill="none" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="none" stroke="url(#yn-teal)" stroke-linecap="round">
+      <ellipse cx="24" cy="28.5" rx="15.4" ry="6" stroke-width="2" transform="rotate(-24 24 28.5)"/>
+      <ellipse cx="24" cy="28.5" rx="15.4" ry="6" stroke-width="1.2" opacity="0.55" transform="rotate(24 24 28.5)"/>
     </g>
-    <path d="M19.2 15.4 24 22.7 28.8 15.4M24 22.7V32" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="37.6" cy="13.8" r="2.2" fill="#14B8A6"/>
+    <circle cx="38.6" cy="25.5" r="2.1" fill="#14B8A6"/>
   </g>
-  <text x="62" y="27" fill="#FFFFFF" font-family="Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="20" font-weight="800" letter-spacing="3.2">YOUNOVA</text>
-  <text x="63" y="43" fill="#5EEAD4" font-family="Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="8.6" letter-spacing="0.6">매일의 기회를 당신의 궤도로</text>
+  <text x="62" y="27" fill="#FFFFFF" font-family="Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="800" letter-spacing="3.2">YOUNOVA</text>
+  <text x="63" y="43" fill="#5EEAD4" font-family="Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', Roboto, sans-serif" font-size="8.6" letter-spacing="0.6">매일의 기회를 당신의 궤도로</text>
 </svg>
