@@ -139,7 +139,7 @@
       emoji: "🤖",
       cls: "avi-sky",
       source: "manus",
-      role: "Manus AI · 실행/리서치",
+      role: "Manus AI · 조사·분석·보고서",
       desc: "마사원에게 1회 지시를 보내는 1:1 방이에요. 보내면 바로 Manus에서 처리해요.",
       empty: "마사원과의 1:1 대화가 아직 없어요.\n아래에 1회 지시를 적어 보세요.",
     },
