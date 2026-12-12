@@ -1236,7 +1236,7 @@ body { min-height: 100dvh; }
 .team-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .team-list li {
   display: grid;
-  grid-template-columns: 62px 52px 1fr;
+  grid-template-columns: 74px 52px 1fr;
   gap: 6px;
   align-items: baseline;
   padding: 7px 2px;
@@ -1272,6 +1272,6 @@ body { min-height: 100dvh; }
 .rule-body b { color: var(--text); font-weight: 700; }
 
 @media (max-width: 380px) {
-  .team-list li { grid-template-columns: 58px 48px 1fr; font-size: 11px; }
+  .team-list li { grid-template-columns: 68px 46px 1fr; font-size: 11px; }
   .brand-slogan { display: none; }
 }
