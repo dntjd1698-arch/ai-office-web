@@ -48,14 +48,14 @@
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
-  // 이 배열 순서가 곧 발화 순서다(기본값: 피과장 → 뮤대리 → 마사원 → 지주임).
+  // 이 배열 순서가 곧 발화 순서다(기본값: 피과장 → 뮤대리 → 지주임 → 마사원).
   var MEMBERS = [
     { source: "pickle", label: "피과장", avatar: "🥒", photo: PHOTOS.pickle },
     { source: "agent-room", label: "뮤대리", avatar: "🎵", photo: PHOTOS.muse },
-    { source: "manus", label: "마사원", avatar: "🤖", photo: PHOTOS.manus },
     { source: "gemini", label: "지주임", avatar: "🔎", photo: PHOTOS.gemini },
+    { source: "manus", label: "마사원", avatar: "🤖", photo: PHOTOS.manus },
   ];
-  var DEFAULT_MEMBERS = ["pickle", "agent-room", "manus", "gemini"];
+  var DEFAULT_MEMBERS = ["pickle", "agent-room", "gemini", "manus"];
   var MIN_MEMBERS = 2;
   // 턴 수는 ‘비서 1인당 발화 횟수(회차)’로 고른다. 실제 meeting_turns = 회차 × 참여 인원.
   // 마지막 값 0 은 ‘무제한(결론 시 종료)’ — AI들이 합의하면 그 턴에서 끝나고, 아니면 서버 안전 상한(36턴)까지 이어진다.
