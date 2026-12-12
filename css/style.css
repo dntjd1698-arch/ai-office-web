@@ -687,7 +687,7 @@ body { min-height: 100dvh; }
 .msg { display: flex; gap: 9px; margin: 9px 0; align-items: flex-start; }
 .msg.me { justify-content: flex-end; }
 .avi-sm { width: 34px; height: 34px; font-size: 17px; margin-top: 2px; }
-.msg-body { max-width: 78%; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.msg-body { max-width: 82%; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .msg.me .msg-body { align-items: flex-end; }
 .msg-name {
   display: flex;
@@ -706,7 +706,7 @@ body { min-height: 100dvh; }
   padding: 1px 6px;
   font-weight: 600;
 }
-.msg-line { display: flex; align-items: flex-end; gap: 5px; max-width: 100%; }
+.msg-line { display: flex; align-items: flex-end; gap: 4px; max-width: 100%; }
 .bubble {
   padding: 9px 12px;
   border-radius: 16px;
