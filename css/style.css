@@ -111,7 +111,7 @@ body { min-height: 100dvh; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(10px + env(safe-area-inset-top)) 12px 8px 18px;
+  padding: calc(14px + env(safe-area-inset-top)) 12px 8px 18px;
 }
 .list-title { font-size: 24px; font-weight: 700; margin: 0; letter-spacing: -0.03em; }
 .head-actions { display: flex; align-items: center; gap: 2px; }
@@ -126,15 +126,8 @@ body { min-height: 100dvh; }
   border-radius: 50%;
 }
 .icon-btn:active { background: rgba(255, 255, 255, 0.07); }
-.icon-btn svg {
-  width: 23px;
-  height: 23px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+.icon-btn svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn svg .filled, .tab svg .filled { fill: currentColor; stroke: none; }
 
 /* 검색 */
 .search-row { flex: 0 0 auto; padding: 0 16px 10px; }
@@ -245,14 +238,16 @@ body { min-height: 100dvh; }
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
-  gap: 1px;
-  padding: 1px;
-  background: #000;
+  gap: 2px;
+  padding: 2px;
+  background: #121214;
 }
 .avi-grid .tile {
   display: grid;
   place-items: center;
-  font-size: 15px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1;
   border-radius: 50%;
 }

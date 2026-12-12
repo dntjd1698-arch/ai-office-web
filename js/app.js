@@ -527,8 +527,8 @@
     if (room.avatar === "grid") {
       return (
         '<span class="avi avi-lg avi-grid" aria-hidden="true">' +
-        '<span class="tile t-me">🙋</span><span class="tile t-pickle">🥒</span>' +
-        '<span class="tile t-muse">🎵</span><span class="tile t-duet">🎼</span>' +
+        '<span class="tile t-me">나</span><span class="tile t-pickle">피</span>' +
+        '<span class="tile t-muse">뮤</span><span class="tile t-duet">듀</span>' +
         "</span>"
       );
     }
