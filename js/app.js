@@ -812,30 +812,31 @@
     return node;
   }
 
-  /* 무제한 회의 마지막 알약: 결론 도달 / 안전 상한 도달 */
-  function meetingEndPill(items) {
-    if (!items.length) return null;
-    var latest = items[items.length - 1];
-    if (!latest || !latest.meeting_id) return null;
-    var turns = items.filter(function (item) {
-      return item.meeting_id === latest.meeting_id;
+  /* 회의별 마무리 문구: 합의로 끝난 회의는 `✅ 회의 n턴 결론 완료`, 안전 상한에서 끝난 무제한 회의는 `✅ 회의 n턴 종료 (안전 상한)`.
+     대기 중인 턴이 있는 회의는 아직 끝나지 않았으므로 넣지 않는다. */
+  function meetingEnds(items) {
+    var entries = {};
+    items.forEach(function (item) {
+      if (!item.meeting_id) return;
+      var entry = entries[item.meeting_id] || (entries[item.meeting_id] = { last: null, concluded: null, waiting: false });
+      entry.last = item;
+      if (item.concluded === true) entry.concluded = item;
+      if (item.status === "pending" && !item.reply) entry.waiting = true;
     });
-    if (!turns.length) return null;
-    var waiting = turns.some(function (item) {
-      return item.status === "pending" && !item.reply;
+    var texts = {};
+    Object.keys(entries).forEach(function (meetingId) {
+      var entry = entries[meetingId];
+      if (entry.waiting) return;
+      if (entry.concluded) {
+        texts[meetingId] = "✅ 회의 " + Number(entry.concluded.turn_index || 1) + "턴 결론 완료";
+      } else if (entry.last.unlimited && entry.last.status === "done" && Number(entry.last.turns_left) === 0) {
+        texts[meetingId] = "✅ 회의 " + Number(entry.last.turn_index || 1) + "턴 종료 (안전 상한)";
+      }
     });
-    if (waiting) return null;
-    var concluded = null;
-    turns.forEach(function (item) {
-      if (item.concluded === true) concluded = item;
-    });
-    var text = "";
-    if (concluded) {
-      text = "✅ 회의 " + Number(concluded.turn_index || 1) + "턴 결론 완료";
-    } else if (latest.unlimited && latest.status === "done" && Number(latest.turns_left) === 0) {
-      text = "✅ 회의 " + Number(latest.turn_index || 1) + "턴 종료 (안전 상한)";
-    }
-    if (!text) return null;
+    return texts;
+  }
+
+  function endPillNode(text) {
     var node = document.createElement("div");
     node.className = "relay-pill meeting-end-pill";
     node.textContent = text;
@@ -898,7 +899,8 @@
       log.appendChild(empty);
     } else {
       var lastDay = "";
-      items.forEach(function (item) {
+      var ends = meetingEnds(items);
+      items.forEach(function (item, index) {
         var day = dayKey(item.created_at);
         if (day && day !== lastDay) {
           log.appendChild(datePill(item.created_at));
@@ -920,9 +922,12 @@
             themBubble(speakerOf(item.source), replyText(item), chip, item.replied_at || item.created_at)
           );
         }
+        var next = items[index + 1];
+        var lastOfMeeting = !next || next.meeting_id !== item.meeting_id;
+        if (lastOfMeeting && item.meeting_id && ends[item.meeting_id]) {
+          log.appendChild(endPillNode(ends[item.meeting_id]));
+        }
       });
-      var endPill = meetingEndPill(items);
-      if (endPill) log.appendChild(endPill);
       var pending = items.filter(function (item) {
         return item.status === "pending" && !item.reply;
       });
