@@ -445,7 +445,14 @@ body { min-height: 100dvh; }
 .setting-row:last-child { border-bottom: 0; }
 .setting-row.is-btn:active { background: var(--panel-2); }
 .setting-label { font-weight: 500; }
-.setting-value { color: var(--muted); font-size: 13px; }
+.setting-value {
+  color: var(--muted);
+  font-size: 13px;
+  max-width: 62%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .setting-value.danger { color: #ff6b60; }
 .setting-value.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
 
@@ -682,7 +689,7 @@ body { min-height: 100dvh; }
 .msg { display: flex; gap: 9px; margin: 9px 0; align-items: flex-start; }
 .msg.me { justify-content: flex-end; }
 .avi-sm { width: 34px; height: 34px; font-size: 17px; margin-top: 2px; }
-.msg-body { max-width: 76%; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.msg-body { max-width: 78%; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .msg.me .msg-body { align-items: flex-end; }
 .msg-name {
   display: flex;
