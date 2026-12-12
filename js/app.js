@@ -30,19 +30,26 @@
     muse: { source: "web", label: "뮤대리" },
     manus: { source: "manus", label: "마사원" },
   };
+  /* 직원 프로필 사진(실사풍 아바타). 파일이 없으면 예전 이모지로 되돌아간다. */
+  var AVATAR_DIR = "assets/avatars/";
+  var PHOTOS = {
+    pickle: AVATAR_DIR + "pickle.jpg",
+    muse: AVATAR_DIR + "muse.jpg",
+    manus: AVATAR_DIR + "manus.jpg",
+  };
   var SPEAKERS = {
-    "agent-room": { key: "muse", label: "뮤대리", avatar: "🎵", cls: "avi-lilac" },
-    web: { key: "muse", label: "뮤대리", avatar: "🎵", cls: "avi-lilac" },
-    pickle: { key: "pickle", label: "피과장", avatar: "🥒", cls: "avi-mint" },
-    manus: { key: "manus", label: "마사원", avatar: "🤖", cls: "avi-sky" },
+    "agent-room": { key: "muse", label: "뮤대리", avatar: "🎵", photo: PHOTOS.muse, cls: "avi-lilac" },
+    web: { key: "muse", label: "뮤대리", avatar: "🎵", photo: PHOTOS.muse, cls: "avi-lilac" },
+    pickle: { key: "pickle", label: "피과장", avatar: "🥒", photo: PHOTOS.pickle, cls: "avi-mint" },
+    manus: { key: "manus", label: "마사원", avatar: "🤖", photo: PHOTOS.manus, cls: "avi-sky" },
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
   // 이 배열 순서가 곧 발화 순서다(기본값: 피과장 → 뮤대리 → 마사원).
   var MEMBERS = [
-    { source: "pickle", label: "피과장", avatar: "🥒" },
-    { source: "agent-room", label: "뮤대리", avatar: "🎵" },
-    { source: "manus", label: "마사원", avatar: "🤖" },
+    { source: "pickle", label: "피과장", avatar: "🥒", photo: PHOTOS.pickle },
+    { source: "agent-room", label: "뮤대리", avatar: "🎵", photo: PHOTOS.muse },
+    { source: "manus", label: "마사원", avatar: "🤖", photo: PHOTOS.manus },
   ];
   var DEFAULT_MEMBERS = ["pickle", "agent-room", "manus"];
   var MIN_MEMBERS = 2;
@@ -115,6 +122,7 @@
       kind: "dm",
       name: "피과장",
       emoji: "🥒",
+      photo: PHOTOS.pickle,
       cls: "avi-mint",
       source: "pickle",
       role: "피클 AI · 실행/총괄",
@@ -126,6 +134,7 @@
       kind: "dm",
       name: "뮤대리",
       emoji: "🎵",
+      photo: PHOTOS.muse,
       cls: "avi-lilac",
       source: "web",
       role: "메타 뮤즈 · 전략/기획",
@@ -137,6 +146,7 @@
       kind: "dm",
       name: "마사원",
       emoji: "🤖",
+      photo: PHOTOS.manus,
       cls: "avi-sky",
       source: "manus",
       role: "Manus AI · 조사·분석·보고서",
@@ -551,9 +561,35 @@
   }
 
   /* ------------------------------------------------------------- 목록 그리기 */
+  // 사진을 못 불러오면(오프라인·파일 누락) 예전 이모지 아바타로 되돌린다.
+  function avatarFallback(img) {
+    var box = img && img.parentNode;
+    if (!box) return;
+    var emoji = box.getAttribute("data-fallback") || "💬";
+    box.classList.remove("avi-photo");
+    box.textContent = emoji;
+  }
+  window.aiOfficeAvatarFallback = avatarFallback;
+
+  function photoAviHTML(photo, cls, sizeCls, emoji) {
+    return (
+      '<span class="avi ' + sizeCls + ' avi-photo ' + esc(cls || "") + '" aria-hidden="true" data-fallback="' +
+      esc(emoji || "💬") + '"><img src="' + esc(photo) + '" alt="" width="320" height="320"' +
+      ' onerror="window.aiOfficeAvatarFallback(this)"></span>'
+    );
+  }
+
+  function speakerAviHTML(speaker) {
+    if (speaker.photo) return photoAviHTML(speaker.photo, speaker.cls, "avi-sm", speaker.avatar);
+    return '<span class="avi avi-sm ' + esc(speaker.cls) + '" aria-hidden="true">' + speaker.avatar + "</span>";
+  }
+
   function avatarHTML(room) {
     if (room.avatar === "grid") {
       return '<span class="avi avi-lg avi-team" aria-hidden="true">🏢</span>';
+    }
+    if (room.photo) {
+      return photoAviHTML(room.photo, room.cls, "avi-lg", room.emoji);
     }
     return (
       '<span class="avi avi-lg ' + esc(room.cls || "") + (room.kind === "division" ? " avi-div" : "") +
@@ -735,7 +771,7 @@
     var node = document.createElement("div");
     node.className = "msg them";
     node.innerHTML =
-      '<span class="avi avi-sm ' + esc(speaker.cls) + '" aria-hidden="true">' + speaker.avatar + "</span>" +
+      speakerAviHTML(speaker) +
       '<div class="msg-body">' +
       '<div class="msg-name">' + esc(speaker.label) +
       (chip ? '<span class="name-chip chip-' + esc(speaker.key) + '">' + esc(chip) + "</span>" : "") + "</div>" +
@@ -765,7 +801,7 @@
     var node = document.createElement("div");
     node.className = "msg them";
     node.innerHTML =
-      '<span class="avi avi-sm ' + esc(speaker.cls) + '" aria-hidden="true">' + speaker.avatar + "</span>" +
+      speakerAviHTML(speaker) +
       '<div class="msg-body">' +
       '<div class="msg-name">' + esc(speaker.label) +
       (chip ? '<span class="name-chip chip-' + esc(speaker.key) + '">' + esc(chip) + "</span>" : "") + "</div>" +
@@ -789,9 +825,12 @@
       }).length;
       var empty = document.createElement("div");
       empty.className = "room-empty";
+      var emptyIcon = room.photo
+        ? photoAviHTML(room.photo, "avi-empty", "avi-xl", room.emoji)
+        : '<span class="big" aria-hidden="true">' + (room.key === "all" ? "🏢" : room.emoji || "💬") + "</span>";
       empty.innerHTML = total
         ? '<span class="big" aria-hidden="true">🧹</span>이 방의 대화 ' + total + "개를 화면에서 숨겼어요.<br>메뉴에서 되돌릴 수 있어요."
-        : '<span class="big" aria-hidden="true">' + (room.key === "all" ? "🏢" : room.emoji || "💬") + "</span>" +
+        : emptyIcon +
           esc(room.empty || "아직 대화가 없어요.").replace(/\n/g, "<br>");
       log.appendChild(empty);
     } else {
