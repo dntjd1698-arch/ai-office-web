@@ -15,7 +15,7 @@
 
   var STORE_KEYS = {
     session: "aiOffice.session",
-    turns: "aiOffice.meetingTurns",
+    rounds: "aiOffice.meetingRounds",
     members: "aiOffice.meetingMembers",
     hidden: "aiOffice.hiddenIds",
     notice: "aiOffice.closedNotices",
@@ -28,24 +28,27 @@
   var TARGETS = {
     pickle: { source: "pickle", label: "피과장" },
     muse: { source: "web", label: "뮤대리" },
+    manus: { source: "manus", label: "마사원" },
   };
   var SPEAKERS = {
     "agent-room": { key: "muse", label: "뮤대리", avatar: "🎵", cls: "avi-lilac" },
     web: { key: "muse", label: "뮤대리", avatar: "🎵", cls: "avi-lilac" },
     pickle: { key: "pickle", label: "피과장", avatar: "🥒", cls: "avi-mint" },
+    manus: { key: "manus", label: "마사원", avatar: "🤖", cls: "avi-sky" },
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
-  // 이 배열 순서가 곧 발화 순서다(릴레이 기본값 ["agent-room", "pickle"]과 같게 둔다: 뮤대리 → 피과장).
+  // 이 배열 순서가 곧 발화 순서다(기본값: 뮤대리 → 피과장 → 마사원).
   var MEMBERS = [
     { source: "agent-room", label: "뮤대리", avatar: "🎵" },
     { source: "pickle", label: "피과장", avatar: "🥒" },
+    { source: "manus", label: "마사원", avatar: "🤖" },
   ];
-  var DEFAULT_MEMBERS = ["agent-room", "pickle"];
-  // 턴 수는 ‘비서 1인당 발화 횟수’로 고른다. 실제로 보내는 meeting_turns 는 전체 턴(인원 × 횟수).
-  var TURN_CHOICES = [2, 4, 6, 8];
-  var TURN_LABELS = { 2: "1회씩 (2턴)", 4: "2회씩 (4턴)", 6: "3회씩 (6턴)", 8: "4회씩 (8턴)" };
-  var DEFAULT_TURNS = 4;
+  var DEFAULT_MEMBERS = ["agent-room", "pickle", "manus"];
+  var MIN_MEMBERS = 2;
+  // 턴 수는 ‘비서 1인당 발화 횟수(회차)’로 고른다. 실제 meeting_turns = 회차 × 참여 인원.
+  var ROUND_CHOICES = [1, 2, 3, 4];
+  var DEFAULT_ROUNDS = 2;
   var HEADER_RE = /^\[자동 회의 (\d+)\/(\d+)\]\s*주제:\s*([^\n]*)(?:\n+([\s\S]*))?$/;
 
   /* --------------------------------------------------------------- 방 정의 */
@@ -69,10 +72,10 @@
       key: "all",
       kind: "group",
       name: "AI 비서실 전체방",
-      members: 3,
+      members: 4,
       avatar: "grid",
       pinned: true,
-      desc: "사장님·피과장·뮤대리 3명이 모두 모인 방이에요. 자동 회의도 여기서 열려요.",
+      desc: "사장님·피과장·뮤대리·마사원 4명이 모두 모인 방이에요. 자동 회의도 여기서 열려요.",
     },
     {
       key: "div1",
@@ -129,12 +132,23 @@
       desc: "뮤대리에게 1회 지시를 보내는 1:1 방이에요. 60초 안에 답해요.",
       empty: "뮤대리와의 1:1 대화가 아직 없어요.\n아래에 1회 지시를 적어 보세요.",
     },
+    {
+      key: "manus",
+      kind: "dm",
+      name: "마사원",
+      emoji: "🤖",
+      cls: "avi-sky",
+      source: "manus",
+      role: "Manus AI · 실행/리서치",
+      desc: "마사원에게 1회 지시를 보내는 1:1 방이에요. 보내면 바로 Manus에서 처리해요.",
+      empty: "마사원과의 1:1 대화가 아직 없어요.\n아래에 1회 지시를 적어 보세요.",
+    },
   ];
   var ROOM_MAP = {};
   ROOMS.forEach(function (room) {
     ROOM_MAP[room.key] = room;
   });
-  var DM_ROOMS = { pickle: 1, muse: 1 };
+  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1 };
 
   /* ------------------------------------------------------------------ 상태 */
   var state = {
@@ -146,7 +160,7 @@
     mode: "once",
     target: "web",
     members: DEFAULT_MEMBERS.slice(),
-    turns: DEFAULT_TURNS,
+    rounds: DEFAULT_ROUNDS,
     items: [],
     hidden: new Set(),
     closedNotices: new Set(),
@@ -178,12 +192,20 @@
     });
   }
 
-  function turnChoices() {
-    return TURN_CHOICES;
+  /* 회차(1~4) → 실제로 보내는 전체 턴 수(참여 인원 × 회차). 예: 3명 × 2회 = 6턴 */
+  function meetingTurns(rounds) {
+    var count = selectedMembers().length || MIN_MEMBERS;
+    var value = ROUND_CHOICES.indexOf(Number(rounds)) !== -1 ? Number(rounds) : state.rounds;
+    return value * count;
   }
 
-  function turnLabel(turns) {
-    return TURN_LABELS[turns] || turns + "턴";
+  function turnChoices() {
+    return ROUND_CHOICES;
+  }
+
+  function turnLabel(rounds) {
+    var count = selectedMembers().length || MIN_MEMBERS;
+    return rounds + "회씩 (" + rounds * count + "턴)";
   }
 
   function firstLine(text) {
@@ -716,7 +738,7 @@
       '<span class="avi avi-sm ' + esc(speaker.cls) + '" aria-hidden="true">' + speaker.avatar + "</span>" +
       '<div class="msg-body">' +
       '<div class="msg-name">' + esc(speaker.label) +
-      (chip ? '<span class="name-chip">' + esc(chip) + "</span>" : "") + "</div>" +
+      (chip ? '<span class="name-chip chip-' + esc(speaker.key) + '">' + esc(chip) + "</span>" : "") + "</div>" +
       '<div class="msg-line"><div class="bubble">' + esc(text).replace(/\n/g, "<br>") + "</div>" +
       '<span class="msg-time">' + esc(kakaoTime(at)) + "</span></div>" +
       "</div>";
@@ -746,7 +768,7 @@
       '<span class="avi avi-sm ' + esc(speaker.cls) + '" aria-hidden="true">' + speaker.avatar + "</span>" +
       '<div class="msg-body">' +
       '<div class="msg-name">' + esc(speaker.label) +
-      (chip ? '<span class="name-chip">' + esc(chip) + "</span>" : "") + "</div>" +
+      (chip ? '<span class="name-chip chip-' + esc(speaker.key) + '">' + esc(chip) + "</span>" : "") + "</div>" +
       '<div class="bubble typing" aria-label="답변 작성 중"><i></i><i></i><i></i></div>' +
       "</div>";
     return node;
@@ -847,7 +869,7 @@
     if (room.kind === "dm") {
       chips.push("💬 1회 지시 · " + room.name);
     } else if (state.mode === "meeting") {
-      chips.push("🤝 자동 회의 · " + turnLabel(state.turns) + " · " + selectedMembers().length + "명");
+      chips.push("🤝 자동 회의 · " + turnLabel(state.rounds) + " · " + selectedMembers().length + "명");
     } else {
       chips.push("💬 1회 지시 · " + currentTargetLabel());
     }
@@ -882,8 +904,8 @@
     el("turn-row").innerHTML = turnChoices()
       .map(function (value) {
         return (
-          '<button type="button" class="opt turn-opt' + (value === state.turns ? " is-on" : "") +
-          '" data-turns="' + value + '">' + esc(turnLabel(value)) + "</button>"
+          '<button type="button" class="opt turn-opt' + (value === state.rounds ? " is-on" : "") +
+          '" data-rounds="' + value + '">' + esc(turnLabel(value)) + "</button>"
         );
       })
       .join("");
@@ -924,8 +946,18 @@
       note = "전체방은 모든 AI에게 보낼 수 있고, 자동 회의도 여기서 열려요.";
     }
     el("sheet-room-note").textContent = note;
+    var picked = MEMBERS.filter(function (member) {
+      return state.members.indexOf(member.source) !== -1;
+    });
+    var order = picked
+      .map(function (member) {
+        return member.label;
+      })
+      .join(" → ");
     el("member-note").textContent =
-      selectedMembers().length >= 3 ? "세 명이 돌아가며 답해요." : "뮤대리 → 피과장 순서로 답해요.";
+      picked.length >= 3
+        ? order + " 순서로 돌아가며 답해요."
+        : order + " 두 명이 번갈아 답해요. (마사원은 언제든 다시 넣을 수 있어요)";
   }
 
   function setMembers(list) {
@@ -935,9 +967,9 @@
     }).map(function (member) {
       return member.source;
     });
-    if (picked.length < 2) return false;
+    if (picked.length < MIN_MEMBERS) return false;
     state.members = picked;
-    if (turnChoices().indexOf(state.turns) === -1) state.turns = DEFAULT_TURNS;
+    if (turnChoices().indexOf(state.rounds) === -1) state.rounds = DEFAULT_ROUNDS;
     writeJSON(STORE_KEYS.members, state.members);
     syncSheet();
     renderComposerChips();
@@ -945,8 +977,7 @@
   }
 
   function toggleMember(source) {
-    // 참여 AI가 둘뿐이라 회의 참여자는 고정이다(화면은 안내만 한다).
-    if (MEMBERS.length <= 2) return;
+    // 참여 AI는 3명 중 2명 이상 고를 수 있다(기본 3명 전원).
     var next = state.members.slice();
     var index = next.indexOf(source);
     if (index === -1) next.push(source);
@@ -956,11 +987,11 @@
     }
   }
 
-  function setTurns(value) {
+  function setRounds(value) {
     var number = Number(value);
-    state.turns = turnChoices().indexOf(number) !== -1 ? number : DEFAULT_TURNS;
+    state.rounds = turnChoices().indexOf(number) !== -1 ? number : DEFAULT_ROUNDS;
     try {
-      sessionStorage.setItem(STORE_KEYS.turns, String(state.turns));
+      sessionStorage.setItem(STORE_KEYS.rounds, String(state.rounds));
     } catch (error) {
       /* ignore */
     }
@@ -1035,7 +1066,7 @@
       if (state.mode === "meeting") {
         body = {
           message: outgoing,
-          meeting_turns: state.turns,
+          meeting_turns: meetingTurns(state.rounds),
           topic: firstLine(outgoing),
           participants: selectedMembers(),
         };
@@ -1172,8 +1203,8 @@
         })
       : DEFAULT_MEMBERS.slice();
     if (state.members.length < 2) state.members = DEFAULT_MEMBERS.slice();
-    var savedTurns = Number(sessionStorage.getItem(STORE_KEYS.turns));
-    state.turns = TURN_CHOICES.indexOf(savedTurns) !== -1 ? savedTurns : DEFAULT_TURNS;
+    var savedRounds = Number(sessionStorage.getItem(STORE_KEYS.rounds));
+    state.rounds = ROUND_CHOICES.indexOf(savedRounds) !== -1 ? savedRounds : DEFAULT_ROUNDS;
     var savedMode = sessionStorage.getItem(STORE_KEYS.mode);
     state.mode = savedMode === "meeting" ? "meeting" : "once";
     var savedTarget = sessionStorage.getItem(STORE_KEYS.target);
@@ -1322,7 +1353,7 @@
     el("turn-row").addEventListener("click", function (event) {
       var opt = event.target.closest(".opt");
       if (!opt) return;
-      setTurns(opt.getAttribute("data-turns"));
+      setRounds(opt.getAttribute("data-rounds"));
     });
 
     el("menu-refresh").addEventListener("click", function () {

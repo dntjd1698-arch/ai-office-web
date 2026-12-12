@@ -14,6 +14,7 @@
   --mint: #b9efd2;
   --lilac: #dcd3ff;
   --duet: #ffd3c0;
+  --sky: #a9d9ff;
   --round: 16px;
 }
 
@@ -233,6 +234,12 @@ body { min-height: 100dvh; }
 .avi-mint { background: var(--mint); color: #103d28; }
 .avi-lilac { background: var(--lilac); color: #2a1b52; }
 .avi-duet { background: var(--duet); color: #4a2412; }
+/* 마사원(Manus AI) — 시원한 스카이블루 */
+.avi-sky {
+  background: linear-gradient(150deg, #bfe6ff, #79b8ea);
+  color: #0b2f4c;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
 
 /* 단체방 2x2 아바타 */
 /* 단체방 아바타 */
@@ -259,6 +266,7 @@ body { min-height: 100dvh; }
 .t-pickle { background: var(--mint); color: #103d28; }
 .t-muse { background: var(--lilac); color: #2a1b52; }
 .t-duet { background: var(--duet); color: #4a2412; }
+.t-manus { background: var(--sky); color: #0b2f4c; }
 
 /* 사업부 방 아이콘(둥근 사각) */
 .avi-div { border-radius: 17px; }
@@ -710,6 +718,10 @@ body { min-height: 100dvh; }
   padding: 1px 6px;
   font-weight: 600;
 }
+/* 발화자별 배지 색 — 마사원은 스카이블루 */
+.name-chip.chip-manus { color: #bfe6ff; background: rgba(121, 184, 234, 0.22); }
+.name-chip.chip-pickle { color: #b9efd2; background: rgba(185, 239, 210, 0.16); }
+.name-chip.chip-muse { color: #dcd3ff; background: rgba(220, 211, 255, 0.16); }
 .msg-line { display: flex; align-items: flex-end; gap: 4px; max-width: 100%; }
 .bubble {
   padding: 9px 12px;
@@ -984,8 +996,15 @@ body { min-height: 100dvh; }
 }
 .opt:disabled { opacity: 0.45; }
 
-/* 회의 참여자는 두 명 고정 — 고르는 버튼이 아니라 안내라 흐려지지 않게 둔다. */
+/* 회의 참여자는 3명 중 2명 이상 고를 수 있다. */
 .opt-row.is-static .opt { cursor: default; }
+
+.sheet-group h4 .h4-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-2);
+  margin-left: 4px;
+}
 
 /* 턴 수는 ‘1회씩 (2턴)’처럼 라벨이 길어서 2×2로 놓는다. */
 .opt-row#turn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

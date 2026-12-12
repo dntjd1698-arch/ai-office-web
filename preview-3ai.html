@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <title>AI 비서실</title>
+  <link rel="stylesheet" href="css/style.css?v=20">
+</head>
+<body>
+  <!-- 로그인 게이트 (기존과 동일: Google ID 토큰 -> /api/auth/google) -->
+  <section id="login-screen" class="login-screen" hidden>
+    <div class="login-card">
+      <div class="logo" aria-hidden="true">🏢</div>
+      <h1>AI 비서실</h1>
+      <p class="sub">피과장 · 뮤대리 · 마사원과 함께하는 대화방</p>
+      <div id="gsi-button" class="gsi"></div>
+      <p id="login-error" class="login-error" role="status" hidden></p>
+      <p class="login-hint">허용된 Google 계정으로만 들어올 수 있어요.</p>
+    </div>
+  </section>
+
+  <!-- 앱 -->
+  <div id="app-screen" class="app" hidden>
+    <div class="viewport">
+      <!-- ───────────────────────────── 화면 1: 채팅 목록 -->
+      <section id="view-chat" class="view view-chat" aria-label="채팅">
+        <header class="list-head">
+          <h1 class="list-title">채팅</h1>
+          <div class="head-actions">
+            <button type="button" id="search-btn" class="icon-btn" aria-label="검색">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.6 15.6l4.3 4.3"/></svg>
+            </button>
+            <button type="button" id="new-chat-btn" class="icon-btn" aria-label="새 채팅">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 6.6a2.6 2.6 0 0 1 2.6-2.6h9.6a2.6 2.6 0 0 1 2.6 2.6v6.8a2.6 2.6 0 0 1-2.6 2.6H9.8L4.6 20z"/><path d="M12 7.2v5.2M9.4 9.8h5.2"/></svg>
+            </button>
+            <button type="button" id="settings-btn" class="icon-btn" aria-label="설정">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="filled" d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.62l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a6.9 6.9 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.65 8.86a.5.5 0 0 0 .12.62l2.03 1.58c-.04.31-.06.62-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.62l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.62l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div id="search-row" class="search-row" hidden>
+          <input id="search-input" class="search-input" type="search" placeholder="채팅방 이름으로 찾기" autocomplete="off">
+        </div>
+
+        <div class="chips" id="list-chips" role="group" aria-label="채팅 필터">
+          <button type="button" class="chip is-on" data-filter="all">전체</button>
+          <button type="button" class="chip" data-filter="unread">안읽음 <span class="chip-badge" id="chip-unread" hidden>0</span></button>
+          <button type="button" class="chip" data-filter="division">사업부</button>
+          <button type="button" class="chip" data-filter="dm">1:1</button>
+          <button type="button" class="chip chip-plus" id="chip-plus" aria-label="채팅방 고르기">+</button>
+        </div>
+
+        <div class="list-scroll" id="room-list"></div>
+      </section>
+
+      <!-- ───────────────────────────── 화면 2: 직원(조직도) -->
+      <section id="view-org" class="view view-org" aria-label="직원" hidden>
+        <header class="list-head">
+          <h1 class="list-title">직원</h1>
+          <div class="head-actions">
+            <button type="button" id="org-chat-btn" class="icon-btn" aria-label="채팅">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 6.6a2.6 2.6 0 0 1 2.6-2.6h9.6a2.6 2.6 0 0 1 2.6 2.6v6.8a2.6 2.6 0 0 1-2.6 2.6H9.8L4.6 20z"/><path d="M12 7.2v5.2M9.4 9.8h5.2"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="list-scroll">
+          <button type="button" class="me-card" id="me-card">
+            <span class="avi avi-lg avi-me" aria-hidden="true">🙋</span>
+            <span class="me-main">
+              <span class="me-name">유우성 사장님</span>
+              <span class="me-sub" id="me-email">내 프로필</span>
+            </span>
+            <span class="me-tag">사장님</span>
+          </button>
+
+          <h2 class="section-title">직원 <b>3</b></h2>
+          <div class="people" id="people-list">
+            <button type="button" class="person" data-room="pickle">
+              <span class="avi avi-lg avi-mint" aria-hidden="true">🥒</span>
+              <span class="person-main">
+                <span class="person-name">피과장</span>
+                <span class="person-sub">피클 AI · 실행/총괄</span>
+              </span>
+              <span class="person-go" aria-hidden="true">채팅</span>
+            </button>
+            <button type="button" class="person" data-room="muse">
+              <span class="avi avi-lg avi-lilac" aria-hidden="true">🎵</span>
+              <span class="person-main">
+                <span class="person-name">뮤대리</span>
+                <span class="person-sub">메타 뮤즈 · 전략/기획</span>
+              </span>
+              <span class="person-go" aria-hidden="true">채팅</span>
+            </button>
+            <button type="button" class="person" data-room="manus">
+              <span class="avi avi-lg avi-sky" aria-hidden="true">🤖</span>
+              <span class="person-main">
+                <span class="person-name">마사원</span>
+                <span class="person-sub">Manus AI · 실행/리서치</span>
+              </span>
+              <span class="person-go" aria-hidden="true">채팅</span>
+            </button>
+          </div>
+
+          <h2 class="section-title">3대 사업부</h2>
+          <div class="divisions">
+            <button type="button" class="division d1" data-room="div1">
+              <span class="division-mark" aria-hidden="true">🎁</span>
+              <span class="division-main">
+                <span class="division-name">1사업부</span>
+                <span class="division-sub">공모전 · 이벤트 · 퀴즈 응모</span>
+              </span>
+              <span class="division-count" data-count="div1" hidden>0</span>
+            </button>
+            <button type="button" class="division d2" data-room="div2">
+              <span class="division-mark" aria-hidden="true">🐾</span>
+              <span class="division-main">
+                <span class="division-name">2사업부</span>
+                <span class="division-sub">로얄캐닌 아웃소싱 · 영업/마케팅</span>
+              </span>
+              <span class="division-count" data-count="div2" hidden>0</span>
+            </button>
+            <button type="button" class="division d3" data-room="div3">
+              <span class="division-mark" aria-hidden="true">✍️</span>
+              <span class="division-main">
+                <span class="division-name">3사업부</span>
+                <span class="division-sub">꼬롱또롱 블로그 · 애드포스트 · 체험단</span>
+              </span>
+              <span class="division-count" data-count="div3" hidden>0</span>
+            </button>
+          </div>
+
+          <p class="org-note">직원이나 사업부를 누르면 그 채팅방으로 바로 들어가요.</p>
+        </div>
+      </section>
+
+      <!-- ───────────────────────────── 화면 3: 설정 -->
+      <section id="view-settings" class="view view-settings" aria-label="설정" hidden>
+        <header class="list-head">
+          <h1 class="list-title">설정</h1>
+        </header>
+        <div class="list-scroll">
+          <div class="me-card is-static">
+            <span class="avi avi-lg avi-me" aria-hidden="true">🙋</span>
+            <span class="me-main">
+              <span class="me-name">유우성 사장님</span>
+              <span class="me-sub" id="who-email"></span>
+            </span>
+          </div>
+
+          <h2 class="section-title">계정</h2>
+          <div class="setting-list">
+            <div class="setting-row">
+              <span class="setting-label">로그인</span>
+              <span class="setting-value">Google</span>
+            </div>
+            <button type="button" class="setting-row is-btn" id="logout-btn">
+              <span class="setting-label">로그아웃</span>
+              <span class="setting-value danger">나가기</span>
+            </button>
+          </div>
+
+          <h2 class="section-title">채팅</h2>
+          <div class="setting-list">
+            <div class="setting-row">
+              <span class="setting-label">화면 테마</span>
+              <span class="setting-value">카카오톡 다크</span>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">새 답변 확인</span>
+              <span class="setting-value">25초마다</span>
+            </div>
+            <button type="button" class="setting-row is-btn" id="restore-all-btn">
+              <span class="setting-label">숨긴 대화 되돌리기</span>
+              <span class="setting-value" id="hidden-count">0건</span>
+            </button>
+          </div>
+
+          <h2 class="section-title">정보</h2>
+          <div class="setting-list">
+            <div class="setting-row">
+              <span class="setting-label">앱</span>
+              <span class="setting-value">AI 비서실 2.0</span>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">릴레이</span>
+              <span class="setting-value mono" id="relay-host">—</span>
+            </div>
+          </div>
+          <p class="org-note">비밀값은 이 화면에 저장되지 않아요. 세션은 탭을 닫으면 사라져요.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- 하단 탭 바 -->
+    <nav class="tabbar" id="tabbar" role="tablist" aria-label="화면 이동">
+      <button type="button" class="tab" data-tab="org" role="tab" aria-selected="false" aria-label="직원">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.9" r="3.9"/><path d="M4.9 20.2v-.5a7.1 7.1 0 0 1 14.2 0v.5"/></svg>
+        <span class="tab-label">직원</span>
+      </button>
+      <button type="button" class="tab is-on" data-tab="chat" role="tab" aria-selected="true" aria-label="채팅">
+        <span class="tab-icon-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="filled" d="M12 3.4c-4.9 0-8.9 3.1-8.9 7 0 2.2 1.3 4.2 3.3 5.5l-.7 3.1c-.1.4.3.7.6.5l3.4-2c.7.1 1.5.2 2.3.2 4.9 0 8.9-3.1 8.9-7s-4-7.3-8.9-7.3z"/></svg>
+          <span class="tab-badge" id="tab-badge" hidden>0</span>
+        </span>
+        <span class="tab-label">채팅</span>
+      </button>
+      <button type="button" class="tab" data-tab="settings" role="tab" aria-selected="false" aria-label="설정">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="filled" d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.62l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a6.9 6.9 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.65 8.86a.5.5 0 0 0 .12.62l2.03 1.58c-.04.31-.06.62-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.62l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.62l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+        <span class="tab-label">설정</span>
+      </button>
+    </nav>
+
+    <!-- ───────────────────────────── 채팅방 내부 -->
+    <section id="view-room" class="room" aria-label="채팅방" aria-hidden="true">
+      <div class="room-head">
+        <button type="button" id="room-back" class="pill-back" aria-label="채팅 목록으로">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 5.4L7.8 12l6.6 6.6"/></svg>
+          <span id="room-back-count" class="back-count" hidden>0</span>
+        </button>
+        <div class="room-title-wrap">
+          <h2 id="room-title" class="room-title">AI 비서실 전체방</h2>
+          <span id="room-members" class="room-members">4</span>
+        </div>
+        <div class="head-right">
+          <button type="button" id="room-refresh" class="pill-tool" aria-label="새로고침">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V10h-5.4"/></svg>
+          </button>
+          <button type="button" id="room-menu" class="pill-tool" aria-label="메뉴">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="room-notice" class="notice" hidden>
+        <span class="notice-mark" aria-hidden="true">📌</span>
+        <p id="room-notice-text" class="notice-text">방 안내</p>
+        <button type="button" id="notice-close" class="notice-close" aria-label="공지 접기">✕</button>
+      </div>
+
+      <div id="chat-log" class="room-log" aria-live="polite"></div>
+      <p id="room-error" class="room-error" role="alert" hidden></p>
+
+      <button type="button" id="scroll-bottom" class="scroll-bottom" aria-label="맨 아래로" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
+      </button>
+
+      <div class="composer">
+        <div class="composer-chips" id="composer-chips"></div>
+        <div class="composer-row">
+          <div class="input-bar">
+            <button type="button" id="plus-btn" class="plus-btn" aria-label="보내기 설정">+</button>
+            <textarea id="chat-input" class="chat-input" rows="1" placeholder="메시지 입력"></textarea>
+          </div>
+          <button type="button" id="chat-send" class="send-btn" aria-label="보내기">↑</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 서랍/시트 -->
+    <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
+
+    <div id="mode-sheet" class="sheet" role="dialog" aria-modal="true" aria-label="보내기 설정" hidden>
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h3>보내기 설정</h3>
+        <button type="button" class="sheet-close" data-close-sheet aria-label="닫기">닫기</button>
+      </div>
+      <div class="sheet-body">
+        <section class="sheet-group">
+          <h4>질문 방식</h4>
+          <div class="seg" role="group" aria-label="질문 방식">
+            <button type="button" id="mode-once" class="seg-btn is-on">💬 1회 지시</button>
+            <button type="button" id="mode-meeting" class="seg-btn">🤝 자동 회의</button>
+          </div>
+          <p class="sheet-note" id="mode-note">한 번만 물어보고 답을 받아요.</p>
+        </section>
+
+        <section class="sheet-group" id="group-target">
+          <h4>대상 AI</h4>
+          <div class="opt-row" id="target-row">
+            <button type="button" class="opt" data-target="pickle"><span aria-hidden="true">🥒</span>피과장</button>
+            <button type="button" class="opt is-on" data-target="web"><span aria-hidden="true">🎵</span>뮤대리</button>
+            <button type="button" class="opt" data-target="manus"><span aria-hidden="true">🤖</span>마사원</button>
+          </div>
+        </section>
+
+        <section class="sheet-group" id="group-members">
+          <h4>회의 참여자 <span class="h4-hint">2명 이상</span></h4>
+          <div class="opt-row" id="member-row">
+            <button type="button" class="opt is-on" data-member="agent-room"><span aria-hidden="true">🎵</span>뮤대리</button>
+            <button type="button" class="opt is-on" data-member="pickle"><span aria-hidden="true">🥒</span>피과장</button>
+            <button type="button" class="opt is-on" data-member="manus"><span aria-hidden="true">🤖</span>마사원</button>
+          </div>
+          <p class="sheet-note" id="member-note">뮤대리 → 피과장 → 마사원 순서로 답해요.</p>
+        </section>
+
+        <section class="sheet-group" id="group-turns">
+          <h4>턴 수</h4>
+          <div class="opt-row" id="turn-row"></div>
+        </section>
+
+        <p class="sheet-room-note" id="sheet-room-note"></p>
+        <button type="button" class="sheet-done" data-close-sheet>확인</button>
+      </div>
+    </div>
+
+    <div id="menu-sheet" class="sheet" role="dialog" aria-modal="true" aria-label="채팅방 메뉴" hidden>
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h3>채팅방</h3>
+        <button type="button" class="sheet-close" data-close-sheet aria-label="닫기">닫기</button>
+      </div>
+      <div class="sheet-body">
+        <p class="sheet-room-note" id="menu-room-info"></p>
+        <div class="menu-list">
+          <button type="button" class="menu-item" id="menu-refresh">🔄 새로고침</button>
+          <button type="button" class="menu-item" id="menu-tidy">🧹 화면에서 대화 숨기기</button>
+          <button type="button" class="menu-item" id="menu-restore">↩️ 숨긴 대화 되돌리기</button>
+          <button type="button" class="menu-item" id="menu-settings">⚙️ 설정 열기</button>
+          <button type="button" class="menu-item" id="menu-close-room">← 채팅 목록으로</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="picker-sheet" class="sheet" role="dialog" aria-modal="true" aria-label="채팅방 고르기" hidden>
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h3>채팅방</h3>
+        <button type="button" class="sheet-close" data-close-sheet aria-label="닫기">닫기</button>
+      </div>
+      <div class="sheet-body">
+        <div class="menu-list" id="picker-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="preview-3ai-stub.js"></script>
+  <script src="js/config.js?v=12"></script>
+  <script src="js/app.js?v=21"></script>
+</body>
+</html>
