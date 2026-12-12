@@ -28,23 +28,23 @@
   var TARGETS = {
     pickle: { source: "pickle", label: "피과장" },
     muse: { source: "web", label: "뮤대리" },
-    duet: { source: "duet", label: "듀주임" },
   };
   var SPEAKERS = {
     "agent-room": { key: "muse", label: "뮤대리", avatar: "🎵", cls: "avi-lilac" },
     web: { key: "muse", label: "뮤대리", avatar: "🎵", cls: "avi-lilac" },
     pickle: { key: "pickle", label: "피과장", avatar: "🥒", cls: "avi-mint" },
+    // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
   var MEMBERS = [
     { source: "pickle", label: "피과장", avatar: "🥒" },
     { source: "agent-room", label: "뮤대리", avatar: "🎵" },
-    { source: "duet", label: "듀주임", avatar: "🎼" },
   ];
-  var DEFAULT_MEMBERS = ["agent-room", "pickle", "duet"];
-  var TURN_CHOICES_TWO = [4, 6, 8];
-  var TURN_CHOICES_THREE = [3, 6, 9];
-  var DEFAULT_TURNS = 6;
+  var DEFAULT_MEMBERS = ["agent-room", "pickle"];
+  // 턴 수는 ‘비서 1인당 발화 횟수’로 고른다. 실제로 보내는 meeting_turns 는 전체 턴(인원 × 횟수).
+  var TURN_CHOICES = [2, 4, 6, 8];
+  var TURN_LABELS = { 2: "1회씩 (2턴)", 4: "2회씩 (4턴)", 6: "3회씩 (6턴)", 8: "4회씩 (8턴)" };
+  var DEFAULT_TURNS = 4;
   var HEADER_RE = /^\[자동 회의 (\d+)\/(\d+)\]\s*주제:\s*([^\n]*)(?:\n+([\s\S]*))?$/;
 
   /* --------------------------------------------------------------- 방 정의 */
@@ -68,10 +68,10 @@
       key: "all",
       kind: "group",
       name: "AI 비서실 전체방",
-      members: 4,
+      members: 3,
       avatar: "grid",
       pinned: true,
-      desc: "사장님·피과장·뮤대리·듀주임 4명이 모두 모인 방이에요. 자동 회의도 여기서 열려요.",
+      desc: "사장님·피과장·뮤대리 3명이 모두 모인 방이에요. 자동 회의도 여기서 열려요.",
     },
     {
       key: "div1",
@@ -128,23 +128,12 @@
       desc: "뮤대리에게 1회 지시를 보내는 1:1 방이에요. 60초 안에 답해요.",
       empty: "뮤대리와의 1:1 대화가 아직 없어요.\n아래에 1회 지시를 적어 보세요.",
     },
-    {
-      key: "duet",
-      kind: "dm",
-      name: "듀주임",
-      emoji: "🎼",
-      cls: "avi-duet",
-      source: "duet",
-      role: "클로드 듀엣 · 대기",
-      desc: "듀주임에게 1회 지시를 보내는 1:1 방이에요.",
-      empty: "듀주임과의 1:1 대화가 아직 없어요.\n아래에 1회 지시를 적어 보세요.",
-    },
   ];
   var ROOM_MAP = {};
   ROOMS.forEach(function (room) {
     ROOM_MAP[room.key] = room;
   });
-  var DM_ROOMS = { pickle: 1, muse: 1, duet: 1 };
+  var DM_ROOMS = { pickle: 1, muse: 1 };
 
   /* ------------------------------------------------------------------ 상태 */
   var state = {
@@ -189,7 +178,11 @@
   }
 
   function turnChoices() {
-    return selectedMembers().length >= 3 ? TURN_CHOICES_THREE : TURN_CHOICES_TWO;
+    return TURN_CHOICES;
+  }
+
+  function turnLabel(turns) {
+    return TURN_LABELS[turns] || turns + "턴";
   }
 
   function firstLine(text) {
@@ -853,7 +846,7 @@
     if (room.kind === "dm") {
       chips.push("💬 1회 지시 · " + room.name);
     } else if (state.mode === "meeting") {
-      chips.push("🤝 자동 회의 · " + state.turns + "턴 · " + selectedMembers().length + "명");
+      chips.push("🤝 자동 회의 · " + turnLabel(state.turns) + " · " + selectedMembers().length + "명");
     } else {
       chips.push("💬 1회 지시 · " + currentTargetLabel());
     }
@@ -888,8 +881,8 @@
     el("turn-row").innerHTML = turnChoices()
       .map(function (value) {
         return (
-          '<button type="button" class="opt' + (value === state.turns ? " is-on" : "") +
-          '" data-turns="' + value + '">' + value + "턴</button>"
+          '<button type="button" class="opt turn-opt' + (value === state.turns ? " is-on" : "") +
+          '" data-turns="' + value + '">' + esc(turnLabel(value)) + "</button>"
         );
       })
       .join("");
@@ -931,7 +924,7 @@
     }
     el("sheet-room-note").textContent = note;
     el("member-note").textContent =
-      selectedMembers().length >= 3 ? "세 명이 돌아가며 답해요." : "두 명이 번갈아 답해요.";
+      selectedMembers().length >= 3 ? "세 명이 돌아가며 답해요." : "피과장과 뮤대리 두 명이 번갈아 답해요.";
   }
 
   function setMembers(list) {
@@ -951,6 +944,8 @@
   }
 
   function toggleMember(source) {
+    // 참여 AI가 둘뿐이라 회의 참여자는 고정이다(화면은 안내만 한다).
+    if (MEMBERS.length <= 2) return;
     var next = state.members.slice();
     var index = next.indexOf(source);
     if (index === -1) next.push(source);
@@ -1168,9 +1163,16 @@
     var savedNotices = readJSON(STORE_KEYS.notice);
     state.closedNotices = new Set(Array.isArray(savedNotices) ? savedNotices : []);
     var savedMembers = readJSON(STORE_KEYS.members);
-    state.members = Array.isArray(savedMembers) && savedMembers.length >= 2 ? savedMembers : DEFAULT_MEMBERS.slice();
+    state.members = Array.isArray(savedMembers) && savedMembers.length >= 2
+      ? MEMBERS.filter(function (member) {
+          return savedMembers.indexOf(member.source) !== -1;
+        }).map(function (member) {
+          return member.source;
+        })
+      : DEFAULT_MEMBERS.slice();
+    if (state.members.length < 2) state.members = DEFAULT_MEMBERS.slice();
     var savedTurns = Number(sessionStorage.getItem(STORE_KEYS.turns));
-    state.turns = TURN_CHOICES_THREE.concat(TURN_CHOICES_TWO).indexOf(savedTurns) !== -1 ? savedTurns : DEFAULT_TURNS;
+    state.turns = TURN_CHOICES.indexOf(savedTurns) !== -1 ? savedTurns : DEFAULT_TURNS;
     var savedMode = sessionStorage.getItem(STORE_KEYS.mode);
     state.mode = savedMode === "meeting" ? "meeting" : "once";
     var savedTarget = sessionStorage.getItem(STORE_KEYS.target);

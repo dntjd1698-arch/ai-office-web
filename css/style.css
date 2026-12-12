@@ -984,6 +984,13 @@ body { min-height: 100dvh; }
 }
 .opt:disabled { opacity: 0.45; }
 
+/* 회의 참여자는 두 명 고정 — 고르는 버튼이 아니라 안내라 흐려지지 않게 둔다. */
+.opt-row.is-static .opt { cursor: default; }
+
+/* 턴 수는 ‘1회씩 (2턴)’처럼 라벨이 길어서 2×2로 놓는다. */
+.opt-row#turn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.opt.turn-opt { justify-content: center; padding: 10px 8px; letter-spacing: -0.2px; }
+
 .menu-list { display: flex; flex-direction: column; gap: 6px; }
 .menu-item {
   width: 100%;
