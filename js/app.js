@@ -383,6 +383,8 @@
     el("app-screen").hidden = true;
     el("login-screen").hidden = false;
     showLoginError(message || "");
+    // 401로 돌아온 경우에도 로그인 버튼이 다시 그려지게 한다.
+    initLogin();
   }
 
   function showLoginError(message) {
@@ -1333,7 +1335,6 @@
     /* 설정 */
     el("logout-btn").addEventListener("click", function () {
       signOut("");
-      initLogin();
     });
     el("restore-all-btn").addEventListener("click", restoreHidden);
 
