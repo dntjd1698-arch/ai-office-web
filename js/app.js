@@ -36,9 +36,10 @@
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
+  // 순서가 곪 말하는 차례다(협레이 기본값 ["agent-room","pickle"] 과 같게 둔다: 뮤대리 → 피과장).
   var MEMBERS = [
-    { source: "pickle", label: "피과장", avatar: "🥒" },
     { source: "agent-room", label: "뮤대리", avatar: "🎵" },
+    { source: "pickle", label: "피과장", avatar: "🥒" },
   ];
   var DEFAULT_MEMBERS = ["agent-room", "pickle"];
   // 턴 수는 ‘비서 1인당 발화 횟수’로 고른다. 실제로 보내는 meeting_turns 는 전체 턴(인원 × 횟수).
@@ -924,7 +925,7 @@
     }
     el("sheet-room-note").textContent = note;
     el("member-note").textContent =
-      selectedMembers().length >= 3 ? "세 명이 돌아가며 답해요." : "피과장과 뮤대리 두 명이 번갈아 답해요.";
+      selectedMembers().length >= 3 ? "세 명이 돌아가며 답해요." : "뮤대리 → 피과장 순서로 답해요.";
   }
 
   function setMembers(list) {
