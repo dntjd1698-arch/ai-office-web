@@ -382,9 +382,19 @@
     closeRoom(true);
     el("app-screen").hidden = true;
     el("login-screen").hidden = false;
+    if (message) {
+      try {
+        sessionStorage.setItem("aiOffice.loginNotice", message);
+      } catch (error) {
+        /* ignore */
+      }
+    }
     showLoginError(message || "");
-    // 401로 돌아온 경우에도 로그인 버튼이 다시 그려지게 한다.
-    initLogin();
+    // Google 로그인 버튼은 새로 뜰 때 가장 확실히 그려지므로,
+    // 로그인 화면으로 돌아갈 때는 한 번 새로고침한다(세션 키는 이미 지웠다).
+    setTimeout(function () {
+      location.reload();
+    }, 80);
   }
 
   function showLoginError(message) {
@@ -1356,7 +1366,15 @@
     state.session = loadSession();
     if (state.session) enterApp();
     else {
+      var notice = null;
+      try {
+        notice = sessionStorage.getItem("aiOffice.loginNotice");
+        if (notice) sessionStorage.removeItem("aiOffice.loginNotice");
+      } catch (error) {
+        /* ignore */
+      }
       el("login-screen").hidden = false;
+      if (notice) showLoginError(notice);
       initLogin();
     }
   });
