@@ -756,11 +756,15 @@
 
     log.innerHTML = "";
     if (!items.length) {
+      var total = state.items.filter(function (item) {
+        return matchesRoom(item, room.key);
+      }).length;
       var empty = document.createElement("div");
       empty.className = "room-empty";
-      empty.innerHTML =
-        '<span class="big" aria-hidden="true">' + (room.key === "all" ? "🏢" : room.emoji || "💬") + "</span>" +
-        esc(room.empty || "아직 대화가 없어요.").replace(/\n/g, "<br>");
+      empty.innerHTML = total
+        ? '<span class="big" aria-hidden="true">🧹</span>이 방의 대화 ' + total + "개를 화면에서 숨겼어요.<br>메뉴에서 되돌릴 수 있어요."
+        : '<span class="big" aria-hidden="true">' + (room.key === "all" ? "🏢" : room.emoji || "💬") + "</span>" +
+          esc(room.empty || "아직 대화가 없어요.").replace(/\n/g, "<br>");
       log.appendChild(empty);
     } else {
       var lastDay = "";
@@ -1335,6 +1339,14 @@
 
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) syncChat();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      if (!el("mode-sheet").hidden || !el("menu-sheet").hidden || !el("picker-sheet").hidden) {
+        closeSheets();
+        return;
+      }
+      if (state.roomKey) closeRoom(false);
     });
   }
 
