@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark">
   <title>AI 비서실</title>
-  <link rel="stylesheet" href="css/style.css?v=22">
+  <link rel="stylesheet" href="css/style.css?v=23">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -78,7 +78,7 @@
             <span class="me-tag">사장님</span>
           </button>
 
-          <h2 class="section-title">직원 <b>3</b></h2>
+          <h2 class="section-title">직원 <b>4</b></h2>
           <div class="people" id="people-list">
             <button type="button" class="person" data-room="pickle">
               <span class="avi avi-lg avi-photo avi-mint" aria-hidden="true">
@@ -107,6 +107,16 @@
               <span class="person-main">
                 <span class="person-name">마사원</span>
                 <span class="person-sub">Manus AI · 조사·분석·보고서</span>
+              </span>
+              <span class="person-go" aria-hidden="true">채팅</span>
+            </button>
+            <button type="button" class="person" data-room="gemini">
+              <span class="avi avi-lg avi-photo avi-gemini" aria-hidden="true">
+                <img src="assets/avatars/gemini.jpg" alt="" width="320" height="320" loading="lazy">
+              </span>
+              <span class="person-main">
+                <span class="person-name">지주임</span>
+                <span class="person-sub">Gemini AI · 검색·팩트체크</span>
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
@@ -292,6 +302,7 @@
             <button type="button" class="opt" data-target="pickle"><span aria-hidden="true">🥒</span>피과장</button>
             <button type="button" class="opt is-on" data-target="web"><span aria-hidden="true">🎵</span>뮤대리</button>
             <button type="button" class="opt" data-target="manus"><span aria-hidden="true">🤖</span>마사원</button>
+            <button type="button" class="opt" data-target="gemini"><span aria-hidden="true">🔎</span>지주임</button>
           </div>
         </section>
 
@@ -301,8 +312,9 @@
             <button type="button" class="opt is-on" data-member="pickle"><span aria-hidden="true">🥒</span>피과장</button>
             <button type="button" class="opt is-on" data-member="agent-room"><span aria-hidden="true">🎵</span>뮤대리</button>
             <button type="button" class="opt is-on" data-member="manus"><span aria-hidden="true">🤖</span>마사원</button>
+            <button type="button" class="opt is-on" data-member="gemini"><span aria-hidden="true">🔎</span>지주임</button>
           </div>
-          <p class="sheet-note" id="member-note">피과장 → 뮤대리 → 마사원 순서로 답해요.</p>
+          <p class="sheet-note" id="member-note">피과장 → 뮤대리 → 마사원 → 지주임 순서로 답해요.</p>
         </section>
 
         <section class="sheet-group" id="group-turns">
@@ -346,6 +358,6 @@
   </div>
 
   <script src="js/config.js?v=12"></script>
-  <script src="js/app.js?v=26"></script>
+  <script src="js/app.js?v=27"></script>
 </body>
 </html>

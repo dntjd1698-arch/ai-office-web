@@ -240,6 +240,12 @@ body { min-height: 100dvh; }
   color: #0b2f4c;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
+/* 지주임(Gemini AI) — 제미나이 보라·파랑 그라데이션 */
+.avi-gemini {
+  background: linear-gradient(150deg, #d9c7ff, #8fb2ff);
+  color: #241a52;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
 
 /* 직원 프로필 사진 아바타 — 원형 크롭 */
 .avi-photo {
@@ -284,6 +290,7 @@ body { min-height: 100dvh; }
 .t-muse { background: var(--lilac); color: #2a1b52; }
 .t-duet { background: var(--duet); color: #4a2412; }
 .t-manus { background: var(--sky); color: #0b2f4c; }
+.t-gemini { background: var(--lilac); color: #241a52; }
 
 /* 사업부 방 아이콘(둥근 사각) */
 .avi-div { border-radius: 17px; }

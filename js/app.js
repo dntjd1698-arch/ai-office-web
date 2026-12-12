@@ -29,6 +29,7 @@
     pickle: { source: "pickle", label: "피과장" },
     muse: { source: "web", label: "뮤대리" },
     manus: { source: "manus", label: "마사원" },
+    gemini: { source: "gemini", label: "지주임" },
   };
   /* 직원 프로필 사진(실사풍 아바타). 파일이 없으면 예전 이모지로 되돌아간다. */
   var AVATAR_DIR = "assets/avatars/";
@@ -36,22 +37,25 @@
     pickle: AVATAR_DIR + "pickle.jpg",
     muse: AVATAR_DIR + "muse.jpg",
     manus: AVATAR_DIR + "manus.jpg",
+    gemini: AVATAR_DIR + "gemini.jpg",
   };
   var SPEAKERS = {
     "agent-room": { key: "muse", label: "뮤대리", avatar: "🎵", photo: PHOTOS.muse, cls: "avi-lilac" },
     web: { key: "muse", label: "뮤대리", avatar: "🎵", photo: PHOTOS.muse, cls: "avi-lilac" },
     pickle: { key: "pickle", label: "피과장", avatar: "🥒", photo: PHOTOS.pickle, cls: "avi-mint" },
     manus: { key: "manus", label: "마사원", avatar: "🤖", photo: PHOTOS.manus, cls: "avi-sky" },
+    gemini: { key: "gemini", label: "지주임", avatar: "🔎", photo: PHOTOS.gemini, cls: "avi-gemini" },
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
-  // 이 배열 순서가 곧 발화 순서다(기본값: 피과장 → 뮤대리 → 마사원).
+  // 이 배열 순서가 곧 발화 순서다(기본값: 피과장 → 뮤대리 → 마사원 → 지주임).
   var MEMBERS = [
     { source: "pickle", label: "피과장", avatar: "🥒", photo: PHOTOS.pickle },
     { source: "agent-room", label: "뮤대리", avatar: "🎵", photo: PHOTOS.muse },
     { source: "manus", label: "마사원", avatar: "🤖", photo: PHOTOS.manus },
+    { source: "gemini", label: "지주임", avatar: "🔎", photo: PHOTOS.gemini },
   ];
-  var DEFAULT_MEMBERS = ["pickle", "agent-room", "manus"];
+  var DEFAULT_MEMBERS = ["pickle", "agent-room", "manus", "gemini"];
   var MIN_MEMBERS = 2;
   // 턴 수는 ‘비서 1인당 발화 횟수(회차)’로 고른다. 실제 meeting_turns = 회차 × 참여 인원.
   // 마지막 값 0 은 ‘무제한(결론 시 종료)’ — AI들이 합의하면 그 턴에서 끝나고, 아니면 서버 안전 상한(36턴)까지 이어진다.
@@ -82,10 +86,10 @@
       key: "all",
       kind: "group",
       name: "AI 비서실 전체방",
-      members: 4,
+      members: 5,
       avatar: "grid",
       pinned: true,
-      desc: "사장님·피과장·뮤대리·마사원 4명이 모두 모인 방이에요. 자동 회의도 여기서 열려요.",
+      desc: "사장님·피과장·뮤대리·마사원·지주임 5명이 모두 모인 방이에요. 자동 회의도 여기서 열려요.",
     },
     {
       key: "div1",
@@ -156,12 +160,24 @@
       desc: "마사원에게 1회 지시를 보내는 1:1 방이에요. 보내면 바로 Manus에서 처리해요.",
       empty: "마사원과의 1:1 대화가 아직 없어요.\n아래에 1회 지시를 적어 보세요.",
     },
+    {
+      key: "gemini",
+      kind: "dm",
+      name: "지주임",
+      emoji: "🔎",
+      photo: PHOTOS.gemini,
+      cls: "avi-gemini",
+      source: "gemini",
+      role: "Gemini AI · 검색/팩트체크",
+      desc: "지주임에게 1회 지시를 보내는 1:1 방이에요. 보내면 바로 Gemini가 실시간 검색으로 답해요.",
+      empty: "지주임과의 1:1 대화가 아직 없어요.\n아래에 1회 지시를 적어 보세요.",
+    },
   ];
   var ROOM_MAP = {};
   ROOMS.forEach(function (room) {
     ROOM_MAP[room.key] = room;
   });
-  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1 };
+  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1, gemini: 1 };
 
   /* ------------------------------------------------------------------ 상태 */
   var state = {
@@ -1069,7 +1085,7 @@
     el("member-note").textContent =
       picked.length >= 3
         ? order + " 순서로 돌아가며 답해요."
-        : order + " 두 명이 번갈아 답해요. (마사원은 언제든 다시 넣을 수 있어요)";
+        : order + " 두 명이 번갈아 답해요. (동료는 언제든 다시 넣을 수 있어요)";
   }
 
   function setMembers(list) {
@@ -1089,7 +1105,7 @@
   }
 
   function toggleMember(source) {
-    // 참여 AI는 3명 중 2명 이상 고를 수 있다(기본 3명 전원).
+    // 참여 AI는 4명 중 2명 이상 고를 수 있다(기본 4명 전원).
     var next = state.members.slice();
     var index = next.indexOf(source);
     if (index === -1) next.push(source);
@@ -1308,6 +1324,14 @@
     var savedNotices = readJSON(STORE_KEYS.notice);
     state.closedNotices = new Set(Array.isArray(savedNotices) ? savedNotices : []);
     var savedMembers = readJSON(STORE_KEYS.members);
+    // 지주임 합류 전(3인 전원) 저장값은 4인 기본값으로 올린다. 직접 고른 값은 그대로 둔다.
+    if (Array.isArray(savedMembers) && savedMembers.length === 3 && savedMembers.indexOf("gemini") === -1) {
+      var oldDefault = ["pickle", "agent-room", "manus"];
+      var isOldDefault = savedMembers.every(function (source) {
+        return oldDefault.indexOf(source) !== -1;
+      });
+      if (isOldDefault) savedMembers = DEFAULT_MEMBERS.slice();
+    }
     state.members = Array.isArray(savedMembers) && savedMembers.length >= 2
       ? MEMBERS.filter(function (member) {
           return savedMembers.indexOf(member.source) !== -1;
