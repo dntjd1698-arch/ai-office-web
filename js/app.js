@@ -36,7 +36,7 @@
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
-  // 순서가 곪 말하는 차례다(협레이 기본값 ["agent-room","pickle"] 과 같게 둔다: 뮤대리 → 피과장).
+  // 이 배열 순서가 곧 발화 순서다(릴레이 기본값 ["agent-room", "pickle"]과 같게 둔다: 뮤대리 → 피과장).
   var MEMBERS = [
     { source: "agent-room", label: "뮤대리", avatar: "🎵" },
     { source: "pickle", label: "피과장", avatar: "🥒" },
