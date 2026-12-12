@@ -41,6 +41,7 @@ svg { display: block; }
 
 /* ------------------------------------------------------------- login */
 .login-screen {
+  width: 100%;
   min-height: 100dvh;
   display: grid;
   place-items: center;
@@ -1012,7 +1013,7 @@ body { min-height: 100dvh; }
     border: 1px solid rgba(255, 255, 255, 0.09);
     box-shadow: 0 40px 90px rgba(0, 0, 0, 0.75);
   }
-  .login-screen { min-height: 100dvh; }
+  .login-screen { min-height: calc(100dvh - 36px); }
 }
 
 /* 390px 이하 미세 조정 */
