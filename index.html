@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/younova-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/style.css?v=25">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -339,11 +339,19 @@
 
       <div class="composer">
         <div class="composer-chips" id="composer-chips"></div>
+        <div class="attach-chips" id="attach-chips" hidden></div>
         <div class="composer-row">
           <div class="input-bar">
             <button type="button" id="plus-btn" class="plus-btn" aria-label="보내기 설정">+</button>
             <textarea id="chat-input" class="chat-input" rows="1" placeholder="메시지 입력"></textarea>
           </div>
+          <!-- 파일·사진 첨부(v2.1) — iPhone 사진·파일 선택 후 칩으로 미리보기 -->
+          <button type="button" id="attach-btn" class="attach-btn" aria-label="파일·사진 첨부" aria-describedby="attach-note">
+            <span aria-hidden="true">📎</span>
+          </button>
+          <input id="attach-input" class="attach-input" type="file" multiple
+                 accept="image/*,.pdf,.txt,.md,.csv,.xlsx,.xls,.json" tabindex="-1" aria-hidden="true">
+          <span id="attach-note" class="sr-only">사진·PDF·텍스트·CSV·엑셀 파일을 최대 3개(파일당 4MB)까지 붙일 수 있어요.</span>
           <button type="button" id="chat-send" class="send-btn" aria-label="보내기">↑</button>
         </div>
       </div>
@@ -434,6 +442,6 @@
   </div>
 
   <script src="js/config.js?v=12"></script>
-  <script src="js/app.js?v=31"></script>
+  <script src="js/app.js?v=32"></script>
 </body>
 </html>

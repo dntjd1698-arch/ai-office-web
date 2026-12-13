@@ -26,6 +26,16 @@
   };
   var CHAT_POLL_MS = 25000;
 
+  /* ------------------------------------------------------- 첨부(파일·사진) v2.1 */
+  // 서버(v1.4.0)와 같은 상한: 최대 3개, 파일당 원본 4MB. 큰 사진은 보내기 전에 줄인다.
+  var ATTACH_MAX = 3;
+  var ATTACH_MAX_BYTES = 4 * 1024 * 1024;
+  var ATTACH_MAX_EDGE = 1280;
+  var ATTACH_THUMB_EDGE = 240;
+  var ATTACH_QUALITY = 0.82;
+  var ATTACH_ICONS = { image: "🖼", pdf: "📄", sheet: "📊", text: "📝", other: "📎" };
+  var ATTACH_ONLY_TEXT = "첨부한 자료를 확인해 주세요.";
+
   /* ------------------------------------------------------------ 서버 어휘 */
   var TARGETS = {
     pickle: { source: "pickle", label: "피과장" },
@@ -259,6 +269,9 @@
     items: [],
     hidden: new Set(),
     closedNotices: new Set(),
+    // 아직 보내지 않은 첨부(파일·사진)와 보낸 뒤 말풍선 썸네일 캐시.
+    attachments: [],
+    thumbs: {},
     signature: "",
     chatNeedsBottom: true,
     polling: null,
@@ -453,6 +466,254 @@
     return text;
   }
 
+  /* ------------------------------------------------------------- 첨부 도우미 */
+  function humanSize(bytes) {
+    var value = Number(bytes) || 0;
+    if (value < 1024) return value + "B";
+    if (value < 1024 * 1024) return Math.round(value / 1024) + "KB";
+    return (value / (1024 * 1024)).toFixed(1) + "MB";
+  }
+
+  /* 화면·프롬프트가 같은 이름을 쓰도록 형식을 네 가지로 나눈다. */
+  function fileKind(name, type) {
+    var mime = String(type || "").toLowerCase();
+    var lower = String(name || "").toLowerCase();
+    if (mime.indexOf("image/") === 0) return "image";
+    if (mime === "application/pdf" || /\.pdf$/.test(lower)) return "pdf";
+    if (/spreadsheet|ms-excel|sheet/.test(mime) || /\.(xlsx|xls)$/.test(lower)) return "sheet";
+    if (mime.indexOf("text/") === 0 || /\.(txt|md|csv|tsv|json|log|ya?ml|xml)$/.test(lower)) return "text";
+    return "other";
+  }
+
+  function fileMime(name, type) {
+    var mime = String(type || "").toLowerCase();
+    if (mime && mime.indexOf("application/octet-stream") !== 0) return mime;
+    var ext = (/[.]([a-z0-9]+)$/i.exec(String(name || "")) || [])[1] || "";
+    var map = {
+      jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp",
+      heic: "image/heic", heif: "image/heif", gif: "image/gif", pdf: "application/pdf",
+      txt: "text/plain", md: "text/markdown", csv: "text/csv", tsv: "text/tab-separated-values",
+      json: "application/json", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      xls: "application/vnd.ms-excel",
+    };
+    return map[String(ext).toLowerCase()] || mime || "application/octet-stream";
+  }
+
+  function readAsDataURL(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        resolve(String(reader.result || ""));
+      };
+      reader.onerror = function () {
+        reject(new Error("read"));
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function splitDataUrl(dataUrl) {
+    var match = /^data:([^;]+);base64,([\s\S]*)$/i.exec(String(dataUrl || ""));
+    return match ? { mime: match[1].toLowerCase(), base64: match[2] } : null;
+  }
+
+  /* 아이폰 사진(HEIC 포함)을 브라우저가 읽는 비트맵으로 만든다.
+     createImageBitmap 은 EXIF 방향까지 반영해서 세로 사진이 돌아가지 않는다. */
+  function loadBitmap(file) {
+    return new Promise(function (resolve, reject) {
+      var fallback = function () {
+        var url = URL.createObjectURL(file);
+        var image = new Image();
+        image.onload = function () {
+          URL.revokeObjectURL(url);
+          resolve(image);
+        };
+        image.onerror = function () {
+          URL.revokeObjectURL(url);
+          reject(new Error("image"));
+        };
+        image.src = url;
+      };
+      if (window.createImageBitmap) {
+        try {
+          window.createImageBitmap(file, { imageOrientation: "from-image" }).then(resolve, fallback);
+          return;
+        } catch (error) {
+          /* 구형 Safari — 아래 fallback 으로 */
+        }
+      }
+      fallback();
+    });
+  }
+
+  function drawScaled(bitmap, maxEdge) {
+    var width = bitmap.width || bitmap.naturalWidth || 0;
+    var height = bitmap.height || bitmap.naturalHeight || 0;
+    if (!width || !height) return null;
+    var scale = Math.min(1, maxEdge / Math.max(width, height));
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  }
+
+  function jpegName(name) {
+    return String(name || "사진").replace(/\.[a-z0-9]+$/i, "") + ".jpg";
+  }
+
+  /* 사진은 최대 1280px JPEG 로 줄여서 보낸다(모바일 데이터·전송 실패 줄이기). */
+  function prepareImage(file) {
+    return loadBitmap(file)
+      .then(function (bitmap) {
+        var canvas = drawScaled(bitmap, ATTACH_MAX_EDGE);
+        var thumbCanvas = drawScaled(bitmap, ATTACH_THUMB_EDGE);
+        if (bitmap.close) {
+          try {
+            bitmap.close();
+          } catch (error) {
+            /* ignore */
+          }
+        }
+        if (!canvas) return null;
+        var dataUrl = canvas.toDataURL("image/jpeg", ATTACH_QUALITY);
+        var thumb = thumbCanvas ? thumbCanvas.toDataURL("image/jpeg", 0.62) : dataUrl;
+        var split = splitDataUrl(dataUrl);
+        if (!split) return null;
+        return {
+          name: jpegName(file.name),
+          mime_type: "image/jpeg",
+          kind: "image",
+          data_b64: split.base64,
+          size: Math.round((split.base64.length * 3) / 4),
+          thumb: thumb,
+        };
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
+  function prepareFile(file) {
+    var kind = fileKind(file.name, file.type);
+    var mime = fileMime(file.name, file.type);
+    if (file.size > ATTACH_MAX_BYTES) {
+      return Promise.reject(new Error("size"));
+    }
+    var raw = function () {
+      return readAsDataURL(file).then(function (dataUrl) {
+        var split = splitDataUrl(dataUrl);
+        if (!split) throw new Error("read");
+        return {
+          name: file.name,
+          mime_type: mime,
+          kind: kind,
+          data_b64: split.base64,
+          size: file.size,
+          thumb: null,
+        };
+      });
+    };
+    if (kind !== "image") return raw();
+    // 브라우저가 HEIC 등을 못 읽으면 원본 그대로 보낸다(Gemini 가 직접 읽는다).
+    return prepareImage(file).then(function (ready) {
+      return ready || raw();
+    });
+  }
+
+  function attachChipHTML(attachment, index) {
+    var media = attachment.thumb
+      ? '<img class="att-thumb" src="' + esc(attachment.thumb) + '" alt="">'
+      : '<span class="att-ico" aria-hidden="true">' + (ATTACH_ICONS[attachment.kind] || "📎") + "</span>";
+    return (
+      '<div class="attach-chip">' + media +
+      '<span class="att-main"><span class="att-name">' + esc(attachment.name) + "</span>" +
+      '<span class="att-size">' + esc(humanSize(attachment.size)) + "</span></span>" +
+      '<button type="button" class="att-del" data-att-del="' + index + '" aria-label="' +
+      esc(attachment.name) + ' 첨부 삭제">✕</button></div>'
+    );
+  }
+
+  function renderAttachChips() {
+    var list = state.attachments;
+    var box = el("attach-chips");
+    if (box) {
+      box.hidden = !list.length;
+      box.innerHTML = list.map(attachChipHTML).join("");
+    }
+    var send = el("chat-send");
+    if (send) send.setAttribute("aria-label", list.length ? "첨부 " + list.length + "개와 함께 보내기" : "보내기");
+  }
+
+  function addFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+    var roomLeft = ATTACH_MAX - state.attachments.length;
+    if (roomLeft <= 0) {
+      showRoomError("첨부는 한 번에 " + ATTACH_MAX + "개까지 보낼 수 있어요.");
+      el("attach-input").value = "";
+      return;
+    }
+    if (files.length > roomLeft) {
+      showRoomError("첨부는 한 번에 " + ATTACH_MAX + "개까지라 앞의 " + roomLeft + "개만 붙였어요.");
+      files = files.slice(0, roomLeft);
+    }
+    var button = el("attach-btn");
+    button.classList.add("is-busy");
+    var chain = Promise.resolve();
+    files.forEach(function (file) {
+      chain = chain.then(function () {
+        return prepareFile(file)
+          .then(function (ready) {
+            if (state.attachments.length < ATTACH_MAX) {
+              state.attachments.push(ready);
+              renderAttachChips();
+            }
+          })
+          .catch(function (error) {
+            showRoomError(
+              error && error.message === "size"
+                ? "'" + file.name + "' 파일이 너무 커요(파일당 4MB까지)."
+                : "'" + file.name + "' 파일을 읽지 못했어요."
+            );
+          });
+      });
+    });
+    chain.then(function () {
+      button.classList.remove("is-busy");
+      el("attach-input").value = "";
+      scrollRoomBottom();
+    });
+  }
+
+  /* 말풍선 아래 첨부 배지 — 이 세션에서 보낸 사진은 썸네일까지 보여 준다. */
+  function attachmentsHTML(item) {
+    var list = (item && item.attachments) || [];
+    if (!list.length) return "";
+    var rows = list.map(function (attachment) {
+      var thumb = state.thumbs[attachment.id];
+      var icon = ATTACH_ICONS[attachment.kind] || "📎";
+      return (
+        '<span class="att-badge' + (thumb ? " has-thumb" : "") + '">' +
+        (thumb ? '<img src="' + esc(thumb) + '" alt="" loading="lazy">' : "") +
+        '<span class="att-badge-main"><span aria-hidden="true">' + icon + "</span>" +
+        '<span class="att-badge-name">' + esc(attachment.name) + "</span>" +
+        '<span class="att-badge-size">' + esc(humanSize(attachment.size)) + "</span></span></span>"
+      );
+    });
+    return '<div class="bubble-atts">' + rows.join("") + "</div>";
+  }
+
+  function rememberThumbs(response, sent) {
+    var metas = (response && response.item && response.item.attachments) || [];
+    metas.forEach(function (meta, index) {
+      var local = sent[index];
+      if (meta && meta.id && local && local.thumb) state.thumbs[meta.id] = local.thumb;
+    });
+  }
+
   /* -------------------------------------------------------------- API/세션 */
   function ApiError(status, message, data) {
     this.status = status;
@@ -497,6 +758,9 @@
                 else if (data.detail.code === "email_not_allowed") message = "허용되지 않은 계정이에요.";
                 else if (data.detail.code === "rate_limited") message = "요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.";
                 else if (data.detail.code === "meeting_turn_pending") message = "이미 진행 중인 회의 턴이 있어요.";
+                else if (data.detail.message && /attachment|too_large/.test(String(data.detail.code || ""))) {
+                  message = data.detail.message;
+                }
               }
               throw new ApiError(response.status, message, data);
             }
@@ -523,6 +787,8 @@
     state.items = [];
     state.hidden = new Set();
     state.closedNotices = new Set();
+    state.attachments = [];
+    state.thumbs = {};
     state.roomKey = null;
     state.signature = "";
     stopPolling();
@@ -827,6 +1093,9 @@
     closeSheets();
     state.roomKey = key;
     state.chatNeedsBottom = true;
+    // 방을 옮기면 붙여 둔 첨부는 그대로 두지 않는다(엉뚱한 방으로 나가는 일 방지).
+    state.attachments = [];
+    renderAttachChips();
     el("view-room").classList.add("is-open");
     el("view-room").setAttribute("aria-hidden", "false");
     el("room-error").hidden = true;
@@ -850,6 +1119,8 @@
       });
     }
     closeSheets();
+    state.attachments = [];
+    renderAttachChips();
     renderRooms();
   }
 
@@ -893,7 +1164,7 @@
   }
 
   /* ------------------------------------------------------------- 대화 그리기 */
-  function myBubble(text, chip, at) {
+  function myBubble(text, chip, at, item) {
     var node = document.createElement("div");
     node.className = "msg me";
     var nameRow = chip
@@ -904,7 +1175,7 @@
       '<div class="msg-line">' +
       '<span class="msg-time">' + esc(kakaoTime(at)) + "</span>" +
       '<div class="bubble">' + esc(text).replace(/\n/g, "<br>") + "</div>" +
-      "</div></div>";
+      "</div>" + attachmentsHTML(item) + "</div>";
     return node;
   }
 
@@ -1034,7 +1305,7 @@
         if (meeting && turn >= 2) {
           log.appendChild(relayPill(turn, max, speakerOf(item.source).label, unlimited));
         } else {
-          log.appendChild(myBubble(stripPrefix(parsed.topic) || parsed.text, chip, item.created_at));
+          log.appendChild(myBubble(stripPrefix(parsed.topic) || parsed.text, chip, item.created_at, item));
         }
         if (item.reply) {
           log.appendChild(
@@ -1362,20 +1633,24 @@
     if (!room) return;
     var input = el("chat-input");
     var text = input.value.trim();
-    if (!text) {
+    var attachments = state.attachments.slice();
+    if (!text && !attachments.length) {
       input.focus();
       return;
     }
+    // 사진만 보낼 때는 무엇을 해 달라는지 한 줄로 붙여 보낸다(서버는 빈 메시지를 받지 않는다).
+    var outgoingText = text || ATTACH_ONLY_TEXT;
     var button = el("chat-send");
     button.disabled = true;
+    el("attach-btn").disabled = true;
     el("room-error").hidden = true;
 
     var body;
     var dept = room.dept === "mgmt" ? "mgmt" : "sales";
     if (room.kind === "dm") {
-      body = { message: text, meeting_turns: 1, source: room.source, room: room.room || dept };
+      body = { message: outgoingText, meeting_turns: 1, source: room.source, room: room.room || dept };
     } else {
-      var outgoing = withPrefix(room, text);
+      var outgoing = withPrefix(room, outgoingText);
       if (state.mode === "meeting") {
         body = {
           message: outgoing,
@@ -1389,11 +1664,23 @@
         body = { message: outgoing, meeting_turns: 1, source: currentTargetKey(), room: dept };
       }
     }
+    if (attachments.length) {
+      body.attachments = attachments.map(function (attachment) {
+        return {
+          name: attachment.name,
+          mime_type: attachment.mime_type,
+          data_b64: attachment.data_b64,
+        };
+      });
+    }
 
     api("/api/muse-chat/send", { method: "POST", body: body })
-      .then(function () {
+      .then(function (response) {
+        rememberThumbs(response, attachments);
         input.value = "";
         autoGrow(input);
+        state.attachments = [];
+        renderAttachChips();
         state.chatNeedsBottom = true;
         return syncChat();
       })
@@ -1406,6 +1693,7 @@
       })
       .then(function () {
         button.disabled = false;
+        el("attach-btn").disabled = false;
       });
   }
 
@@ -1643,6 +1931,21 @@
     el("scroll-bottom").addEventListener("click", scrollRoomBottom);
 
     el("chat-send").addEventListener("click", sendChat);
+    /* 첨부(v2.1): 📎 버튼 → 파일 선택, 선택한 파일은 입력창 위 칩으로 보인다. */
+    el("attach-btn").addEventListener("click", function () {
+      el("attach-input").click();
+    });
+    el("attach-input").addEventListener("change", function (event) {
+      addFiles(event.target.files);
+    });
+    el("attach-chips").addEventListener("click", function (event) {
+      var remove = event.target.closest("[data-att-del]");
+      if (!remove) return;
+      var index = Number(remove.getAttribute("data-att-del"));
+      if (isNaN(index)) return;
+      state.attachments.splice(index, 1);
+      renderAttachChips();
+    });
     el("plus-btn").addEventListener("click", function () {
       syncSheet();
       showSheet("mode-sheet");

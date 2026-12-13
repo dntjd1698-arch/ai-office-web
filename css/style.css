@@ -845,6 +845,18 @@ body { min-height: 100dvh; }
   padding: 4px 12px calc(8px + env(safe-area-inset-bottom));
   background: linear-gradient(to top, #000 62%, rgba(0, 0, 0, 0));
 }
+/* 화면 낭독기 전용(첨부 안내) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .composer-chips {
   display: flex;
   gap: 6px;
@@ -929,6 +941,129 @@ body { min-height: 100dvh; }
   place-items: center;
 }
 .send-btn:disabled { opacity: 0.45; }
+
+/* ------------------------------------------------------- 파일·사진 첨부 (v2.1) */
+.attach-btn {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  background: var(--panel-2);
+  font-size: 18px;
+  line-height: 1;
+}
+.attach-btn:active { background: rgba(255, 255, 255, 0.16); }
+.attach-btn.is-busy { opacity: 0.5; }
+.attach-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.attach-chips {
+  display: flex;
+  gap: 8px;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.attach-chips::-webkit-scrollbar { display: none; }
+.attach-chip {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 220px;
+  padding: 6px 8px 6px 6px;
+  border-radius: 13px;
+  border: 1px solid rgba(20, 184, 166, 0.35);
+  background: rgba(20, 184, 166, 0.12);
+  color: var(--text);
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+.attach-chip .att-thumb {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.06);
+}
+.attach-chip .att-ico {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 17px;
+}
+.attach-chip .att-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.attach-chip .att-name {
+  max-width: 128px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.attach-chip .att-size { color: var(--mint); font-size: 10.5px; }
+.attach-chip .att-del {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1;
+}
+.attach-chip.is-error { border-color: rgba(255, 90, 79, 0.5); background: rgba(255, 90, 79, 0.12); }
+
+/* 말풍선 안의 첨부 배지 */
+.bubble-atts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+}
+.msg.me .bubble-atts { justify-content: flex-end; }
+.att-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 230px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(30, 41, 59, 0.9);
+  color: var(--text);
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+.att-badge.has-thumb { flex-direction: column; align-items: flex-start; padding: 5px; }
+.att-badge img {
+  display: block;
+  width: 136px;
+  max-width: 100%;
+  max-height: 136px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.att-badge-main { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.att-badge-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.att-badge-size { color: var(--muted); font-size: 10.5px; flex: 0 0 auto; }
+
 
 /* --------------------------------------------------------------- 시트 */
 .sheet-backdrop {
