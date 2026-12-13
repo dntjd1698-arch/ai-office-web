@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-title" content="유노바">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="유노바(YOUNOVA) AI 비서실 — 영업부·경영지원부 2본부 5팀 6인과 함께하는 대화방">
+  <meta name="description" content="유노바(YOUNOVA) AI 비서실 — 영업부·경영지원부 2본부 6팀 7인과 함께하는 대화방">
   <link rel="icon" type="image/svg+xml" href="assets/younova-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=25">
+  <link rel="stylesheet" href="css/style.css?v=26">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -25,7 +25,7 @@
       </div>
       <h1>유노바 <span class="brand-en">YOUNOVA</span></h1>
       <p class="slogan">매일의 기회를 당신의 궤도로</p>
-      <p class="sub">영업부 4인 · 경영지원부 2인이 함께하는 AI 비서실</p>
+      <p class="sub">영업부 4인 · 경영지원부 3인이 함께하는 AI 비서실</p>
       <div id="gsi-button" class="gsi"></div>
       <p id="login-error" class="login-error" role="status" hidden></p>
       <p class="login-hint">허용된 Google 계정으로만 들어올 수 있어요.</p>
@@ -39,7 +39,7 @@
       <section id="view-chat" class="view view-chat" aria-label="채팅">
         <div class="brand-bar">
           <img class="brand-wordmark" src="assets/younova-logo.svg" alt="YOUNOVA" width="139" height="34">
-          <span class="brand-slogan">2본부 5팀 6인</span>
+          <span class="brand-slogan">2본부 6팀 7인</span>
         </div>
         <header class="list-head">
           <h1 class="list-title">채팅</h1>
@@ -94,8 +94,8 @@
 
           <div class="org-hero">
             <p class="org-eyebrow">YOUNOVA ORGANIZATION</p>
-            <p class="org-title">2본부 5팀 6인</p>
-            <p class="org-desc">영업부 4인 · 경영지원부 2인. 최종 의사결정은 유우성 사장님.</p>
+            <p class="org-title">2본부 6팀 7인</p>
+            <p class="org-desc">영업부 4인 · 경영지원부 3인(채팅 연결 2인 · 피클 연결 대기 1인). 최종 의사결정은 유우성 사장님.</p>
           </div>
 
           <h2 class="section-title">영업부 <b>4</b></h2>
@@ -129,8 +129,8 @@
               </span>
               <span class="person-main">
                 <span class="person-name">뮤대리 <span class="team-chip t3">영업3팀</span></span>
-                <span class="person-sub">꼬롱또롱 블로그·체험단·제휴 수익화 · 교차검증</span>
-                <span class="person-tags"><span class="tag">메타 뮤즈</span><span class="tag">전략·초안</span></span>
+                <span class="person-sub">꼬롱또롱 블로그 · 매일의 기회 노트(공모전 큐레이션) · 교차검증</span>
+                <span class="person-tags"><span class="tag">메타 뮤즈</span><span class="tag">전략·초안</span><span class="tag tag-new">매일의 기회 노트</span></span>
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
@@ -147,8 +147,8 @@
             </button>
           </div>
 
-          <h2 class="section-title">경영지원부 <b>2</b></h2>
-          <p class="dept-note">총괄 유우성 사장님 · 영업부 회의에는 참여하지 않아요(규칙 제9조).</p>
+          <h2 class="section-title">경영지원부 <b>3</b></h2>
+          <p class="dept-note">총괄 유우성 사장님 · 영업부 회의에는 참여하지 않아요(규칙 제9조). 시스템팀 클계장은 새 피클 계정 연결을 기다려요.</p>
           <div class="people">
             <button type="button" class="person" data-room="finance">
               <span class="avi avi-lg avi-photo avi-finance" aria-hidden="true">
@@ -172,9 +172,19 @@
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
+            <!-- 시스템팀 클계장 — 새 피클 계정 연결 전이라 채팅방을 열지 않는 자리 카드 -->
+            <div class="person is-pending" aria-label="클계장 · 시스템팀 · 피클 계정 연결 대기">
+              <span class="avi avi-lg avi-ke" aria-hidden="true"><span class="ke-glyph">&gt;_</span></span>
+              <span class="person-main">
+                <span class="person-name">클계장 <span class="team-chip t7">시스템팀</span></span>
+                <span class="person-sub">시스템 개발·유지보수 · 코드 초안·버그 원인 분석 (피과장과 1:1 피클 협업 예정)</span>
+                <span class="person-tags"><span class="tag">Pickle AI</span><span class="tag tag-wait">피클 연결 대기</span><span class="tag">새 계정 개설 후 채팅</span></span>
+              </span>
+              <span class="person-go is-wait" aria-hidden="true">준비 중</span>
+            </div>
           </div>
 
-          <h2 class="section-title">조직도 <span class="h2-hint">2본부 5팀 6인</span></h2>
+          <h2 class="section-title">조직도 <span class="h2-hint">2본부 6팀 7인</span></h2>
           <div class="org-chart">
             <div class="org-ceo">
               <span class="org-role">사장 (CEO)</span>
@@ -189,7 +199,7 @@
               <ul class="team-list">
                 <li><span class="team-name">영업1팀</span><span class="team-who">피과장</span><span class="team-task">공모전·이벤트·경품 응모 / 현황판·대시보드</span></li>
                 <li><span class="team-name">영업2팀</span><span class="team-who">지주임</span><span class="team-task">로얄캐닌 영업·프로모션·P4H / 1차 조사·팩트체크</span></li>
-                <li><span class="team-name">영업3팀</span><span class="team-who">뮤대리</span><span class="team-task">꼬롱또롱 블로그·체험단·제휴 / 교차검증·초안</span></li>
+                <li><span class="team-name">영업3팀</span><span class="team-who">뮤대리</span><span class="team-task">꼬롱또롱 블로그·매일의 기회 노트(큐레이션) / 체험단·제휴·초안</span></li>
                 <li><span class="team-name">전 팀 서포트</span><span class="team-who">마사원</span><span class="team-task">전 팀 실행 지원·브라우저 보조 / 6항목 교차검증</span></li>
               </ul>
             </div>
@@ -201,6 +211,7 @@
               <ul class="team-list">
                 <li><span class="team-name">재무회계팀</span><span class="team-who">제계장</span><span class="team-task">영업1·3팀 수익 정산·장부 (현금 vs 현물·기프티콘 시가)</span></li>
                 <li><span class="team-name">인사팀</span><span class="team-who">잼사원</span><span class="team-task">운영 규칙·직원 복지·공유지식 / 주간·월말 점검</span></li>
+                <li><span class="team-name">시스템팀</span><span class="team-who team-who-wait">클계장</span><span class="team-task">시스템 개발·유지보수 · 코드 초안·버그 원인 분석 (새 피클 계정 연결 대기)</span></li>
               </ul>
             </div>
           </div>
@@ -212,9 +223,9 @@
               <b>부서 회의 분리 원칙</b>
             </div>
             <ul class="rule-body">
-              <li>경영지원부 직원(제계장·잼사원)은 사장님의 별도 지시가 없는 한 <b>영업부 회의에 불참</b>합니다.</li>
+              <li>경영지원부 직원(제계장·잼사원·클계장)은 사장님의 별도 지시가 없는 한 <b>영업부 회의에 불참</b>합니다.</li>
               <li><b>영업부 회의</b>는 피과장·지주임·뮤대리·마사원 <b>4명만</b> 참여합니다.</li>
-              <li>경영지원부 회의는 제계장·잼사원이 참여하고, 총괄은 사장님입니다.</li>
+              <li>경영지원부 회의는 제계장·잼사원이 참여하고, 총괄은 사장님입니다. 클계장(시스템팀)은 새 피클 계정 연결 뒤 1:1 협업으로 합류해요.</li>
             </ul>
           </div>
 
@@ -272,7 +283,7 @@
             </div>
             <div class="setting-row">
               <span class="setting-label">조직</span>
-              <span class="setting-value">2본부 5팀 6인</span>
+              <span class="setting-value">2본부 6팀 7인</span>
             </div>
             <div class="setting-row">
               <span class="setting-label">릴레이</span>
@@ -442,6 +453,6 @@
   </div>
 
   <script src="js/config.js?v=12"></script>
-  <script src="js/app.js?v=32"></script>
+  <script src="js/app.js?v=33"></script>
 </body>
 </html>
