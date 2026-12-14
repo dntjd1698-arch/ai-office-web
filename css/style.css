@@ -1368,6 +1368,17 @@ body { min-height: 100dvh; }
 }
 .avi-choi .choi-glyph { transform: translateY(-1px); }
 .team-chip.t8 { color: #fbcfe8; background: rgba(244, 114, 182, 0.16); border-color: rgba(244, 114, 182, 0.34); }
+.team-list li .team-who-live { color: #5eead4; }
+/* 최계장 실전 가동 — @choigyeonghui99 피클 연동 완료, 요청·납품은 피과장 경유 */
+.tag-live { color: #99f6e4; background: rgba(20, 184, 166, 0.14); border-color: rgba(20, 184, 166, 0.32); }
+.person.is-live { cursor: default; }
+.person.is-live:active { background: none; }
+.person.is-live .person-go.is-live {
+  color: #99f6e4;
+  border-color: rgba(20, 184, 166, 0.42);
+  background: rgba(20, 184, 166, 0.14);
+  font-weight: 600;
+}
 .team-list li .team-who-wait { color: #c7d2fe; }
 .person.is-pending { cursor: default; }
 .person.is-pending:active { background: none; }
