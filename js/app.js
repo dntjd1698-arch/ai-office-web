@@ -54,6 +54,8 @@
     gemini: AVATAR_DIR + "gemini.jpg",
     finance: AVATAR_DIR + "finance.jpg",
     hr: AVATAR_DIR + "hr.jpg",
+    choi: AVATAR_DIR + "choi.jpg",
+    claude: AVATAR_DIR + "claude.jpg",
   };
   var SPEAKERS = {
     "agent-room": { key: "muse", label: "뮤대리", avatar: "🎵", photo: PHOTOS.muse, cls: "avi-lilac" },
