@@ -47,15 +47,17 @@
   };
   /* 직원 프로필 사진(실사풍 아바타). 파일이 없으면 예전 이모지로 되돌아간다. */
   var AVATAR_DIR = "assets/avatars/";
+  var AVATAR_VER = "?v=2"; // 프로필 사진을 바꾸면 이 값을 올린다(브라우저 캐시 무효화)
   var PHOTOS = {
-    pickle: AVATAR_DIR + "pickle.jpg",
-    muse: AVATAR_DIR + "muse.jpg",
-    manus: AVATAR_DIR + "manus.jpg",
-    gemini: AVATAR_DIR + "gemini.jpg",
-    finance: AVATAR_DIR + "finance.jpg",
-    hr: AVATAR_DIR + "hr.jpg",
-    choi: AVATAR_DIR + "choi.jpg",
-    claude: AVATAR_DIR + "claude.jpg",
+    ceo: AVATAR_DIR + "ceo.jpg" + AVATAR_VER,
+    pickle: AVATAR_DIR + "pickle.jpg" + AVATAR_VER,
+    muse: AVATAR_DIR + "muse.jpg" + AVATAR_VER,
+    manus: AVATAR_DIR + "manus.jpg" + AVATAR_VER,
+    gemini: AVATAR_DIR + "gemini.jpg" + AVATAR_VER,
+    finance: AVATAR_DIR + "finance.jpg" + AVATAR_VER,
+    hr: AVATAR_DIR + "hr.jpg" + AVATAR_VER,
+    choi: AVATAR_DIR + "choi.jpg" + AVATAR_VER,
+    claude: AVATAR_DIR + "claude.jpg" + AVATAR_VER,
   };
   var SPEAKERS = {
     "agent-room": { key: "muse", label: "김대리", avatar: "🎵", photo: PHOTOS.muse, cls: "avi-lilac" },

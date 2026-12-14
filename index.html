@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/younova-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=27">
+  <link rel="stylesheet" href="css/style.css?v=28">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -84,7 +84,7 @@
 
         <div class="list-scroll">
           <button type="button" class="me-card" id="me-card">
-            <span class="avi avi-lg avi-me" aria-hidden="true">🙋</span>
+            <span class="avi avi-lg avi-photo avi-me" aria-hidden="true" data-fallback="🙋"><img src="assets/avatars/ceo.jpg?v=2" alt="" width="320" height="320" onerror="window.aiOfficeAvatarFallback&amp;&amp;window.aiOfficeAvatarFallback(this)"></span>
             <span class="me-main">
               <span class="me-name">유우성 사장님</span>
               <span class="me-sub" id="me-email">내 프로필</span>
@@ -103,7 +103,7 @@
           <div class="people" id="people-list">
             <button type="button" class="person" data-room="pickle">
               <span class="avi avi-lg avi-photo avi-mint" aria-hidden="true">
-                <img src="assets/avatars/pickle.jpg" alt="" width="320" height="320" loading="lazy">
+                <img src="assets/avatars/pickle.jpg?v=2" alt="" width="320" height="320" loading="lazy">
               </span>
               <span class="person-main">
                 <span class="person-name">백과장 <span class="team-chip t1">영업1팀</span></span>
@@ -114,7 +114,7 @@
             </button>
             <button type="button" class="person" data-room="gemini">
               <span class="avi avi-lg avi-photo avi-gemini" aria-hidden="true">
-                <img src="assets/avatars/gemini.jpg" alt="" width="320" height="320" loading="lazy">
+                <img src="assets/avatars/gemini.jpg?v=2" alt="" width="320" height="320" loading="lazy">
               </span>
               <span class="person-main">
                 <span class="person-name">현주임 <span class="team-chip t2">영업2팀</span></span>
@@ -125,7 +125,7 @@
             </button>
             <button type="button" class="person" data-room="muse">
               <span class="avi avi-lg avi-photo avi-lilac" aria-hidden="true">
-                <img src="assets/avatars/muse.jpg" alt="" width="320" height="320" loading="lazy">
+                <img src="assets/avatars/muse.jpg?v=2" alt="" width="320" height="320" loading="lazy">
               </span>
               <span class="person-main">
                 <span class="person-name">김대리 <span class="team-chip t3">영업3팀</span></span>
@@ -136,7 +136,7 @@
             </button>
             <button type="button" class="person" data-room="manus">
               <span class="avi avi-lg avi-photo avi-sky" aria-hidden="true">
-                <img src="assets/avatars/manus.jpg" alt="" width="320" height="320" loading="lazy">
+                <img src="assets/avatars/manus.jpg?v=2" alt="" width="320" height="320" loading="lazy">
               </span>
               <span class="person-main">
                 <span class="person-name">차사원 <span class="team-chip t4">전 팀 서포트</span></span>
@@ -152,7 +152,7 @@
           <div class="people">
             <button type="button" class="person" data-room="finance">
               <span class="avi avi-lg avi-photo avi-finance" aria-hidden="true">
-                <img src="assets/avatars/finance.jpg" alt="" width="320" height="320" loading="lazy">
+                <img src="assets/avatars/finance.jpg?v=2" alt="" width="320" height="320" loading="lazy">
               </span>
               <span class="person-main">
                 <span class="person-name">이계장 <span class="team-chip t5">재무회계팀</span></span>
@@ -163,7 +163,7 @@
             </button>
             <button type="button" class="person" data-room="hr">
               <span class="avi avi-lg avi-photo avi-hr" aria-hidden="true">
-                <img src="assets/avatars/hr.jpg" alt="" width="320" height="320" loading="lazy">
+                <img src="assets/avatars/hr.jpg?v=2" alt="" width="320" height="320" loading="lazy">
               </span>
               <span class="person-main">
                 <span class="person-name">지사원 <span class="team-chip t6">인사팀</span></span>
@@ -175,7 +175,7 @@
             <!-- 시스템팀 강계장 — 새 피클 계정 연결 전이라 채팅방을 열지 않는 자리 카드 -->
             <div class="person is-pending" aria-label="강계장 · 시스템팀 · 피클 계정 연결 대기">
               <span class="avi avi-lg avi-photo avi-ke" aria-hidden="true">
-                <img src="assets/avatars/claude.jpg" alt="" width="320" height="320" loading="lazy">
+                <img src="assets/avatars/claude.jpg?v=2" alt="" width="320" height="320" loading="lazy">
               </span>
               <span class="person-main">
                 <span class="person-name">강계장 <span class="team-chip t7">시스템팀</span></span>
@@ -187,7 +187,7 @@
             <!-- 크리에이티브팀 최계장 — @choigyeonghui99 피클 연동 완료, 백과장 경유로 이미지·썸네일 제작 가동 -->
             <div class="person is-live" aria-label="최계장 · 크리에이티브팀 · @choigyeonghui99 피클 연동 완료 · 가동 중">
               <span class="avi avi-lg avi-photo avi-choi" aria-hidden="true">
-                <img src="assets/avatars/choi.jpg" alt="" width="320" height="320" loading="lazy">
+                <img src="assets/avatars/choi.jpg?v=2" alt="" width="320" height="320" loading="lazy">
               </span>
               <span class="person-main">
                 <span class="person-name">최계장 <span class="team-chip t8">크리에이티브팀</span></span>
@@ -202,7 +202,7 @@
           <div class="org-chart">
             <div class="org-ceo">
               <span class="avi avi-lg avi-photo avi-ceo" aria-hidden="true">
-                <img src="assets/avatars/ceo.jpg" alt="" width="320" height="320" loading="lazy">
+                <img src="assets/avatars/ceo.jpg?v=2" alt="" width="320" height="320" loading="lazy">
               </span>
               <div class="org-ceo-text">
                 <span class="org-role">사장 (CEO)</span>
@@ -260,7 +260,7 @@
         </header>
         <div class="list-scroll">
           <div class="me-card is-static">
-            <span class="avi avi-lg avi-me" aria-hidden="true">🙋</span>
+            <span class="avi avi-lg avi-photo avi-me" aria-hidden="true" data-fallback="🙋"><img src="assets/avatars/ceo.jpg?v=2" alt="" width="320" height="320" onerror="window.aiOfficeAvatarFallback&amp;&amp;window.aiOfficeAvatarFallback(this)"></span>
             <span class="me-main">
               <span class="me-name">유우성 사장님</span>
               <span class="me-sub" id="who-email"></span>
@@ -473,6 +473,6 @@
   </div>
 
   <script src="js/config.js?v=12"></script>
-  <script src="js/app.js?v=34"></script>
+  <script src="js/app.js?v=35"></script>
 </body>
 </html>
