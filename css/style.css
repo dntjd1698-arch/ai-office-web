@@ -694,6 +694,7 @@ body { min-height: 100dvh; }
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   padding: 6px 13px 14px;
   -webkit-overflow-scrolling: touch;
@@ -739,16 +740,20 @@ body { min-height: 100dvh; }
   padding: 7px 14px;
 }
 
-.msg { display: flex; gap: 9px; margin: 9px 0; align-items: flex-start; }
+.msg { display: flex; gap: 9px; margin: 9px 0; align-items: flex-start; max-width: 100%; min-width: 0; }
 .msg.me { justify-content: flex-end; }
 .avi-sm { width: 34px; height: 34px; font-size: 17px; margin-top: 2px; }
-.msg-body { max-width: 82%; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.msg.me .msg-body { align-items: flex-end; }
+/* 아바타(34px)+gap(9px)=43px 을 뺀 폭까지만 — 긴 글이 있어도 화면 밖으로 넘치지 않게 */
+.msg-body { max-width: calc(100% - 44px); min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.msg.me .msg-body { align-items: flex-end; max-width: 100%; }
 .msg-name {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 5px;
   padding: 0 3px;
+  max-width: 100%;
+  min-width: 0;
   font-size: 12px;
   color: #b9b9be;
   line-height: 1.2;
@@ -760,12 +765,14 @@ body { min-height: 100dvh; }
   border-radius: 999px;
   padding: 1px 6px;
   font-weight: 600;
+  max-width: 100%;
+  white-space: nowrap;
 }
 /* 발화자별 배지 색 — 차사원은 스카이블루 */
 .name-chip.chip-manus { color: #bfe6ff; background: rgba(121, 184, 234, 0.22); }
 .name-chip.chip-pickle { color: #b9efd2; background: rgba(185, 239, 210, 0.16); }
 .name-chip.chip-muse { color: #dcd3ff; background: rgba(220, 211, 255, 0.16); }
-.msg-line { display: flex; align-items: flex-end; gap: 4px; max-width: 100%; }
+.msg-line { display: flex; align-items: flex-end; gap: 4px; max-width: 100%; min-width: 0; }
 .bubble {
   padding: 9px 12px;
   border-radius: 16px;
@@ -775,6 +782,9 @@ body { min-height: 100dvh; }
   font-size: 14.5px;
   line-height: 1.5;
   letter-spacing: -0.01em;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   word-break: break-word;
   white-space: pre-wrap;
 }
@@ -1229,7 +1239,8 @@ body { min-height: 100dvh; }
   .list-head { padding-left: 14px; }
   .chips { padding-left: 14px; }
   .room-row { padding-left: 13px; padding-right: 13px; gap: 11px; }
-  .msg-body { max-width: 78%; }
+  .msg-body { max-width: calc(100% - 44px); }
+  .msg.me .msg-body { max-width: 100%; }
   .room-title { font-size: 15px; }
 }
 

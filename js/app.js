@@ -467,9 +467,32 @@
     return room.prefix + " " + text;
   }
 
+  /* 서버는 회의 메시지 본문에 회의 안내·릴레이 문구를 덧붙인다.
+     말풍선에는 사장님이 입력한 원문 전체만 보이도록 그 꼬리표 앞에서 자른다. */
+  var BODY_TAILS = [
+    "회의 답변 형식:",
+    "최종 결론에 모두 합의해",
+    "직전 답변 (",
+    "직전 답변을 이어받아",
+    "[앞선 회의 기록",
+    "[회의 원자료",
+    "[첨부 자료 계속]",
+  ];
+
+  /* 회의 본문에서 시스템 꼬리표 앞까지 = 사용자 입력 원문(없으면 빈 문자열) */
+  function bodyText(parsed) {
+    var body = String((parsed && parsed.body) || "");
+    var cut = body.length;
+    BODY_TAILS.forEach(function (tail) {
+      var at = body.indexOf(tail);
+      if (at >= 0 && at < cut) cut = at;
+    });
+    return body.slice(0, cut).replace(/\s+$/, "");
+  }
+
   function displayText(item) {
     var parsed = parseMessage(item.message);
-    var text = stripPrefix(parsed.topic) || stripPrefix(parsed.body);
+    var text = stripPrefix(bodyText(parsed)) || stripPrefix(parsed.topic) || stripPrefix(parsed.text);
     return text;
   }
 
@@ -1303,7 +1326,6 @@
           log.appendChild(datePill(item.created_at));
           lastDay = day;
         }
-        var parsed = parseMessage(item.message);
         var meeting = Boolean(item.meeting_id);
         var turn = Number(item.turn_index || 1);
         var max = Number(item.max_turns || 1);
@@ -1312,7 +1334,7 @@
         if (meeting && turn >= 2) {
           log.appendChild(relayPill(turn, max, speakerOf(item.source).label, unlimited));
         } else {
-          log.appendChild(myBubble(stripPrefix(parsed.topic) || parsed.text, chip, item.created_at, item));
+          log.appendChild(myBubble(displayText(item), chip, item.created_at, item));
         }
         if (item.reply) {
           log.appendChild(
