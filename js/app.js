@@ -45,6 +45,7 @@
     finance: { source: "finance", label: "조계장" },
     hr: { source: "hr", label: "지사원" },
     marketing: { source: "marketing", label: "이과장" },
+    asset: { source: "asset", label: "강이사" },
   };
   /* 직원 프로필 사진(실사풍 아바타). 파일이 없으면 예전 이모지로 되돌아간다. */
   var AVATAR_DIR = "assets/avatars/";
@@ -57,6 +58,7 @@
     gemini: AVATAR_DIR + "gemini.jpg" + AVATAR_VER,
     finance: AVATAR_DIR + "finance.jpg" + AVATAR_VER,
     marketing: AVATAR_DIR + "marketing.jpg" + AVATAR_VER,
+    asset: AVATAR_DIR + "claude.jpg" + AVATAR_VER,
     hr: AVATAR_DIR + "hr.jpg" + AVATAR_VER,
     choi: AVATAR_DIR + "choi.jpg" + AVATAR_VER,
     claude: AVATAR_DIR + "claude.jpg" + AVATAR_VER,
@@ -70,6 +72,7 @@
     finance: { key: "finance", label: "조계장", avatar: "🧾", photo: PHOTOS.finance, cls: "avi-finance" },
     hr: { key: "hr", label: "지사원", avatar: "🗂️", photo: PHOTOS.hr, cls: "avi-hr" },
     marketing: { key: "marketing", label: "이과장", avatar: "📣", photo: PHOTOS.marketing, cls: "avi-marketing" },
+    asset: { key: "asset", label: "강이사", avatar: "💹", photo: PHOTOS.asset, cls: "avi-asset" },
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
@@ -247,6 +250,21 @@
       empty: "이과장과의 1:1 대화가 아직 없어요.\n아래에 분석·기획 지시를 적어 보세요.",
     },
     {
+      // 사장님 직속 자산운용실(v1.4.12) — 강이사 전용 뮤즈 계정. 영업부·경영지원부 어느 방에도 속하지 않는다.
+      key: "asset",
+      kind: "dm",
+      dept: "direct",
+      room: "direct",
+      name: "강이사",
+      emoji: "💹",
+      photo: PHOTOS.asset,
+      cls: "avi-asset",
+      source: "asset",
+      role: "메타 뮤즈 · 자산운용실 · 주식 분석",
+      desc: "강이사에게 1회 지시를 보내는 1:1 방이에요. 종목·수급 분석과 포트폴리오·매수 트리거 정리를 맡아요(매매 집행은 사장님).",
+      empty: "강이사와의 1:1 대화가 아직 없어요.\n아래에 종목·포트폴리오 지시를 적어 보세요.",
+    },
+    {
       key: "finance",
       kind: "dm",
       dept: "mgmt",
@@ -279,7 +297,7 @@
   ROOMS.forEach(function (room) {
     ROOM_MAP[room.key] = room;
   });
-  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1, gemini: 1, marketing: 1, finance: 1, hr: 1 };
+  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1, gemini: 1, marketing: 1, finance: 1, hr: 1, asset: 1 };
 
   /* ------------------------------------------------------------------ 상태 */
   var state = {
@@ -952,6 +970,8 @@
     if (item.room === "mgmt") return "mgmt";
     if (item.room === "all") return "all";
     if (item.room === "sales") return "sales";
+    if (item.room === "direct") return "direct";
+    if (item.source === "asset") return "direct";
     return item.source === "finance" || item.source === "hr" ? "mgmt" : "sales";
   }
 
