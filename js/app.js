@@ -49,7 +49,7 @@
   };
   /* 직원 프로필 사진(실사풍 아바타). 파일이 없으면 예전 이모지로 되돌아간다. */
   var AVATAR_DIR = "assets/avatars/";
-  var AVATAR_VER = "?v=3"; // 프로필 사진을 바꾸면 이 값을 올린다(브라우저 캐시 무효화)
+  var AVATAR_VER = "?v=4"; // 프로필 사진을 바꾸면 이 값을 올린다(브라우저 캐시 무효화)
   var PHOTOS = {
     ceo: AVATAR_DIR + "ceo.jpg" + AVATAR_VER,
     pickle: AVATAR_DIR + "pickle.jpg" + AVATAR_VER,
