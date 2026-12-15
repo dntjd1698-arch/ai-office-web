@@ -1694,7 +1694,7 @@
   }
 
   function toggleMember(source) {
-    // 참여 AI는 그 부서 인원 중 2명 이상 고를 수 있다(영업부 4명·경영지원부 2명).
+    // 참여 AI는 그 부서 인원 중 2명 이상 고를 수 있다(영업부 5명·경영지원부 2명).
     var dept = currentDept();
     var next = deptSelection(dept).slice();
     var index = next.indexOf(source);
