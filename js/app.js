@@ -1040,6 +1040,9 @@
         : "아직 대화가 없어요";
     }
     if (item.status === "pending" && !item.reply) return "답변 작성 중…";
+    if (item.canceled === true && item.canceled_stop !== true) {
+      return "🚫 회의 취소 — " + (item.canceled_reason || "사장님 지시");
+    }
     if (item.reply) {
       var line = firstLine(item.reply).slice(0, 90);
       var who = room.kind === "dm" ? "" : '<span class="who">' + esc(speakerOf(item.source).label) + "</span> ";
@@ -1235,20 +1238,22 @@
   }
 
   /* 회의별 마무리 문구: 합의로 끝난 회의는 `✅ 회의 n턴 결론 완료`, 안전 상한에서 끝난 무제한 회의는 `✅ 회의 n턴 종료 (안전 상한)`.
-     대기 중인 턴이 있는 회의는 아직 끝나지 않았으므로 넣지 않는다. */
+     대기 중인 턴이 있는 회의는 아직 끝나지 않았으므로 넣지 않는다. 취소된 회의는 ‘취소’ 표시가 따로 나간다. */
   function meetingEnds(items) {
     var entries = {};
     items.forEach(function (item) {
       if (!item.meeting_id) return;
-      var entry = entries[item.meeting_id] || (entries[item.meeting_id] = { last: null, concluded: null, waiting: false });
+      var entry = entries[item.meeting_id] || (entries[item.meeting_id] = { last: null, concluded: null, waiting: false, canceled: false });
       entry.last = item;
       if (item.concluded === true) entry.concluded = item;
+      if (item.canceled === true) entry.canceled = true;
       if (item.status === "pending" && !item.reply) entry.waiting = true;
     });
     var texts = {};
     Object.keys(entries).forEach(function (meetingId) {
       var entry = entries[meetingId];
       if (entry.waiting) return;
+      if (entry.canceled) return; // 취소된 회의는 각 항목의 ‘취소됨’ 표시로 알린다.
       if (entry.concluded) {
         texts[meetingId] = "✅ 회의 " + Number(entry.concluded.turn_index || 1) + "턴 결론 완료";
       } else if (entry.last.unlimited && entry.last.status === "done" && Number(entry.last.turns_left) === 0) {
@@ -1263,6 +1268,73 @@
     node.className = "relay-pill meeting-end-pill";
     node.textContent = text;
     return node;
+  }
+
+  /* --------------------------------------------------------- 회의 취소(v1.4.8) */
+  /* 취소된 회의는 “취소됨”으로 흐리게 보이고, 대기 중인 회의에는 취소 버튼을 단다.
+     서버는 취소된 턴을 status="done"·canceled=true 로 닫아 자동 워커가 다시 집지 않는다. */
+  function canceledPillNode(item) {
+    var node = document.createElement("div");
+    node.className = "relay-pill meeting-cancel-pill";
+    var reason = (item && item.canceled_reason) || "사장님 지시";
+    node.textContent = item && item.canceled_stop === true
+      ? "🚫 이후 턴 취소 — " + reason
+      : "🚫 회의 취소 — " + reason;
+    return node;
+  }
+
+  /* 그 회의가 아직 진행 중인가(대기 턴이 있거나 남은 턴이 있는가) — 취소 버튼을 달 기준. */
+  function meetingRunning(items, meetingId) {
+    if (!meetingId) return false;
+    var list = items.filter(function (item) {
+      return item.meeting_id === meetingId;
+    });
+    if (!list.length) return false;
+    var canceled = list.some(function (item) {
+      return item.canceled === true;
+    });
+    if (canceled) return false; // 이미 취소된 회의
+    var last = list[list.length - 1];
+    if (last.concluded === true) return false; // 합의로 끝난 회의
+    if (last.status === "pending") return true;
+    return Number(last.turns_left || 0) > 0;
+  }
+
+  function cancelButtonNode(meetingId) {
+    var wrap = document.createElement("div");
+    wrap.className = "meeting-cancel-row";
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "meeting-cancel-btn";
+    button.setAttribute("data-cancel-meeting", meetingId);
+    button.textContent = "🚫 회의 취소";
+    wrap.appendChild(button);
+    return wrap;
+  }
+
+  function cancelMeeting(button) {
+    var meetingId = button.getAttribute("data-cancel-meeting");
+    if (!meetingId || button.disabled) return;
+    var ok = window.confirm(
+      "이 회의를 취소할까요?\n대기 중인 턴이 취소되고, 남은 턴은 다시 진행되지 않아요."
+    );
+    if (!ok) return;
+    button.disabled = true;
+    button.textContent = "취소 중…";
+    api("/api/meeting/close", {
+      method: "POST",
+      body: { meeting_id: meetingId, reason: "사장님 지시" },
+    })
+      .then(function () {
+        state.chatNeedsBottom = true;
+        return syncChat();
+      })
+      .catch(function (error) {
+        if (error.status === 401) return;
+        showRoomError(error.message || "회의를 취소하지 못했어요.");
+        button.disabled = false;
+        button.textContent = "🚫 회의 취소";
+      });
   }
 
   /* 무제한 회의 결론 턴의 답변에서는 `[회의 종료]` 표시를 빼고 알약으로 보여 준다. */
@@ -1333,20 +1405,33 @@
         var max = Number(item.max_turns || 1);
         var unlimited = item.unlimited === true;
         var chip = meetingChip(item);
+        var canceled = item.canceled === true;
         if (meeting && turn >= 2) {
-          log.appendChild(relayPill(turn, max, speakerOf(item.source).label, unlimited));
+          var pill = relayPill(turn, max, speakerOf(item.source).label, unlimited);
+          if (canceled) pill.classList.add("is-canceled");
+          log.appendChild(pill);
+        } else if (canceled) {
+          var canceledBubble = myBubble(displayText(item), chip, item.created_at, item);
+          canceledBubble.classList.add("is-canceled");
+          log.appendChild(canceledBubble);
         } else {
           log.appendChild(myBubble(displayText(item), chip, item.created_at, item));
         }
-        if (item.reply) {
-          log.appendChild(
-            themBubble(speakerOf(item.source), replyText(item), chip, item.replied_at || item.created_at)
-          );
+        /* 취소된 턴은 답변 대신 ‘취소됨’으로 보여 준다(이미 받은 답변이 있으면 그 답변은 그대로 남긴다). */
+        var hidesReply = canceled && item.canceled_stop !== true;
+        if (item.reply && !hidesReply) {
+          var replyNode = themBubble(speakerOf(item.source), replyText(item), chip, item.replied_at || item.created_at);
+          if (canceled) replyNode.classList.add("is-canceled");
+          log.appendChild(replyNode);
         }
+        if (canceled) log.appendChild(canceledPillNode(item));
         var next = items[index + 1];
         var lastOfMeeting = !next || next.meeting_id !== item.meeting_id;
         if (lastOfMeeting && item.meeting_id && ends[item.meeting_id]) {
           log.appendChild(endPillNode(ends[item.meeting_id]));
+        }
+        if (lastOfMeeting && meetingRunning(items, item.meeting_id)) {
+          log.appendChild(cancelButtonNode(item.meeting_id));
         }
       });
       var pending = items.filter(function (item) {
@@ -1988,6 +2073,12 @@
     });
     el("chat-input").addEventListener("input", function (event) {
       autoGrow(event.target);
+    });
+    /* 회의 취소(v1.4.8): 회의 스레드 끝의 ‘🚫 회의 취소’ 버튼 */
+    el("chat-log").addEventListener("click", function (event) {
+      var button = event.target.closest("[data-cancel-meeting]");
+      if (!button) return;
+      cancelMeeting(button);
     });
     el("chat-input").addEventListener("keydown", function (event) {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
