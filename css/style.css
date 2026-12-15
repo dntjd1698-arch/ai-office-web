@@ -752,7 +752,6 @@ body { min-height: 100dvh; }
 .is-canceled {
   opacity: 0.45;
 }
-.is-canceled .bubble { text-decoration: line-through; text-decoration-color: rgba(148, 163, 184, 0.5); }
 .meeting-cancel-row {
   display: flex;
   justify-content: center;
