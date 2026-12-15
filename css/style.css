@@ -243,13 +243,13 @@ body { min-height: 100dvh; }
 .avi-mint { background: var(--mint); color: #103d28; }
 .avi-lilac { background: var(--lilac); color: #2a1b52; }
 .avi-duet { background: var(--duet); color: #4a2412; }
-/* 차사원(Manus AI) — 시원한 스카이블루 */
+/* 차주임(Manus AI) — 시원한 스카이블루 */
 .avi-sky {
   background: linear-gradient(150deg, #bfe6ff, #79b8ea);
   color: #0b2f4c;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
-/* 현주임(Gemini AI) — 제미나이 보라·파랑 그라데이션 */
+/* 현대리(Gemini AI) — 제미나이 보라·파랑 그라데이션 */
 .avi-gemini {
   background: linear-gradient(150deg, #d9c7ff, #8fb2ff);
   color: #241a52;
@@ -800,7 +800,7 @@ body { min-height: 100dvh; }
   max-width: 100%;
   white-space: nowrap;
 }
-/* 발화자별 배지 색 — 차사원은 스카이블루 */
+/* 발화자별 배지 색 — 차주임은 스카이블루 */
 .name-chip.chip-manus { color: #bfe6ff; background: rgba(121, 184, 234, 0.22); }
 .name-chip.chip-pickle { color: #b9efd2; background: rgba(185, 239, 210, 0.16); }
 .name-chip.chip-muse { color: #dcd3ff; background: rgba(220, 211, 255, 0.16); }
@@ -1431,7 +1431,7 @@ body { min-height: 100dvh; }
 .team-chip.t9 { color: #fde68a; background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.34); }
 .team-chip.t10 { color: #fff7d6; background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.34); }
 .team-list li .team-who-live { color: #5eead4; }
-/* 최계장 실전 가동 — @choigyeonghui99 피클 연동 완료, 요청·납품은 백과장 경유 */
+/* 최계장 실전 가동 — @choigyeonghui99 피클 연동 완료, 요청·납품은 백부장 경유 */
 .tag-live { color: #99f6e4; background: rgba(20, 184, 166, 0.14); border-color: rgba(20, 184, 166, 0.32); }
 .person.is-live { cursor: default; }
 .person.is-live:active { background: none; }
