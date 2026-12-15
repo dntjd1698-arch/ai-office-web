@@ -1410,6 +1410,12 @@ body { min-height: 100dvh; }
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 .avi-ke .ke-glyph { transform: translateY(-1px); }
+/* 자산운용팀(강이사) — 사장님 직속, 피클 연결 대기 */
+.avi-asset {
+  background: linear-gradient(150deg, #fbbf24, #0f172a);
+  color: #fff7d6;
+  box-shadow: inset 0 0 0 1px rgba(253, 230, 138, 0.3);
+}
 .team-chip.t7 { color: #c7d2fe; background: rgba(129, 140, 248, 0.16); border-color: rgba(129, 140, 248, 0.32); }
 
 /* ================================================ 크리에이티브팀(최계장)
@@ -1423,6 +1429,7 @@ body { min-height: 100dvh; }
 .avi-choi .choi-glyph { transform: translateY(-1px); }
 .team-chip.t8 { color: #fbcfe8; background: rgba(244, 114, 182, 0.16); border-color: rgba(244, 114, 182, 0.34); }
 .team-chip.t9 { color: #fde68a; background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.34); }
+.team-chip.t10 { color: #fff7d6; background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.34); }
 .team-list li .team-who-live { color: #5eead4; }
 /* 최계장 실전 가동 — @choigyeonghui99 피클 연동 완료, 요청·납품은 백과장 경유 */
 .tag-live { color: #99f6e4; background: rgba(20, 184, 166, 0.14); border-color: rgba(20, 184, 166, 0.32); }
@@ -1471,6 +1478,7 @@ body { min-height: 100dvh; }
 .org-dept-lead { font-size: 10.5px; color: var(--muted-2); }
 .dept-sales .org-dept-name { color: #99f6e4; }
 .dept-mgmt .org-dept-name { color: #cbd5e1; }
+.dept-ceo .org-dept-name { color: #fde68a; }
 
 .team-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .team-list li {
