@@ -42,12 +42,13 @@
     muse: { source: "web", label: "김대리" },
     manus: { source: "manus", label: "차사원" },
     gemini: { source: "gemini", label: "현주임" },
-    finance: { source: "finance", label: "이계장" },
+    finance: { source: "finance", label: "조계장" },
     hr: { source: "hr", label: "지사원" },
+    marketing: { source: "marketing", label: "이과장" },
   };
   /* 직원 프로필 사진(실사풍 아바타). 파일이 없으면 예전 이모지로 되돌아간다. */
   var AVATAR_DIR = "assets/avatars/";
-  var AVATAR_VER = "?v=2"; // 프로필 사진을 바꾸면 이 값을 올린다(브라우저 캐시 무효화)
+  var AVATAR_VER = "?v=3"; // 프로필 사진을 바꾸면 이 값을 올린다(브라우저 캐시 무효화)
   var PHOTOS = {
     ceo: AVATAR_DIR + "ceo.jpg" + AVATAR_VER,
     pickle: AVATAR_DIR + "pickle.jpg" + AVATAR_VER,
@@ -55,6 +56,7 @@
     manus: AVATAR_DIR + "manus.jpg" + AVATAR_VER,
     gemini: AVATAR_DIR + "gemini.jpg" + AVATAR_VER,
     finance: AVATAR_DIR + "finance.jpg" + AVATAR_VER,
+    marketing: AVATAR_DIR + "marketing.jpg" + AVATAR_VER,
     hr: AVATAR_DIR + "hr.jpg" + AVATAR_VER,
     choi: AVATAR_DIR + "choi.jpg" + AVATAR_VER,
     claude: AVATAR_DIR + "claude.jpg" + AVATAR_VER,
@@ -65,21 +67,24 @@
     pickle: { key: "pickle", label: "백과장", avatar: "🥒", photo: PHOTOS.pickle, cls: "avi-mint" },
     manus: { key: "manus", label: "차사원", avatar: "🤖", photo: PHOTOS.manus, cls: "avi-sky" },
     gemini: { key: "gemini", label: "현주임", avatar: "🔎", photo: PHOTOS.gemini, cls: "avi-gemini" },
-    finance: { key: "finance", label: "이계장", avatar: "🧾", photo: PHOTOS.finance, cls: "avi-finance" },
+    finance: { key: "finance", label: "조계장", avatar: "🧾", photo: PHOTOS.finance, cls: "avi-finance" },
     hr: { key: "hr", label: "지사원", avatar: "🗂️", photo: PHOTOS.hr, cls: "avi-hr" },
+    marketing: { key: "marketing", label: "이과장", avatar: "📣", photo: PHOTOS.marketing, cls: "avi-marketing" },
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
   // 이 배열 순서가 곧 영업부 발화 순서다(기본값: 백과장 → 김대리 → 현주임 → 차사원).
+  // 마케팅팀 이과장은 회의 참여자로 직접 고를 때만 발화한다(기본 참여 4인은 그대로).
   var MEMBERS = [
     { source: "pickle", label: "백과장", avatar: "🥒", photo: PHOTOS.pickle },
     { source: "agent-room", label: "김대리", avatar: "🎵", photo: PHOTOS.muse },
     { source: "gemini", label: "현주임", avatar: "🔎", photo: PHOTOS.gemini },
     { source: "manus", label: "차사원", avatar: "🤖", photo: PHOTOS.manus },
+    { source: "marketing", label: "이과장", avatar: "📣", photo: PHOTOS.marketing },
   ];
-  // 경영지원부(이계장 → 지사원) — 운영규칙 제9조로 영업부 회의와 섞지 않는다.
+  // 경영지원부(조계장 → 지사원) — 운영규칙 제9조로 영업부 회의와 섞지 않는다.
   var MGMT_MEMBERS = [
-    { source: "finance", label: "이계장", avatar: "🧾", photo: PHOTOS.finance },
+    { source: "finance", label: "조계장", avatar: "🧾", photo: PHOTOS.finance },
     { source: "hr", label: "지사원", avatar: "🗂️", photo: PHOTOS.hr },
   ];
   var DEFAULT_MEMBERS = ["pickle", "agent-room", "gemini", "manus"];
@@ -120,11 +125,11 @@
       kind: "group",
       dept: "sales",
       name: "영업부 방",
-      members: 5,
+      members: 6,
       avatar: "grid",
       emoji: "🏢",
       pinned: true,
-      desc: "사장님 + 영업부 4인(백과장·현주임·김대리·차사원)의 방이에요. 영업부 자동 회의는 여기서 열려요.",
+      desc: "사장님 + 영업부 5인(백과장·현주임·김대리·차사원·이과장)의 방이에요. 영업부 자동 회의는 여기서 열려요.",
       empty: "아직 영업부 대화가 없어요.\n공모전·로얄캐닌·블로그 지시를 여기서 보내 보세요.",
     },
     {
@@ -136,7 +141,7 @@
       avatar: "grid",
       emoji: "🧾",
       cls: "avi-mgmt",
-      desc: "사장님 + 경영지원부 2인(이계장·지사원)의 방이에요. 정산·규칙·복지 이야기를 여기서 해요. 크리에이티브팀 최계장은 @choigyeonghui99 피클로 가동 중이라 백과장이 피클 대 피클로 지시하고, 시스템팀 강계장은 새 피클 계정 연결 뒤 1:1로 합류해요.",
+      desc: "사장님 + 경영지원부 2인(조계장·지사원)의 방이에요. 정산·규칙·복지 이야기를 여기서 해요. 크리에이티브팀 최계장은 @choigyeonghui99 피클로 가동 중이라 백과장이 피클 대 피클로 지시하고, 시스템팀 강계장은 새 피클 계정 연결 뒤 1:1로 합류해요.",
       empty: "아직 경영지원부 대화가 없어요.\n정산·장부·운영규칙 지시를 여기서 보내 보세요.",
     },
     {
@@ -228,18 +233,32 @@
       empty: "현주임과의 1:1 대화가 아직 없어요.\n아래에 1회 지시를 적어 보세요.",
     },
     {
+      // 영업부 마케팅팀(v1.4.9) — 메타 뮤즈 폴링. 호칭은 이과장.
+      key: "marketing",
+      kind: "dm",
+      dept: "sales",
+      name: "이과장",
+      emoji: "📣",
+      photo: PHOTOS.marketing,
+      cls: "avi-marketing",
+      source: "marketing",
+      role: "메타 뮤즈 · 영업부 마케팅팀 · 분석/리포팅",
+      desc: "이과장에게 1회 지시를 보내는 1:1 방이에요. 블로그·공모전 분석, 프로모션 기획, 신사업 제안을 맡아요.",
+      empty: "이과장과의 1:1 대화가 아직 없어요.\n아래에 분석·기획 지시를 적어 보세요.",
+    },
+    {
       key: "finance",
       kind: "dm",
       dept: "mgmt",
       room: "mgmt",
-      name: "이계장",
+      name: "조계장",
       emoji: "🧾",
       photo: PHOTOS.finance,
       cls: "avi-finance",
       source: "finance",
       role: "Gemini AI · 무료 · 웹검색 OFF",
-      desc: "이계장에게 1회 지시를 보내는 1:1 방이에요. 수익 정산·장부를 맡아요.",
-      empty: "이계장과의 1:1 대화가 아직 없어요.\n아래에 정산·장부 지시를 적어 보세요.",
+      desc: "조계장에게 1회 지시를 보내는 1:1 방이에요. 수익 정산·장부를 맡아요.",
+      empty: "조계장과의 1:1 대화가 아직 없어요.\n아래에 정산·장부 지시를 적어 보세요.",
     },
     {
       key: "hr",
@@ -260,7 +279,7 @@
   ROOMS.forEach(function (room) {
     ROOM_MAP[room.key] = room;
   });
-  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1, gemini: 1, finance: 1, hr: 1 };
+  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1, gemini: 1, marketing: 1, finance: 1, hr: 1 };
 
   /* ------------------------------------------------------------------ 상태 */
   var state = {
@@ -1586,9 +1605,9 @@
     } else if (room.prefix) {
       note = "보낼 때 말머리 " + room.prefix + " 가 자동으로 붙어요.";
     } else if (isMgmt) {
-      note = "경영지원부 방은 이계장·지사원과 회의해요(강계장은 피클 연결 후, 최계장은 @choigyeonghui99 피클로 백과장 경유). 영업부 직원은 들어오지 않아요(규칙 제9조).";
+      note = "경영지원부 방은 조계장·지사원과 회의해요(강계장은 피클 연결 후, 최계장은 @choigyeonghui99 피클로 백과장 경유). 영업부 직원은 들어오지 않아요(규칙 제9조).";
     } else {
-      note = "영업부 방은 백과장·현주임·김대리·차사원 4인과 회의해요.";
+      note = "영업부 방은 기본 4인(백과장·현주임·김대리·차사원)과 회의해요. 마케팅팀 이과장은 참여자로 고를 때만 들어와요.";
     }
     el("sheet-room-note").textContent = note;
     var picked = deptMembers(dept).filter(function (member) {
@@ -1606,7 +1625,7 @@
       staffHint(picked);
   }
 
-  /* 서버에 키가 아직 없는 직원(현주임·이계장·지사원)은 대기하거나 안내 답변을 남긴다. */
+  /* 서버에 키가 아직 없는 직원(현주임·조계장·지사원)은 대기하거나 안내 답변을 남긴다. */
   function staffHint(picked) {
     var hints = [];
     (picked || []).forEach(function (member) {
@@ -1614,7 +1633,7 @@
         hints.push("현주임은 서버에 Gemini 키를 넣기 전까지 대기로 남아요");
       }
       if (member.source === "finance" && state.staffActive.finance === false) {
-        hints.push("이계장은 GEMINI_FINANCE_API_KEY 등록 전까지 안내 답변만 해요");
+        hints.push("조계장은 GEMINI_FINANCE_API_KEY 등록 전까지 안내 답변만 해요");
       }
       if (member.source === "hr" && state.staffActive.hr === false) {
         hints.push("지사원은 GEMINI_HR_API_KEY 등록 전까지 안내 답변만 해요");

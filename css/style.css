@@ -1314,6 +1314,12 @@ body { min-height: 100dvh; }
   color: #0b132b;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
+/* 영업부 마케팅팀(이과장) — 앰버 톤 */
+.avi-marketing {
+  background: linear-gradient(150deg, #fcd34d, #b45309);
+  color: #2b1504;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
 .avi-hr {
   background: linear-gradient(150deg, #99f6e4, #0d9488);
   color: #04211d;
@@ -1323,6 +1329,7 @@ body { min-height: 100dvh; }
 
 .name-chip.chip-gemini { color: #d9c7ff; background: rgba(143, 178, 255, 0.18); }
 .name-chip.chip-finance { color: #e2e8f0; background: rgba(148, 163, 184, 0.2); }
+.name-chip.chip-marketing { color: #fde68a; background: rgba(245, 158, 11, 0.2); }
 .name-chip.chip-hr { color: #99f6e4; background: rgba(20, 184, 166, 0.18); }
 
 /* ============================================================ 직원·조직도 */
@@ -1415,6 +1422,7 @@ body { min-height: 100dvh; }
 }
 .avi-choi .choi-glyph { transform: translateY(-1px); }
 .team-chip.t8 { color: #fbcfe8; background: rgba(244, 114, 182, 0.16); border-color: rgba(244, 114, 182, 0.34); }
+.team-chip.t9 { color: #fde68a; background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.34); }
 .team-list li .team-who-live { color: #5eead4; }
 /* 최계장 실전 가동 — @choigyeonghui99 피클 연동 완료, 요청·납품은 백과장 경유 */
 .tag-live { color: #99f6e4; background: rgba(20, 184, 166, 0.14); border-color: rgba(20, 184, 166, 0.32); }
