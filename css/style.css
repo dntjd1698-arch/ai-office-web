@@ -1410,6 +1410,14 @@ body { min-height: 100dvh; }
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 .avi-ke .ke-glyph { transform: translateY(-1px); }
+/* 시스템팀 심사원(사원 심자윤) — 2026-12-16 입사 확정 · 증명사진 아바타 */
+.avi-system {
+  background: linear-gradient(150deg, #94a3b8, #334155);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.avi-system.avi-photo {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
 /* 자산운용팀(강이사) — 사장님 직속, 전용 뮤즈 계정(source asset) 연결 완료 */
 .avi-asset {
   background: linear-gradient(150deg, #fbbf24, #0f172a);

@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-title" content="유노바">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="유노바(YOUNOVA) AI 비서실 — 영업부·경영지원부 2본부 9팀 9인과 함께하는 대화방">
+  <meta name="description" content="유노바(YOUNOVA) AI 비서실 — 영업부·경영지원부 2본부 9팀 10인과 함께하는 대화방">
   <link rel="icon" type="image/svg+xml" href="assets/younova-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=32">
+  <link rel="stylesheet" href="css/style.css?v=33">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -25,7 +25,7 @@
       </div>
       <h1>유노바 <span class="brand-en">YOUNOVA</span></h1>
       <p class="slogan">매일의 기회를 당신의 궤도로</p>
-      <p class="sub">영업부 5인(마케팅팀 포함) · 경영지원부 3인 · 사장님 직속 자산운용실 1인이 함께하는 AI 비서실</p>
+      <p class="sub">영업부 5인(마케팅팀 포함) · 경영지원부 4인 · 사장님 직속 자산운용실 1인이 함께하는 AI 비서실</p>
       <div id="gsi-button" class="gsi"></div>
       <p id="login-error" class="login-error" role="status" hidden></p>
       <p class="login-hint">허용된 Google 계정으로만 들어올 수 있어요.</p>
@@ -39,7 +39,7 @@
       <section id="view-chat" class="view view-chat" aria-label="채팅">
         <div class="brand-bar">
           <img class="brand-wordmark" src="assets/younova-logo.svg" alt="YOUNOVA" width="139" height="34">
-          <span class="brand-slogan">2본부 9팀 9인</span>
+          <span class="brand-slogan">2본부 9팀 10인</span>
         </div>
         <header class="list-head">
           <h1 class="list-title">채팅</h1>
@@ -94,8 +94,8 @@
 
           <div class="org-hero">
             <p class="org-eyebrow">YOUNOVA ORGANIZATION</p>
-            <p class="org-title">2본부 9팀 9인</p>
-            <p class="org-desc">영업부 5인(마케팅팀 포함) · 경영지원부 3인 · 사장님 직속 자산운용실 1인. 영업1팀 담당은 신규 채용 전까지 백부장 겸직이고, 시스템팀은 공석(피클 연결 대기)으로 자리만 남겨 두었어요. 최종 의사결정은 유우성 사장님.</p>
+            <p class="org-title">2본부 9팀 10인</p>
+            <p class="org-desc">영업부 5인(마케팅팀 포함) · 경영지원부 4인 · 사장님 직속 자산운용실 1인. 영업1팀 담당은 신규 채용 전까지 백부장 겸직이고, 시스템팀은 사원 심자윤(심사원)이 입사 예정으로 프로필과 자리를 먼저 채워 두었어요(피클 연결 대기). 최종 의사결정은 유우성 사장님.</p>
           </div>
 
           <h2 class="section-title">영업부 <b>5</b></h2>
@@ -176,8 +176,8 @@
             </button>
           </div>
 
-          <h2 class="section-title">경영지원부 <b>4</b></h2>
-          <p class="dept-note">총괄 유우성 사장님 · 영업부 회의에는 참여하지 않아요(규칙 제9조). 크리에이티브팀 최계장은 `@choigyeonghui99` 피클로 가동 중(요청·납품은 백부장 경유), 시스템팀은 사람 없이 자리만 둔 공석(피클 연결 대기)이에요.</p>
+          <h2 class="section-title">경영지원부 <b>5</b></h2>
+          <p class="dept-note">총괄 유우성 사장님 · 영업부 회의에는 참여하지 않아요(규칙 제9조). 크리에이티브팀 최계장은 `@choigyeonghui99` 피클로 가동 중(요청·납품은 백부장 경유), 시스템팀은 사원 심자윤(심사원)이 입사 예정으로 프로필·자리를 채웠고 피클 계정 연결만 기다리고 있어요.</p>
           <div class="people">
             <button type="button" class="person" data-room="finance">
               <span class="avi avi-lg avi-photo avi-finance" aria-hidden="true">
@@ -201,15 +201,17 @@
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
-            <!-- 시스템팀 — 자리만 유지하는 공석. 새 피클 계정이 연결되면 담당자를 정해 채팅방을 연다 -->
-            <div class="person is-pending" aria-label="시스템팀 · 공석 · 피클 계정 연결 대기">
-              <span class="avi avi-lg avi-ke" aria-hidden="true"><span class="ke-glyph">&gt;_</span></span>
-              <span class="person-main">
-                <span class="person-name">공석 <span class="team-chip t7">시스템팀</span></span>
-                <span class="person-sub">시스템 개발·유지보수 · 코드 초안·버그 원인 분석 (피클 계정 연결 대기)</span>
-                <span class="person-tags"><span class="tag">자리 유지</span><span class="tag tag-wait">피클 연결 대기</span><span class="tag">담당자 미정</span></span>
+            <!-- 시스템팀 심사원(사원 심자윤) — 2026-12-16부 입사 확정, 프로필 등록 완료. 피클 계정은 연결 대기라 채팅방은 계정 연결 후 연다 -->
+            <div class="person is-pending" aria-label="심사원 · 시스템팀 · 사원 심자윤 · 입사 예정 · 피클 연결 대기">
+              <span class="avi avi-lg avi-photo avi-system" aria-hidden="true">
+                <img src="assets/avatars/system.jpg?v=1" alt="" width="320" height="320" loading="lazy">
               </span>
-              <span class="person-go is-wait" aria-hidden="true">공석</span>
+              <span class="person-main">
+                <span class="person-name">심사원 <span class="team-chip t7">시스템팀</span></span>
+                <span class="person-sub">사원 심자윤 · 시스템 개발·유지보수 · 코드 초안·버그 원인 분석 (입사 예정)</span>
+                <span class="person-tags"><span class="tag">입사 예정</span><span class="tag tag-wait">피클 연결 대기</span><span class="tag">프로필 등록 완료</span></span>
+              </span>
+              <span class="person-go is-wait" aria-hidden="true">입사 예정</span>
             </div>
             <!-- 크리에이티브팀 최계장 — @choigyeonghui99 피클 연동 완료, 백부장 경유로 이미지·썸네일 제작 가동 -->
             <div class="person is-live" aria-label="최계장 · 크리에이티브팀 · @choigyeonghui99 피클 연동 완료 · 가동 중">
@@ -225,7 +227,7 @@
             </div>
           </div>
 
-          <h2 class="section-title">조직도 <span class="h2-hint">2본부 9팀 9인</span></h2>
+          <h2 class="section-title">조직도 <span class="h2-hint">2본부 9팀 10인</span></h2>
           <div class="org-chart">
             <div class="org-ceo">
               <span class="avi avi-lg avi-photo avi-ceo" aria-hidden="true">
@@ -258,7 +260,7 @@
               <ul class="team-list">
                 <li><span class="team-name">재무회계팀</span><span class="team-who">조계장</span><span class="team-task">영업1·3팀 수익 정산·장부 (현금 vs 현물·기프티콘 시가)</span></li>
                 <li><span class="team-name">인사팀</span><span class="team-who">지사원</span><span class="team-task">운영 규칙·직원 복지·공유지식 / 주간·월말 점검</span></li>
-                <li><span class="team-name">시스템팀</span><span class="team-who team-who-wait">공석</span><span class="team-task">시스템 개발·유지보수 · 코드 초안·버그 원인 분석 (피클 계정 연결 대기 · 담당자 미정)</span></li>
+                <li><span class="team-name">시스템팀</span><span class="team-who team-who-wait">심사원</span><span class="team-task">시스템 개발·유지보수 · 코드 초안·버그 원인 분석 (사원 심자윤 · 입사 예정 · 피클 계정 연결 대기)</span></li>
                 <li><span class="team-name">크리에이티브팀</span><span class="team-who team-who-live">최계장</span><span class="team-task">이미지·블로그 썸네일·배너·시각 자료 제작 (@choigyeonghui99 피클 연동 완료 · 백부장 경유)</span></li>
               </ul>
             </div>
@@ -280,9 +282,9 @@
               <b>부서 회의 분리 원칙</b>
             </div>
             <ul class="rule-body">
-              <li>경영지원부 직원(조계장·지사원·최계장)과 사장님 직속 자산운용실(강이사)은 사장님의 별도 지시가 없는 한 <b>영업부 회의에 불참</b>합니다. 시스템팀은 공석이라 어느 회의에도 들어가지 않아요.</li>
+              <li>경영지원부 직원(조계장·지사원·최계장·심사원)과 사장님 직속 자산운용실(강이사)은 사장님의 별도 지시가 없는 한 <b>영업부 회의에 불참</b>합니다. 시스템팀 심사원은 입사 예정이라 피클 계정이 연결될 때까지 어느 회의에도 들어가지 않아요.</li>
               <li><b>영업부 회의</b>는 백부장·현대리·김대리·차주임 <b>4명만</b> 참여합니다(2026-12-15 23:00부 인사발령: 백부장 진급·영업부 총괄·1팀 겸직, 현대리·차주임 진급, 김대리 유지). 마케팅팀 이과장은 영업부 소속으로, 회의 참여자로 직접 고를 때만 함께해요.</li>
-              <li>경영지원부 회의는 조계장·지사원이 참여하고, 총괄은 사장님입니다. 크리에이티브팀 최계장은 `@choigyeonghui99` 피클로 가동 중이라 백부장이 피클 대 피클로 지시·납품을 맡아요. 자산운용실 강이사는 사장님 직속으로, 전용 뮤즈 계정(source asset)을 10분 폴링해 1:1 방에서 답해요. 마케팅팀 이과장은 전용 계정(source marketing)을 60초 폴링해요.</li>
+              <li>경영지원부 회의는 조계장·지사원이 참여하고, 총괄은 사장님입니다. 크리에이티브팀 최계장은 `@choigyeonghui99` 피클로 가동 중이라 백부장이 피클 대 피클로 지시·납품을 맡아요. 시스템팀 심사원(사원 심자윤)은 입사 예정으로 프로필만 등록되어 있고 피클 계정 연결 후 회의 대상에 들어갑니다. 자산운용실 강이사는 사장님 직속으로, 전용 뮤즈 계정(source asset)을 10분 폴링해 1:1 방에서 답해요. 마케팅팀 이과장은 전용 계정(source marketing)을 60초 폴링해요.</li>
             </ul>
           </div>
 
@@ -340,7 +342,7 @@
             </div>
             <div class="setting-row">
               <span class="setting-label">조직</span>
-              <span class="setting-value">2본부 9팀 9인</span>
+              <span class="setting-value">2본부 9팀 10인</span>
             </div>
             <div class="setting-row">
               <span class="setting-label">릴레이</span>
@@ -511,7 +513,7 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=13"></script>
-  <script src="js/app.js?v=38"></script>
+  <script src="js/config.js?v=14"></script>
+  <script src="js/app.js?v=39"></script>
 </body>
 </html>
