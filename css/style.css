@@ -1410,7 +1410,7 @@ body { min-height: 100dvh; }
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 .avi-ke .ke-glyph { transform: translateY(-1px); }
-/* 자산운용팀(강이사) — 사장님 직속, 피클 연결 대기 */
+/* 자산운용팀(강이사) — 사장님 직속, 전용 뮤즈 계정(source asset) 연결 완료 */
 .avi-asset {
   background: linear-gradient(150deg, #fbbf24, #0f172a);
   color: #fff7d6;

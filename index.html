@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/younova-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=30">
+  <link rel="stylesheet" href="css/style.css?v=31">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -25,7 +25,7 @@
       </div>
       <h1>유노바 <span class="brand-en">YOUNOVA</span></h1>
       <p class="slogan">매일의 기회를 당신의 궤도로</p>
-      <p class="sub">영업부 5인(마케팅팀 포함) · 경영지원부 4인이 함께하는 AI 비서실</p>
+      <p class="sub">영업부 5인(마케팅팀 포함) · 경영지원부 3인 · 사장님 직속 자산운용실 1인이 함께하는 AI 비서실</p>
       <div id="gsi-button" class="gsi"></div>
       <p id="login-error" class="login-error" role="status" hidden></p>
       <p class="login-hint">허용된 Google 계정으로만 들어올 수 있어요.</p>
@@ -95,7 +95,7 @@
           <div class="org-hero">
             <p class="org-eyebrow">YOUNOVA ORGANIZATION</p>
             <p class="org-title">2본부 9팀 9인</p>
-            <p class="org-desc">영업부 5인(마케팅팀 포함) · 경영지원부 4인 · 사장님 직속 자산운용실 1인. 시스템팀은 공석(피클 연결 대기)으로 자리만 남겨 두었어요. 최종 의사결정은 유우성 사장님.</p>
+            <p class="org-desc">영업부 5인(마케팅팀 포함) · 경영지원부 3인 · 사장님 직속 자산운용실 1인. 시스템팀은 공석(피클 연결 대기)으로 자리만 남겨 두었어요. 최종 의사결정은 유우성 사장님.</p>
           </div>
 
           <h2 class="section-title">영업부 <b>5</b></h2>
@@ -145,7 +145,7 @@
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
-            <!-- 영업부 마케팅팀(v1.4.9) — 메타 뮤즈 폴링 · 프로필 사진은 옛 재무 아바타를 이어 쓴다 -->
+            <!-- 영업부 마케팅팀(v1.4.13) — 전용 뮤즈 계정(source: marketing) 연결 완료 · 60초 폴링 가동 -->
             <button type="button" class="person" data-room="marketing">
               <span class="avi avi-lg avi-photo avi-marketing" aria-hidden="true">
                 <img src="assets/avatars/marketing.jpg?v=3" alt="" width="320" height="320" loading="lazy">
@@ -153,7 +153,7 @@
               <span class="person-main">
                 <span class="person-name">이과장 <span class="team-chip t9">마케팅팀</span></span>
                 <span class="person-sub">블로그·공모전 분석 리포팅 · 로얄캐닌 프로모션 기획 · 키워드 조사 · 신사업 제안</span>
-                <span class="person-tags"><span class="tag">메타 뮤즈</span><span class="tag">분석·리포팅</span><span class="tag tag-new">영업부 신설</span></span>
+                <span class="person-tags"><span class="tag">메타 뮤즈 · 60초 폴링</span><span class="tag">분석·리포팅</span><span class="tag tag-live">연결 완료</span></span>
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
@@ -162,7 +162,7 @@
           <h2 class="section-title">사장님 직속 <b>1</b></h2>
           <p class="dept-note">자산운용실 · 주식 투자 전담 — 영업부·경영지원부에 속하지 않아요. 영업부·경영지원부 회의에는 들어가지 않아요.</p>
           <div class="people">
-            <!-- 자산운용실 강이사 — 기존 시스템팀 강계장 자리에서 이동. 전용 뮤즈 계정(source: asset)으로 답함 -->
+            <!-- 자산운용실 강이사 — 기존 시스템팀 강계장 자리에서 이동. 전용 뮤즈 계정(source: asset) 연결 완료 · 10분 폴링 -->
             <button type="button" class="person" data-room="asset">
               <span class="avi avi-lg avi-photo avi-asset" aria-hidden="true">
                 <img src="assets/avatars/claude.jpg?v=3" alt="" width="320" height="320" loading="lazy">
@@ -170,7 +170,7 @@
               <span class="person-main">
                 <span class="person-name">강이사 <span class="team-chip t10">자산운용실</span></span>
                 <span class="person-sub">주식 투자 전담 · 종목·수급 분석·포트폴리오·매수 트리거 (사장님 직속)</span>
-                <span class="person-tags"><span class="tag">메타 뮤즈</span><span class="tag">전용 계정</span><span class="tag tag-new">사장님 직속</span></span>
+                <span class="person-tags"><span class="tag">메타 뮤즈 · 10분 폴링</span><span class="tag tag-live">전용 계정 연결 완료</span><span class="tag tag-new">사장님 직속</span></span>
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
@@ -247,7 +247,7 @@
                 <li><span class="team-name">영업2팀</span><span class="team-who">현주임</span><span class="team-task">로얄캐닌 영업·프로모션·P4H / 1차 조사·팩트체크</span></li>
                 <li><span class="team-name">영업3팀</span><span class="team-who">김대리</span><span class="team-task">꼬롱또롱 블로그·매일의 기회 노트(큐레이션) / 체험단·제휴·초안</span></li>
                 <li><span class="team-name">전 팀 서포트</span><span class="team-who">차사원</span><span class="team-task">전 팀 실행 지원·브라우저 보조 / 6항목 교차검증</span></li>
-                <li><span class="team-name">마케팅팀</span><span class="team-who">이과장</span><span class="team-task">블로그·공모전 분석 리포팅 · 프로모션 기획 · 키워드 조사 · 체험단 응답(VOC) · 브랜드 통일 · 신사업 제안</span></li>
+                <li><span class="team-name">마케팅팀</span><span class="team-who team-who-live">이과장</span><span class="team-task">블로그·공모전 분석 리포팅 · 프로모션 기획 · 키워드 조사 · 체험단 응답(VOC) · 브랜드 통일 · 신사업 제안 (전용 뮤즈 계정 source marketing 연결 완료 · 60초 폴링)</span></li>
               </ul>
             </div>
             <div class="org-dept dept-mgmt">
@@ -268,7 +268,7 @@
                 <span class="org-dept-lead">총괄 사장님</span>
               </div>
               <ul class="team-list">
-                <li><span class="team-name">자산운용실</span><span class="team-who team-who-wait">강이사</span><span class="team-task">주식 투자 전담 · 종목·수급 분석·포트폴리오·매수 트리거 (새 피클 계정 연결 대기)</span></li>
+                <li><span class="team-name">자산운용실</span><span class="team-who team-who-live">강이사</span><span class="team-task">주식 투자 전담 · 종목·수급 분석·포트폴리오·매수 트리거 (전용 뮤즈 계정 source asset 연결 완료 · 10분 폴링)</span></li>
               </ul>
             </div>
           </div>
@@ -282,7 +282,7 @@
             <ul class="rule-body">
               <li>경영지원부 직원(조계장·지사원·최계장)과 사장님 직속 자산운용실(강이사)은 사장님의 별도 지시가 없는 한 <b>영업부 회의에 불참</b>합니다. 시스템팀은 공석이라 어느 회의에도 들어가지 않아요.</li>
               <li><b>영업부 회의</b>는 백과장·현주임·김대리·차사원 <b>4명만</b> 참여합니다. 마케팅팀 이과장은 영업부 소속으로, 회의 참여자로 직접 고를 때만 함께해요.</li>
-              <li>경영지원부 회의는 조계장·지사원이 참여하고, 총괄은 사장님입니다. 크리에이티브팀 최계장은 `@choigyeonghui99` 피클로 가동 중이라 백과장이 피클 대 피클로 지시·납품을 맡아요. 자산운용실 강이사는 사장님 직속으로, 피클 계정이 연결되면 사장님과 1:1로 일해요.</li>
+              <li>경영지원부 회의는 조계장·지사원이 참여하고, 총괄은 사장님입니다. 크리에이티브팀 최계장은 `@choigyeonghui99` 피클로 가동 중이라 백과장이 피클 대 피클로 지시·납품을 맡아요. 자산운용실 강이사는 사장님 직속으로, 전용 뮤즈 계정(source asset)을 10분 폴링해 1:1 방에서 답해요. 마케팅팀 이과장은 전용 계정(source marketing)을 60초 폴링해요.</li>
             </ul>
           </div>
 
@@ -512,6 +512,6 @@
   </div>
 
   <script src="js/config.js?v=12"></script>
-  <script src="js/app.js?v=36"></script>
+  <script src="js/app.js?v=37"></script>
 </body>
 </html>
