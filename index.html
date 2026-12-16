@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/younova-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=34">
+  <link rel="stylesheet" href="css/style.css?v=35">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -76,6 +76,11 @@
         <header class="list-head">
           <h1 class="list-title">직원</h1>
           <div class="head-actions">
+            <!-- v1.4.17: 폴링 직원 실시간 연결 상태 — /healthz 의 source_last_seen 기준 -->
+            <span class="presence-pill" id="presence-pill" data-presence="none" role="status" aria-live="polite">
+              <span class="presence-dot" data-presence="none" aria-hidden="true"></span>
+              <span id="presence-pill-text">연결 확인 중</span>
+            </span>
             <button type="button" id="org-chat-btn" class="icon-btn" aria-label="채팅">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 6.6a2.6 2.6 0 0 1 2.6-2.6h9.6a2.6 2.6 0 0 1 2.6 2.6v6.8a2.6 2.6 0 0 1-2.6 2.6H9.8L4.6 20z"/><path d="M12 7.2v5.2M9.4 9.8h5.2"/></svg>
             </button>
@@ -514,6 +519,6 @@
   </div>
 
   <script src="js/config.js?v=14"></script>
-  <script src="js/app.js?v=40"></script>
+  <script src="js/app.js?v=41"></script>
 </body>
 </html>
