@@ -347,6 +347,10 @@
     // 서버 /healthz 기준 직원 활성 여부(null = 아직 확인 전).
     geminiActive: null,
     staffActive: { finance: null, hr: null },
+    // v1.4.17: 폴링 직원별 마지막 확인 시각(source → ISO)과 화면 기준(ms).
+    sourceLastSeen: {},
+    presenceFreshMs: 10 * 60 * 1000,
+    presenceStaleMs: 30 * 60 * 1000,
   };
 
   /* ------------------------------------------------------------- 유틸리티 */
@@ -1053,6 +1057,8 @@
       el("hidden-count").textContent = state.hidden.size + "건";
       el("relay-host").textContent = RELAY.replace(/^https?:\/\//, "") || "—";
     }
+    // v1.4.17: 직원 화면을 열 때마다 연결 점을 최신 값으로 다시 그립니다.
+    if (view === "org") renderPresence();
   }
 
   /* ------------------------------------------------------------- 목록 그리기 */
@@ -1705,11 +1711,130 @@
             changed = true;
           }
         });
+        // v1.4.17: 폴링 직원별 마지막 확인 시각 — 직원 카드 연결 점의 근거.
+        if (body.source_last_seen && typeof body.source_last_seen === "object") {
+          state.sourceLastSeen = body.source_last_seen;
+        }
+        if (typeof body.presence_fresh_seconds === "number" && body.presence_fresh_seconds > 0) {
+          state.presenceFreshMs = body.presence_fresh_seconds * 1000;
+        }
+        if (typeof body.presence_recent_seconds === "number" && body.presence_recent_seconds > 0) {
+          state.presenceStaleMs = body.presence_recent_seconds * 1000;
+        }
+        renderPresence();
         if (changed && state.roomKey) syncSheet();
       })
       .catch(function () {
         /* 상태를 모르면 안내 문구를 넣지 않는다 */
       });
+  }
+
+  /* ------------------------------------------ 연결 상태 점(실시간, v1.4.17)
+     릴레이는 `pending?source=…`·`reply` 때마다 그 소스의 마지막 확인 시각을 남기고
+     /healthz 의 source_last_seen 으로 내보냅니다. 화면은 그 값으로 점 색을 그립니다.
+     초록 10분 이내 · 노랑 30분 이내 · 회색 그 밖(또는 기록 없음). */
+  // 폴링으로 답하는 직원의 방. 김대리(muse)는 서버에서 `web`·`agent-room` 둘 다 씁니다.
+  var PRESENCE_ROOMS = ["pickle", "muse", "marketing", "asset", "system"];
+  var PRESENCE_SOURCE_ALIASES = { muse: ["web", "agent-room"] };
+
+  function presenceSourcesOf(roomKey) {
+    if (PRESENCE_SOURCE_ALIASES[roomKey]) return PRESENCE_SOURCE_ALIASES[roomKey];
+    var room = ROOM_MAP[roomKey];
+    return [room && room.source ? room.source : roomKey];
+  }
+
+  /* 그 방 직원이 마지막으로 확인한 시각(ISO). 기록이 없으면 빈 문자열. */
+  function lastSeenOf(roomKey) {
+    var newest = "";
+    presenceSourcesOf(roomKey).forEach(function (source) {
+      var value = state.sourceLastSeen[source];
+      if (typeof value === "string" && value > newest) newest = value;
+    });
+    return newest;
+  }
+
+  function clockLabel(iso) {
+    var at = new Date(iso);
+    if (isNaN(at.getTime())) return "";
+    return (at.getHours() < 10 ? "0" : "") + at.getHours() + ":" + (at.getMinutes() < 10 ? "0" : "") + at.getMinutes();
+  }
+
+  function presenceOf(roomKey) {
+    var iso = lastSeenOf(roomKey);
+    var at = iso ? Date.parse(iso) : NaN;
+    if (isNaN(at)) {
+      return {
+        level: "none",
+        chip: "확인 기록 없음",
+        title: "릴레이가 아직 이 직원의 확인을 받지 못했어요",
+      };
+    }
+    var gap = Math.max(0, Date.now() - at);
+    var minutes = Math.floor(gap / 60000);
+    var ago = minutes < 1 ? "방금" : minutes + "분 전";
+    var stamp = clockLabel(iso);
+    var detail = "마지막 확인 " + (stamp ? stamp + " · " : "") + ago;
+    if (gap <= state.presenceFreshMs) return { level: "live", chip: "확인 " + ago, title: detail + " (연결 정상)" };
+    if (gap <= state.presenceStaleMs) return { level: "recent", chip: "확인 " + ago, title: detail + " (조금 지연)" };
+    return { level: "stale", chip: "끊김 · " + ago, title: detail + " (폴링이 멈춘 것 같아요)" };
+  }
+
+  function presenceDotOf(card) {
+    var dot = card.querySelector(".presence-dot");
+    if (dot) return dot;
+    var avi = card.querySelector(".avi");
+    if (!avi) return null;
+    dot = document.createElement("span");
+    dot.className = "presence-dot";
+    dot.setAttribute("aria-hidden", "true");
+    avi.appendChild(dot);
+    return dot;
+  }
+
+  function presenceTagOf(card) {
+    var tags = card.querySelector(".person-tags");
+    if (!tags) return null;
+    var tag = tags.querySelector(".tag-presence");
+    if (tag) return tag;
+    tag = document.createElement("span");
+    tag.className = "tag tag-presence";
+    tags.appendChild(tag);
+    return tag;
+  }
+
+  /* 직원 카드의 연결 점·‘확인 n분 전’ 태그와 ‘실시간 연결 n/n’ 배지를 함께 그립니다. */
+  function renderPresence() {
+    var live = 0;
+    var known = 0;
+    PRESENCE_ROOMS.forEach(function (roomKey) {
+      var card = document.querySelector('.person[data-room="' + roomKey + '"]');
+      if (!card) return;
+      var status = presenceOf(roomKey);
+      if (status.level === "live") live += 1;
+      if (status.level !== "none") known += 1;
+      var dot = presenceDotOf(card);
+      if (dot) {
+        dot.setAttribute("data-presence", status.level);
+        dot.title = status.title;
+      }
+      var tag = presenceTagOf(card);
+      if (tag) {
+        tag.setAttribute("data-presence", status.level);
+        tag.textContent = status.chip;
+      }
+      var room = ROOM_MAP[roomKey];
+      card.title = (room ? room.name + " · " : "") + status.title;
+    });
+
+    var pill = el("presence-pill");
+    if (!pill) return;
+    var total = PRESENCE_ROOMS.length;
+    pill.setAttribute("data-presence", live ? "live" : known ? "recent" : "none");
+    var text = el("presence-pill-text");
+    if (text) text.textContent = "실시간 연결 " + live + "/" + total;
+    pill.title = known
+      ? "폴링 직원 " + total + "명 중 " + live + "명이 10분 이내에 확인했어요. 초록 10분 이내 · 노랑 30분 이내 · 회색 그 밖."
+      : "폴링 직원의 확인 기록을 아직 받지 못했어요.";
   }
 
   function setMembers(list, dept) {
@@ -1926,7 +2051,10 @@
   function startPolling() {
     stopPolling();
     state.polling = setInterval(function () {
-      if (!document.hidden) syncChat();
+      if (document.hidden) return;
+      syncChat();
+      // v1.4.17: 연결 상태 점도 같은 주기로 새로 고칩니다(묵은 점이 남지 않게).
+      loadStaffStatus();
     }, CHAT_POLL_MS);
   }
 
