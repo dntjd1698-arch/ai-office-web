@@ -46,6 +46,8 @@
     hr: { source: "hr", label: "지사원" },
     marketing: { source: "marketing", label: "이과장" },
     asset: { source: "asset", label: "강이사" },
+    // 시스템팀(v1.4.16) — 심사원, `@parkmiog28` 피클이 pending?source=system 폴링으로 답한다.
+    system: { source: "system", label: "심사원" },
   };
   /* 직원 프로필 사진(실사풍 아바타). 파일이 없으면 예전 이모지로 되돌아간다. */
   var AVATAR_DIR = "assets/avatars/";
@@ -59,6 +61,7 @@
     finance: AVATAR_DIR + "finance.jpg" + AVATAR_VER,
     marketing: AVATAR_DIR + "marketing.jpg" + AVATAR_VER,
     asset: AVATAR_DIR + "claude.jpg" + AVATAR_VER,
+    system: AVATAR_DIR + "system.jpg?" + "v=2",
     hr: AVATAR_DIR + "hr.jpg" + AVATAR_VER,
     choi: AVATAR_DIR + "choi.jpg" + AVATAR_VER,
     claude: AVATAR_DIR + "claude.jpg" + AVATAR_VER,
@@ -73,6 +76,7 @@
     hr: { key: "hr", label: "지사원", avatar: "🗂️", photo: PHOTOS.hr, cls: "avi-hr" },
     marketing: { key: "marketing", label: "이과장", avatar: "📣", photo: PHOTOS.marketing, cls: "avi-marketing" },
     asset: { key: "asset", label: "강이사", avatar: "💹", photo: PHOTOS.asset, cls: "avi-asset" },
+    system: { key: "system", label: "심사원", avatar: "🛠", photo: PHOTOS.system, cls: "avi-system" },
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
@@ -84,11 +88,14 @@
     { source: "gemini", label: "현대리", avatar: "🔎", photo: PHOTOS.gemini },
     { source: "manus", label: "차주임", avatar: "🤖", photo: PHOTOS.manus },
     { source: "marketing", label: "이과장", avatar: "📣", photo: PHOTOS.marketing },
+    // 시스템팀(v1.4.16) — 전사 시스템 접근으로 영업부 회의에도 고를 수 있다(기본 4인에는 넣지 않는다).
+    { source: "system", label: "심사원", avatar: "🛠", photo: PHOTOS.system },
   ];
   // 경영지원부(조계장 → 지사원) — 운영규칙 제9조로 영업부 회의와 섞지 않는다.
   var MGMT_MEMBERS = [
     { source: "finance", label: "조계장", avatar: "🧾", photo: PHOTOS.finance },
     { source: "hr", label: "지사원", avatar: "🗂️", photo: PHOTOS.hr },
+    { source: "system", label: "심사원", avatar: "🛠", photo: PHOTOS.system },
   ];
   var DEFAULT_MEMBERS = ["pickle", "agent-room", "gemini", "manus"];
   var DEFAULT_MGMT_MEMBERS = ["finance", "hr"];
@@ -140,11 +147,11 @@
       kind: "group",
       dept: "mgmt",
       name: "경영지원부 방",
-      members: 3,
+      members: 4,
       avatar: "grid",
       emoji: "🧾",
       cls: "avi-mgmt",
-      desc: "사장님 + 경영지원부 2인(조계장·지사원)의 방이에요. 정산·규칙·복지 이야기를 여기서 해요. 크리에이티브팀 최계장은 @choigyeonghui99 피클로 가동 중이라 백부장이 피클 대 피클로 지시하고, 시스템팀은 사원 심자윤(심사원)이 입사 예정이라 프로필만 등록되어 있어요(피클 연결 대기).",
+      desc: "사장님 + 경영지원부 3인(조계장·지사원·심사원)의 방이에요. 정산·규칙·시스템 이야기를 여기서 해요. 크리에이티브팀 최계장은 @choigyeonghui99 피클로 가동 중이라 백부장이 피클 대 피클로 지시하고, 시스템팀 심사원은 @parkmiog28 피클로 정식 연결돼 시스템 개발·유지보수를 맡아요.",
       empty: "아직 경영지원부 대화가 없어요.\n정산·장부·운영규칙 지시를 여기서 보내 보세요.",
     },
     {
@@ -293,12 +300,27 @@
       desc: "지사원에게 1회 지시를 보내는 1:1 방이에요. 운영규칙·복지·공유지식을 맡아요.",
       empty: "지사원과의 1:1 대화가 아직 없어요.\n아래에 규칙·점검 지시를 적어 보세요.",
     },
+    {
+      // 시스템팀(v1.4.16) — 심사원(심자윤), `@parkmiog28` 피클이 pending?source=system 폴링으로 답한다. 전사 시스템 접근.
+      key: "system",
+      kind: "dm",
+      dept: "mgmt",
+      room: "mgmt",
+      name: "심사원",
+      emoji: "🛠",
+      photo: PHOTOS.system,
+      cls: "avi-system",
+      source: "system",
+      role: "Pickle AI · 시스템팀 · 전사 시스템 · 피클 폴링",
+      desc: "심사원에게 1회 지시를 보내는 1:1 방이에요. 릴레이·회사 어플·미니앱·수집 파이프라인 개발·유지보수와 장애 대응을 맡아요.",
+      empty: "심사원과의 1:1 대화가 아직 없어요.\n아래에 시스템 개발·점검 지시를 적어 보세요.",
+    },
   ];
   var ROOM_MAP = {};
   ROOMS.forEach(function (room) {
     ROOM_MAP[room.key] = room;
   });
-  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1, gemini: 1, marketing: 1, finance: 1, hr: 1, asset: 1 };
+  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1, gemini: 1, marketing: 1, finance: 1, hr: 1, asset: 1, system: 1 };
 
   /* ------------------------------------------------------------------ 상태 */
   var state = {
@@ -1626,9 +1648,9 @@
     } else if (room.prefix) {
       note = "보낼 때 말머리 " + room.prefix + " 가 자동으로 붙어요.";
     } else if (isMgmt) {
-      note = "경영지원부 방은 조계장·지사원과 회의해요(시스템팀 심사원은 입사 예정·피클 연결 대기, 최계장은 @choigyeonghui99 피클로 백부장 경유). 영업부 직원은 들어오지 않아요(규칙 제9조).";
+      note = "경영지원부 방은 조계장·지사원·심사원과 회의해요(심사원은 @parkmiog28 피클 폴링, 최계장은 @choigyeonghui99 피클로 백부장 경유). 영업부 직원은 들어오지 않아요(규칙 제9조).";
     } else {
-      note = "영업부 방은 기본 4인(백부장·현대리·김대리·차주임)과 회의해요. 마케팅팀 이과장은 참여자로 고를 때만 들어와요.";
+      note = "영업부 방은 기본 4인(백부장·현대리·김대리·차주임)과 회의해요. 마케팅팀 이과장과 시스템팀 심사원은 참여자로 고를 때만 들어와요.";
     }
     el("sheet-room-note").textContent = note;
     var picked = deptMembers(dept).filter(function (member) {
