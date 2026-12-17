@@ -52,6 +52,8 @@
     system: { source: "system", label: "심사원" },
     // 크리에이티브팀(v1.4.24) — 최계장, `@choigyeonghui99` 피클이 pending?source=creative 폴링으로 답한다.
     creative: { source: "creative", label: "최계장" },
+    // 영업1팀(신규 채용, v1.4.26) — 박과장(박대철 과장), 전용 뮤즈 계정이 pending?source=team1 폴링으로 답한다.
+    team1: { source: "team1", label: "박과장" },
   };
   /* 직원 프로필 사진(실사풍 아바타). 파일이 없으면 예전 이모지로 되돌아간다. */
   var AVATAR_DIR = "assets/avatars/";
@@ -69,6 +71,7 @@
     hr: AVATAR_DIR + "hr.jpg" + AVATAR_VER,
     choi: AVATAR_DIR + "choi.jpg" + AVATAR_VER,
     claude: AVATAR_DIR + "claude.jpg" + AVATAR_VER,
+    team1: AVATAR_DIR + "team1.jpg" + AVATAR_VER,
   };
   var SPEAKERS = {
     "agent-room": { key: "muse", label: "김대리", avatar: "🎵", photo: PHOTOS.muse, cls: "avi-lilac" },
@@ -83,6 +86,8 @@
     system: { key: "system", label: "심사원", avatar: "🛠", photo: PHOTOS.system, cls: "avi-system" },
     // 크리에이티브팀(v1.4.24) — 최계장. 별도 부서 방(`creative`)에서만 답한다.
     creative: { key: "creative", label: "최계장", avatar: "🎨", photo: PHOTOS.choi, cls: "avi-choi" },
+    // 영업1팀(v1.4.26) — 박과장(박대철 과장). 영업부 소속 1:1 방·선택 참여자로 답한다.
+    team1: { key: "team1", label: "박과장", avatar: "💼", photo: PHOTOS.team1, cls: "avi-team1" },
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
@@ -94,6 +99,8 @@
     { source: "gemini", label: "현대리", avatar: "🔎", photo: PHOTOS.gemini },
     { source: "manus", label: "차주임", avatar: "🤖", photo: PHOTOS.manus },
     { source: "marketing", label: "이과장", avatar: "📣", photo: PHOTOS.marketing },
+    // 영업1팀(v1.4.26) — 박과장(박대철 과장). 영업부 회의에 참여자로 고를 때만 발화한다(기본 4인은 그대로).
+    { source: "team1", label: "박과장", avatar: "💼", photo: PHOTOS.team1 },
     // 시스템팀(v1.4.16) — 전사 시스템 접근으로 영업부 회의에도 고를 수 있다(기본 4인에는 넣지 않는다).
     { source: "system", label: "심사원", avatar: "🛠", photo: PHOTOS.system },
   ];
@@ -147,11 +154,11 @@
       kind: "group",
       dept: "sales",
       name: "영업부 방",
-      members: 6,
+      members: 7,
       avatar: "grid",
       emoji: "🏢",
       pinned: true,
-      desc: "사장님 + 영업부 5인(백부장·현대리·김대리·차주임·이과장)의 방이에요. 영업부 자동 회의는 여기서 열려요. 영업1팀 담당은 신규 채용 전까지 백부장 겸직이에요.",
+      desc: "사장님 + 영업부 6인(백부장·현대리·김대리·차주임·이과장·박과장)의 방이에요. 영업부 자동 회의는 여기서 열려요. 영업1팀은 팀장 백부장(겸직) · 팀원 박과장이에요.",
       empty: "아직 영업부 대화가 없어요.\n공모전·로얄캐닌·블로그 지시를 여기서 보내 보세요.",
     },
     {
@@ -284,6 +291,20 @@
       empty: "이과장과의 1:1 대화가 아직 없어요.\n아래에 분석·기획 지시를 적어 보세요.",
     },
     {
+      // 영업1팀(v1.4.26) — 신규 채용 박과장(박대철 과장) · 전용 뮤즈 계정(team1) · 뮤즈 폴링.
+      key: "team1",
+      kind: "dm",
+      dept: "sales",
+      name: "박과장",
+      emoji: "💼",
+      photo: PHOTOS.team1,
+      cls: "avi-team1",
+      source: "team1",
+      role: "메타 뮤즈 · 영업1팀 · 공모전·이벤트·현황판 · 60초 폴링",
+      desc: "박과장에게 1회 지시를 보내는 1:1 방이에요. 영업1팀 전담으로 공모전·이벤트·경품 응모와 현황판·대시보드를 맡아요.",
+      empty: "박과장과의 1:1 대화가 아직 없어요.\n아래에 영업1팀 지시를 적어 보세요.",
+    },
+    {
       // 사장님 직속 자산운용실(v1.4.13) — 강이사 전용 뮤즈 계정(asset)·10분 폴링 연결 완료. 영업부·경영지원부 어느 방에도 속하지 않는다.
       key: "asset",
       kind: "dm",
@@ -346,7 +367,7 @@
   ROOMS.forEach(function (room) {
     ROOM_MAP[room.key] = room;
   });
-  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1, gemini: 1, marketing: 1, finance: 1, hr: 1, asset: 1, system: 1 };
+  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1, gemini: 1, marketing: 1, team1: 1, finance: 1, hr: 1, asset: 1, system: 1 };
 
   /* ------------------------------------------------------------------ 상태 */
   var state = {
@@ -383,6 +404,10 @@
     creativePending: null,
     creativeVia: "",
     creativeRoomSources: [],
+    // v1.4.26: /healthz 의 영업1팀 박과장 상태(team1_pending·team1_via·rooms.sales).
+    team1Pending: null,
+    team1Via: "",
+    salesRoomSources: [],
   };
 
   /* ------------------------------------------------------------- 유틸리티 */
@@ -1066,6 +1091,7 @@
     gemini: ["sales"],
     manus: ["sales"],
     marketing: ["sales"],
+    team1: ["sales"],
     duet: ["sales"],
     finance: ["mgmt"],
     hr: ["mgmt"],
@@ -1833,7 +1859,7 @@
     } else if (dept === "creative") {
       note = "크리에이티브팀 방은 최계장에게 1회 지시로 바로 가요. 회의는 최계장·심사원 2인으로 열고, 영업부·경영지원부와의 공동 업무는 협조 사유를 붙여(--coop) 요청해요(규칙 제9조).";
     } else {
-      note = "영업부 방은 기본 4인(백부장·현대리·김대리·차주임)과 회의해요. 마케팅팀 이과장과 시스템팀 심사원은 참여자로 고를 때만 들어와요.";
+      note = "영업부 방은 기본 4인(백부장·현대리·김대리·차주임)과 회의해요. 마케팅팀 이과장·영업1팀 박과장·시스템팀 심사원은 참여자로 고를 때만 들어와요.";
     }
     el("sheet-room-note").textContent = note;
     var picked = deptMembers(dept).filter(function (member) {
@@ -1902,7 +1928,11 @@
         if (typeof body.creative_pending === "number") state.creativePending = body.creative_pending;
         if (typeof body.creative_via === "string" && body.creative_via) state.creativeVia = body.creative_via;
         if (body.rooms && Array.isArray(body.rooms.creative)) state.creativeRoomSources = body.rooms.creative.slice();
-        renderCreativeStatus();
+        // v1.4.26: 영업1팀 박과장 상태 — 대기 건수·폴링 방식·영업부 방 구성(rooms.sales).
+        if (typeof body.team1_pending === "number") state.team1Pending = body.team1_pending;
+        if (typeof body.team1_via === "string" && body.team1_via) state.team1Via = body.team1_via;
+        if (body.rooms && Array.isArray(body.rooms.sales)) state.salesRoomSources = body.rooms.sales.slice();
+        renderStaffStatus();
         renderPresence();
         if (changed && state.roomKey) syncSheet();
       })
@@ -1911,26 +1941,32 @@
       });
   }
 
-  /* v1.4.24 — 크리에이티브팀 방 상태(creative_pending · creative_via · rooms.creative).
-     최계장 카드의 폴링 방식·대기 건수 태그와 방 인원을 서버 값에 맞춘다. */
+  /* v1.4.24 — 폴링 직원 카드 상태(대기 건수·폴링 방식)와 그 직원이 속한 방 인원을 서버 값에 맞춘다.
+     크리에이티브팀 최계장(creative · rooms.creative)과 영업1팀 박과장(team1 · rooms.sales)이 이 표를 따른다. */
   var VIA_LABELS = { "pickle-polling": "피클 폴링", "muse-polling": "뮤즈 폴링", auto: "자동 응답" };
+  var STAFF_STATUS = [
+    { id: "creative", pending: "creativePending", via: "creativeVia", fallbackVia: "피클 폴링", roomKey: "creative", sources: "creativeRoomSources" },
+    { id: "team1", pending: "team1Pending", via: "team1Via", fallbackVia: "뮤즈 폴링", roomKey: "sales", sources: "salesRoomSources" },
+  ];
 
-  function renderCreativeStatus() {
-    var via = el("creative-via");
-    if (via) via.textContent = VIA_LABELS[state.creativeVia] || "피클 폴링";
-    var pending = el("creative-pending");
-    if (pending) {
-      var count = typeof state.creativePending === "number" ? state.creativePending : 0;
-      pending.hidden = count <= 0;
-      pending.textContent = count > 0 ? "대기 " + count + "건" : "";
-    }
-    var room = ROOM_MAP.creative;
-    var size = state.creativeRoomSources.length;
-    if (room && size && room.members !== size) {
-      room.members = size;
-      renderRooms();
-      if (state.roomKey === "creative") syncRoomHeader();
-    }
+  function renderStaffStatus() {
+    STAFF_STATUS.forEach(function (staff) {
+      var via = el(staff.id + "-via");
+      if (via) via.textContent = VIA_LABELS[state[staff.via]] || staff.fallbackVia;
+      var pending = el(staff.id + "-pending");
+      if (pending) {
+        var count = typeof state[staff.pending] === "number" ? state[staff.pending] : 0;
+        pending.hidden = count <= 0;
+        pending.textContent = count > 0 ? "대기 " + count + "건" : "";
+      }
+      var room = ROOM_MAP[staff.roomKey];
+      var size = state[staff.sources].length;
+      if (room && size && room.members !== size) {
+        room.members = size;
+        renderRooms();
+        if (state.roomKey === staff.roomKey) syncRoomHeader();
+      }
+    });
   }
 
   /* ------------------------------------------ 연결 상태 점(실시간, v1.4.17)
@@ -1938,7 +1974,7 @@
      /healthz 의 source_last_seen 으로 내보냅니다. 화면은 그 값으로 점 색을 그립니다.
      초록 10분 이내 · 노랑 30분 이내 · 회색 그 밖(또는 기록 없음). */
   // 폴링으로 답하는 직원의 방. 김대리(muse)는 서버에서 `web`·`agent-room` 둘 다 씁니다.
-  var PRESENCE_ROOMS = ["pickle", "muse", "marketing", "asset", "system", "creative"];
+  var PRESENCE_ROOMS = ["pickle", "muse", "marketing", "team1", "asset", "system", "creative"];
   var PRESENCE_SOURCE_ALIASES = { muse: ["web", "agent-room"] };
 
   function presenceSourcesOf(roomKey) {
@@ -2069,7 +2105,7 @@
   }
 
   function toggleMember(source) {
-    // 참여 AI는 그 부서 인원 중 2명 이상 고를 수 있다(영업부 5명·경영지원부 2명).
+    // 참여 AI는 그 부서 인원 중 2명 이상 고를 수 있다(영업부 6명·경영지원부 2명).
     var dept = currentDept();
     var next = deptSelection(dept).slice();
     var index = next.indexOf(source);
