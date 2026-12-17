@@ -193,9 +193,45 @@ function assertNotIncludes(haystack, needle, message) {
 }
 
 /* ------------------------------------------------------------------ 구조 테스트 */
-test("index.html 캐시 버전이 올라간다 (app.js v44 · style.css v37)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=44"', "app.js 캐시 버전이 v44 이 아닙니다");
+test("index.html 캐시 버전이 올라간다 (app.js v45 · style.css v37)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=45"', "app.js 캐시 버전이 v45 이 아닙니다");
   assertIncludes(INDEX, 'css/style.css?v=37"', "style.css 캐시 버전이 v37 이 아닙니다");
+});
+
+/* v1.4.27 — 박과장 프로필 확정본(1024×1024 JPEG) 교체와 캐시 무효화 */
+test("박과장 프로필 사진 캐시 버스터가 올라간다 (team1.jpg?v=5)", () => {
+  const cards = INDEX.split("assets/avatars/team1.jpg");
+  assert(cards.length > 1, "index.html 에 team1.jpg 참조가 없습니다");
+  for (let i = 1; i < cards.length; i += 1) {
+    assert(
+      cards[i].indexOf('?v=5"') === 0,
+      "index.html 의 team1.jpg 캐시 버스터가 ?v=5 가 아닙니다: " + JSON.stringify(cards[i].slice(0, 20))
+    );
+  }
+  assertIncludes(APP, 'var TEAM1_AVATAR_VER = "?v=5"', "app.js 의 team1.jpg 캐시 버스터(TEAM1_AVATAR_VER)가 ?v=5 가 아닙니다");
+  assertIncludes(APP, '"team1.jpg" + TEAM1_AVATAR_VER', "app.js 가 team1.jpg 에 TEAM1_AVATAR_VER 를 붙이지 않습니다");
+});
+
+function jpegSize(buf) {
+  if (buf[0] !== 0xff || buf[1] !== 0xd8) return null;
+  let i = 2;
+  while (i + 8 < buf.length) {
+    if (buf[i] !== 0xff) return null;
+    const marker = buf[i + 1];
+    const length = buf.readUInt16BE(i + 2);
+    const isSof = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+    if (isSof) return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+    i += 2 + length;
+  }
+  return null;
+}
+
+test("박과장 프로필 사진(assets/avatars/team1.jpg)이 1024×1024 JPEG 다", () => {
+  const buf = fs.readFileSync(path.join(ROOT, "assets", "avatars", "team1.jpg"));
+  assert(buf[0] === 0xff && buf[1] === 0xd8, "team1.jpg 가 JPEG(SOI FFD8) 가 아닙니다");
+  const size = jpegSize(buf);
+  assert(size, "team1.jpg 에서 SOF(해상도) 를 읽지 못했습니다");
+  assertEqual(size.width + "x" + size.height, "1024x1024", "team1.jpg 해상도가 1024×1024 가 아닙니다");
 });
 
 test("직원 화면 — 박과장(영업1팀원 · team1) 카드와 백부장 영업1팀장 겸직 배지가 있다", () => {
@@ -757,6 +793,58 @@ test("/healthz 의 team1_pending·team1_via·rooms.sales 를 화면에 반영한
     app.doc.querySelector('#room-list [data-room="sales"]').click();
     await flush();
     assertEqual(app.doc.getElementById("room-members").textContent, "6", "rooms.sales 인원이 반영되지 않았습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("rooms.sales 에 은퇴 duet·전사 예외 system 이 섞여 내려와도 영업부 방 인원은 7명이다", async () => {
+  // 2026-12-18 실서버(/healthz) 응답 그대로 — rooms.sales 가 8건(duet·system 포함)으로 내려온다.
+  const app = await makeApp({
+    healthz: healthz({
+      rooms: {
+        sales: ["pickle", "agent-room", "gemini", "manus", "duet", "marketing", "system", "team1"],
+        mgmt: ["finance", "hr", "system"],
+        all: ["pickle", "agent-room", "gemini", "manus", "duet", "marketing", "system", "team1", "finance", "hr", "creative"],
+        direct: ["asset"],
+        creative: ["creative", "system"],
+      },
+    }),
+  });
+  try {
+    app.doc.querySelector('#room-list [data-room="sales"]').click();
+    await flush();
+    assertEqual(
+      app.doc.getElementById("room-members").textContent,
+      "7",
+      "영업부 방 인원이 사장님 + 영업부 6인 = 7명이 아닙니다"
+    );
+  } finally {
+    close(app);
+  }
+});
+
+test("rooms.sales 가 5건(박과장 제외)이면 사장님 포함 6명으로 센다", async () => {
+  const app = await makeApp({
+    healthz: healthz({
+      team1_pending: 2,
+      rooms: {
+        sales: ["pickle", "agent-room", "gemini", "manus", "marketing"],
+        mgmt: ["finance", "hr", "system"],
+        all: ["pickle", "agent-room", "gemini", "manus", "marketing", "finance", "hr", "creative"],
+        direct: ["asset"],
+        creative: ["creative", "system"],
+      },
+    }),
+  });
+  try {
+    app.doc.querySelector('#room-list [data-room="sales"]').click();
+    await flush();
+    assertEqual(
+      app.doc.getElementById("room-members").textContent,
+      "6",
+      "박과장이 빠진 rooms.sales 5건이 사장님 포함 6명으로 세어지지 않았습니다"
+    );
   } finally {
     close(app);
   }
