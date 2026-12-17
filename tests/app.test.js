@@ -16,7 +16,8 @@ const APP = fs.readFileSync(path.join(ROOT, "js", "app.js"), "utf8");
 const CSS = fs.readFileSync(path.join(ROOT, "css", "style.css"), "utf8");
 
 const BASE = "https://ai-office-relay-n8ek.onrender.com";
-const AT = Date.parse("2026-12-17T06:00:00Z");
+// 상대 시각 기준은 실행 시각(Date.now)이다 — 연결 점(live/stale) 검사가 실행 날짜와 무관하게 맞도록.
+const AT = Date.now();
 
 function ago(seconds) {
   return new Date(AT - seconds * 1000).toISOString();
@@ -184,8 +185,8 @@ function assertNotIncludes(haystack, needle, message) {
 }
 
 /* ------------------------------------------------------------------ 구조 테스트 */
-test("index.html 캐시 버전이 올라간다 (app.js v42 · style.css v36)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=42"', "app.js 캐시 버전이 v42 가 아닙니다");
+test("index.html 캐시 버전이 올라간다 (app.js v43 · style.css v36)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=43"', "app.js 캐시 버전이 v43 이 아닙니다");
   assertIncludes(INDEX, 'css/style.css?v=36"', "style.css 캐시 버전이 v36 이 아닙니다");
 });
 
@@ -366,6 +367,123 @@ test("--coop 협조 항목은 🤝 알약과 발신자 알약으로 보이고 �
     assertIncludes(preview, "협조", "목록 미리보기에 협조 표시가 없습니다");
     assertEqual(app.doc.querySelectorAll("#chat-log .msg.me").length, 0, "직원이 보낸 요청이 사장님 말풍선으로 보입니다");
     assertEqual(app.doc.querySelectorAll("#chat-log .msg.them").length, 2, "발신자·수신자 말풍선 2개가 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("협조(room=all) 항목은 발신자·수신자 부서 방에만 보인다 — 무관한 경영지원부 방에서는 빠진다", async () => {
+  const coop = item({
+    id: "msg_coop_scope_1",
+    message:
+      "[직원 직접 발신] 이과장(marketing) → 최계장(creative)\n[타 부서 협조: 썸네일 제작]\n블로그 썸네일 부탁드립니다",
+    topic: "[타 부서 협조: 썸네일 제작] 블로그 썸네일",
+    source: "creative",
+    room: "all",
+    reply: "협조 접수 — 썸네일 시안 두 컷 올렸습니다",
+    direct_send: true,
+    from_source: "marketing",
+    from_label: "이과장",
+    to_sources: ["creative"],
+    cooperation: true,
+    cooperation_reason: "썸네일 제작",
+  });
+  const app = await makeApp({ feed: [coop] });
+  try {
+    const rowText = (key) => app.doc.querySelector('#room-list [data-room="' + key + '"]').textContent;
+    assertIncludes(rowText("sales"), "시안 두 컷", "발신자(이과장)의 영업부 방 미리보기에 협조 항목이 없습니다");
+    assertIncludes(rowText("creative"), "시안 두 컷", "수신자(최계장)의 크리에이티브팀 방 미리보기에 협조 항목이 없습니다");
+    assertNotIncludes(rowText("mgmt"), "시안 두 컷", "무관한 경영지원부 방 미리보기에 협조 항목이 보입니다");
+
+    app.doc.querySelector('#room-list [data-room="mgmt"]').click();
+    await flush();
+    assertNotIncludes(
+      app.doc.getElementById("chat-log").textContent,
+      "블로그 썸네일 부탁드립니다",
+      "경영지원부 방 안에 협조 항목이 보입니다"
+    );
+  } finally {
+    close(app);
+  }
+});
+
+test("협조(room=all) 항목이 영업부·경영지원부 사이면 크리에이티브팀 방에는 보이지 않는다", async () => {
+  const coop = item({
+    id: "msg_coop_scope_2",
+    message:
+      "[직원 직접 발신] 이과장(marketing) → 조계장(finance)\n[타 부서 협조: 정산 자료]\n11월 정산 자료 부탁드립니다",
+    topic: "[타 부서 협조: 정산 자료] 11월 정산",
+    source: "finance",
+    room: "all",
+    reply: "정산 자료 정리해서 올렸습니다",
+    direct_send: true,
+    from_source: "marketing",
+    from_label: "이과장",
+    to_sources: ["finance"],
+    cooperation: true,
+    cooperation_reason: "정산 자료",
+  });
+  const app = await makeApp({ feed: [coop] });
+  try {
+    const rowText = (key) => app.doc.querySelector('#room-list [data-room="' + key + '"]').textContent;
+    assertIncludes(rowText("sales"), "정산 자료 정리", "발신자(이과장)의 영업부 방 미리보기에 협조 항목이 없습니다");
+    assertIncludes(rowText("mgmt"), "정산 자료 정리", "수신자(조계장)의 경영지원부 방 미리보기에 협조 항목이 없습니다");
+    assertNotIncludes(rowText("creative"), "정산 자료 정리", "무관한 크리에이티브팀 방 미리보기에 협조 항목이 보입니다");
+
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    assertNotIncludes(
+      app.doc.getElementById("chat-log").textContent,
+      "11월 정산 자료 부탁드립니다",
+      "크리에이티브팀 방 안에 협조 항목이 보입니다"
+    );
+  } finally {
+    close(app);
+  }
+});
+
+test("심사원(system)이 낀 협조(room=all) 항목은 전사 접근으로 모든 부서 방에 보인다", async () => {
+  const coop = item({
+    id: "msg_coop_scope_system",
+    message:
+      "[직원 직접 발신] 심사원(system) → 최계장(creative)\n[타 부서 협조: 배너 점검]\n배너 파일 점검 부탁드립니다",
+    topic: "[타 부서 협조: 배너 점검] 배너 파일",
+    source: "creative",
+    room: "all",
+    reply: "배너 파일 점검 결과 올렸습니다",
+    direct_send: true,
+    from_source: "system",
+    from_label: "심사원",
+    to_sources: ["creative"],
+    cooperation: true,
+    cooperation_reason: "배너 점검",
+  });
+  const app = await makeApp({ feed: [coop] });
+  try {
+    const rowText = (key) => app.doc.querySelector('#room-list [data-room="' + key + '"]').textContent;
+    assertIncludes(rowText("sales"), "점검 결과", "전사 접근 심사원이 낀 협조 항목이 영업부 방 미리보기에 없습니다");
+    assertIncludes(rowText("mgmt"), "점검 결과", "전사 접근 심사원이 낀 협조 항목이 경영지원부 방 미리보기에 없습니다");
+    assertIncludes(rowText("creative"), "점검 결과", "전사 접근 심사원이 낀 협조 항목이 크리에이티브팀 방 미리보기에 없습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("from_source·to_sources 없는 예전 room=all 항목은 모든 부서 방에 그대로 보인다 (하위 호환)", async () => {
+  const legacy = item({
+    id: "msg_legacy_all",
+    message: "전사 공지 — 12월 마감 일정 확인",
+    topic: "전사 공지",
+    source: "pickle",
+    room: "all",
+    reply: "전사 공지 확인했습니다",
+  });
+  const app = await makeApp({ feed: [legacy] });
+  try {
+    const rowText = (key) => app.doc.querySelector('#room-list [data-room="' + key + '"]').textContent;
+    assertIncludes(rowText("sales"), "전사 공지 확인", "레거시 room=all 항목이 영업부 방에서 빠졌습니다");
+    assertIncludes(rowText("mgmt"), "전사 공지 확인", "레거시 room=all 항목이 경영지원부 방에서 빠졌습니다");
+    assertIncludes(rowText("creative"), "전사 공지 확인", "레거시 room=all 항목이 크리에이티브팀 방에서 빠졌습니다");
   } finally {
     close(app);
   }
