@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/younova-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=35">
+  <link rel="stylesheet" href="css/style.css?v=36">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -182,7 +182,7 @@
           </div>
 
           <h2 class="section-title">경영지원부 <b>5</b></h2>
-          <p class="dept-note">총괄 유우성 사장님 · 영업부 회의에는 참여하지 않아요(규칙 제9조). 크리에이티브팀 최계장은 `@choigyeonghui99` 피클로 가동 중(요청·납품은 백부장 경유), 시스템팀 심사원(사원 심자윤)은 `@parkmiog28` 피클로 정식 연결돼 시스템 개발·유지보수와 전사 시스템을 맡아요(사장님 지시로 영업부 방에도 들어올 수 있어요).</p>
+          <p class="dept-note">총괄 유우성 사장님 · 영업부 회의에는 참여하지 않아요(규칙 제9조). 크리에이티브팀 최계장은 릴레이 `source: creative` 의 전용 방 「크리에이티브팀 방」에서 `@choigyeonghui99` 피클 폴링으로 답하고, 공동 업무는 협조 사유(`[타 부서 협조: 사유]`)를 붙여 요청해요. 시스템팀 심사원(사원 심자윤)은 `@parkmiog28` 피클로 정식 연결돼 시스템 개발·유지보수와 전사 시스템을 맡아요(사장님 지시로 영업부 방에도 들어올 수 있어요).</p>
           <div class="people">
             <button type="button" class="person" data-room="finance">
               <span class="avi avi-lg avi-photo avi-finance" aria-hidden="true">
@@ -218,18 +218,18 @@
               </span>
               <span class="person-go is-live" aria-hidden="true">가동 중</span>
             </button>
-            <!-- 크리에이티브팀 최계장 — @choigyeonghui99 피클 연동 완료, 백부장 경유로 이미지·썸네일 제작 가동 -->
-            <div class="person is-live" aria-label="최계장 · 크리에이티브팀 · @choigyeonghui99 피클 연동 완료 · 가동 중">
+            <!-- 크리에이티브팀 최계장 — v1.4.24 별도 부서 방(creative) · @choigyeonghui99 피클 폴링으로 답한다 -->
+            <button type="button" class="person" data-room="creative" aria-label="최계장 · 크리에이티브팀 · 크리에이티브팀 방 열기 · @choigyeonghui99 피클 폴링">
               <span class="avi avi-lg avi-photo avi-choi" aria-hidden="true">
                 <img src="assets/avatars/choi.jpg?v=3" alt="" width="320" height="320" loading="lazy">
               </span>
               <span class="person-main">
                 <span class="person-name">최계장 <span class="team-chip t8">크리에이티브팀</span></span>
-                <span class="person-sub">이미지·블로그 썸네일·배너 제작 · 한 건씩 집중 작업 (@choigyeonghui99 피클)</span>
-                <span class="person-tags"><span class="tag">Pickle AI</span><span class="tag tag-live">피클 연동 완료</span><span class="tag">백부장 경유 요청</span></span>
+                <span class="person-sub">이미지·블로그 썸네일·배너 제작 · 한 건씩 집중 작업 · 피클 폴링 (전용 방 `creative`)</span>
+                <span class="person-tags"><span class="tag">Pickle AI</span><span class="tag tag-live" id="creative-via">피클 폴링</span><span class="tag tag-wait" id="creative-pending" hidden></span><span class="tag">협조는 사유 명시</span></span>
               </span>
-              <span class="person-go is-live" aria-hidden="true">가동 중</span>
-            </div>
+              <span class="person-go" aria-hidden="true">채팅</span>
+            </button>
           </div>
 
           <h2 class="section-title">조직도 <span class="h2-hint">2본부 9팀 10인</span></h2>
@@ -266,7 +266,7 @@
                 <li><span class="team-name">재무회계팀</span><span class="team-who">조계장</span><span class="team-task">영업1·3팀 수익 정산·장부 (현금 vs 현물·기프티콘 시가)</span></li>
                 <li><span class="team-name">인사팀</span><span class="team-who">지사원</span><span class="team-task">운영 규칙·직원 복지·공유지식 / 주간·월말 점검</span></li>
                 <li><span class="team-name">시스템팀</span><span class="team-who team-who-live">심사원</span><span class="team-task">시스템 개발·유지보수 · 코드·디버깅·배포·장애 대응 (사원 심자윤 · @parkmiog28 피클 정식 연결 · source system · 전사 시스템 접근)</span></li>
-                <li><span class="team-name">크리에이티브팀</span><span class="team-who team-who-live">최계장</span><span class="team-task">이미지·블로그 썸네일·배너·시각 자료 제작 (@choigyeonghui99 피클 연동 완료 · 백부장 경유)</span></li>
+                <li><span class="team-name">크리에이티브팀</span><span class="team-who team-who-live">최계장</span><span class="team-task">이미지·블로그 썸네일·배너·시각 자료 제작 (@choigyeonghui99 피클 폴링 · 전용 방 creative · 타 부서는 협조 사유)</span></li>
               </ul>
             </div>
             <div class="org-dept dept-ceo">
@@ -446,6 +446,8 @@
             <button type="button" class="opt" data-target="marketing" data-dept="sales"><span aria-hidden="true">📣</span>이과장</button>
             <button type="button" class="opt" data-target="finance" data-dept="mgmt"><span aria-hidden="true">🧾</span>조계장</button>
             <button type="button" class="opt" data-target="hr" data-dept="mgmt"><span aria-hidden="true">🗂️</span>지사원</button>
+            <button type="button" class="opt" data-target="system" data-dept="sales mgmt creative"><span aria-hidden="true">🛠</span>심사원</button>
+            <button type="button" class="opt" data-target="creative" data-dept="creative"><span aria-hidden="true">🎨</span>최계장</button>
           </div>
         </section>
 
@@ -459,6 +461,8 @@
             <button type="button" class="opt" data-member="marketing" data-dept="sales"><span aria-hidden="true">📣</span>이과장</button>
             <button type="button" class="opt is-on" data-member="finance" data-dept="mgmt"><span aria-hidden="true">🧾</span>조계장</button>
             <button type="button" class="opt is-on" data-member="hr" data-dept="mgmt"><span aria-hidden="true">🗂️</span>지사원</button>
+            <button type="button" class="opt" data-member="system" data-dept="sales mgmt creative"><span aria-hidden="true">🛠</span>심사원</button>
+            <button type="button" class="opt is-on" data-member="creative" data-dept="creative"><span aria-hidden="true">🎨</span>최계장</button>
           </div>
           <p class="sheet-note" id="member-note">백부장 → 김대리 → 현대리 → 차주임 순서로 답해요.</p>
         </section>
@@ -504,6 +508,6 @@
   </div>
 
   <script src="js/config.js?v=14"></script>
-  <script src="js/app.js?v=41"></script>
+  <script src="js/app.js?v=42"></script>
 </body>
 </html>

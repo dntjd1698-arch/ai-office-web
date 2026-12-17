@@ -1495,7 +1495,7 @@ body { min-height: 100dvh; }
 .team-chip.t9 { color: #fde68a; background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.34); }
 .team-chip.t10 { color: #fff7d6; background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.34); }
 .team-list li .team-who-live { color: #5eead4; }
-/* 최계장 실전 가동 — @choigyeonghui99 피클 연동 완료, 요청·납품은 백부장 경유 */
+/* 최계장 실전 가동 — @choigyeonghui99 피클 폴링, 별도 부서 방(`creative`)에서 답한다 */
 .tag-live { color: #99f6e4; background: rgba(20, 184, 166, 0.14); border-color: rgba(20, 184, 166, 0.32); }
 .person.is-live { cursor: default; }
 .person.is-live:active { background: none; }
@@ -1504,6 +1504,27 @@ body { min-height: 100dvh; }
   border-color: rgba(20, 184, 166, 0.42);
   background: rgba(20, 184, 166, 0.14);
   font-weight: 600;
+}
+
+/* ============================================ 크리에이티브팀 방(v1.4.24)
+   최계장(`source: creative`)의 별도 부서 방 — 방 아바타는 따뜻한 주황 그라데이션 🎨 */
+.avi-team.avi-choi { font-size: 25px; }
+
+/* 타 부서 협조(--coop) · 직원 직접 발신(agent-chat/send) 알약 */
+.relay-pill.coop-pill {
+  background: rgba(20, 184, 166, 0.12);
+  border: 1px solid rgba(20, 184, 166, 0.32);
+  color: #99f6e4;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 13px;
+}
+.relay-pill.direct-pill {
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #cbd5e1;
+  font-size: 11.5px;
+  padding: 6px 13px;
 }
 .team-list li .team-who-wait { color: #c7d2fe; }
 .person.is-pending { cursor: default; }

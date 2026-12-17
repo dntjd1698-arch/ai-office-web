@@ -23,6 +23,8 @@
     mode: "aiOffice.sendMode",
     target: "aiOffice.sendTarget",
     mgmtTarget: "aiOffice.sendTargetMgmt",
+    creativeMembers: "aiOffice.meetingMembersCreative",
+    creativeTarget: "aiOffice.sendTargetCreative",
   };
   var CHAT_POLL_MS = 25000;
 
@@ -48,6 +50,8 @@
     asset: { source: "asset", label: "강이사" },
     // 시스템팀(v1.4.16) — 심사원, `@parkmiog28` 피클이 pending?source=system 폴링으로 답한다.
     system: { source: "system", label: "심사원" },
+    // 크리에이티브팀(v1.4.24) — 최계장, `@choigyeonghui99` 피클이 pending?source=creative 폴링으로 답한다.
+    creative: { source: "creative", label: "최계장" },
   };
   /* 직원 프로필 사진(실사풍 아바타). 파일이 없으면 예전 이모지로 되돌아간다. */
   var AVATAR_DIR = "assets/avatars/";
@@ -77,6 +81,8 @@
     marketing: { key: "marketing", label: "이과장", avatar: "📣", photo: PHOTOS.marketing, cls: "avi-marketing" },
     asset: { key: "asset", label: "강이사", avatar: "💹", photo: PHOTOS.asset, cls: "avi-asset" },
     system: { key: "system", label: "심사원", avatar: "🛠", photo: PHOTOS.system, cls: "avi-system" },
+    // 크리에이티브팀(v1.4.24) — 최계장. 별도 부서 방(`creative`)에서만 답한다.
+    creative: { key: "creative", label: "최계장", avatar: "🎨", photo: PHOTOS.choi, cls: "avi-choi" },
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
@@ -97,8 +103,14 @@
     { source: "hr", label: "지사원", avatar: "🗂️", photo: PHOTOS.hr },
     { source: "system", label: "심사원", avatar: "🛠", photo: PHOTOS.system },
   ];
+  // 크리에이티브팀(v1.4.24) — 별도 부서 방. 최계장 + 전사 접근 심사원 2인(최계장 → 심사원 순).
+  var CREATIVE_MEMBERS = [
+    { source: "creative", label: "최계장", avatar: "🎨", photo: PHOTOS.choi },
+    { source: "system", label: "심사원", avatar: "🛠", photo: PHOTOS.system },
+  ];
   var DEFAULT_MEMBERS = ["pickle", "agent-room", "gemini", "manus"];
   var DEFAULT_MGMT_MEMBERS = ["finance", "hr"];
+  var DEFAULT_CREATIVE_MEMBERS = ["creative", "system"];
   var MIN_MEMBERS = 2;
   // 턴 수는 ‘비서 1인당 발화 횟수(회차)’로 고른다. 실제 meeting_turns = 회차 × 참여 인원.
   // 마지막 값 0 은 ‘무제한(결론 시 종료)’ — AI들이 합의하면 그 턴에서 끝나고, 아니면 서버 안전 상한(36턴)까지 이어진다.
@@ -153,6 +165,20 @@
       cls: "avi-mgmt",
       desc: "사장님 + 경영지원부 3인(조계장·지사원·심사원)의 방이에요. 정산·규칙·시스템 이야기를 여기서 해요. 크리에이티브팀 최계장은 @choigyeonghui99 피클로 가동 중이라 백부장이 피클 대 피클로 지시하고, 시스템팀 심사원은 @parkmiog28 피클로 정식 연결돼 시스템 개발·유지보수를 맡아요.",
       empty: "아직 경영지원부 대화가 없어요.\n정산·장부·운영규칙 지시를 여기서 보내 보세요.",
+    },
+    {
+      // 크리에이티브팀(v1.4.24) — 최계장(`@choigyeonghui99` 피클 · source creative)의 별도 부서 방.
+      // 릴레이 `rooms.creative` = [creative, system] — 심사원은 전사 접근 예외로 이 방에도 함께 선다.
+      key: "creative",
+      kind: "group",
+      dept: "creative",
+      name: "크리에이티브팀 방",
+      members: 2,
+      avatar: "grid",
+      emoji: "🎨",
+      cls: "avi-choi",
+      desc: "사장님 + 크리에이티브팀 최계장(@choigyeonghui99)의 방이에요. 이미지·블로그 썸네일·배너 제작 지시를 여기서 보내면 최계장이 피클 폴링으로 확인해요. 시스템팀 심사원은 회의 참여자로 함께할 수 있고, 영업부·경영지원부와의 공동 업무는 협조 사유를 붙여 요청해요(규칙 제9조).",
+      empty: "아직 크리에이티브팀 대화가 없어요.\n썸네일·배너·이미지 제작 지시를 여기서 보내 보세요.",
     },
     {
       key: "div1",
@@ -334,6 +360,8 @@
     mgmtTarget: "finance",
     members: DEFAULT_MEMBERS.slice(),
     mgmtMembers: DEFAULT_MGMT_MEMBERS.slice(),
+    creativeMembers: DEFAULT_CREATIVE_MEMBERS.slice(),
+    creativeTarget: "creative",
     rounds: DEFAULT_ROUNDS,
     items: [],
     hidden: new Set(),
@@ -351,6 +379,10 @@
     sourceLastSeen: {},
     presenceFreshMs: 10 * 60 * 1000,
     presenceStaleMs: 30 * 60 * 1000,
+    // v1.4.24: /healthz 의 크리에이티브팀 상태(creative_pending·creative_via·rooms.creative).
+    creativePending: null,
+    creativeVia: "",
+    creativeRoomSources: [],
   };
 
   /* ------------------------------------------------------------- 유틸리티 */
@@ -368,17 +400,37 @@
     return SPEAKERS[source] || SPEAKERS["agent-room"];
   }
 
+  /* 방의 부서 — 영업부(`sales`) · 경영지원부(`mgmt`) · 크리에이티브팀(`creative`, v1.4.24). */
+  function deptOf(room) {
+    if (!room) return "sales";
+    return room.dept === "mgmt" || room.dept === "creative" ? room.dept : "sales";
+  }
+
+  function deptLabelOf(dept) {
+    if (dept === "mgmt") return "경영지원부";
+    if (dept === "creative") return "크리에이티브팀";
+    return "영업부";
+  }
+
+  /* 옵션의 `data-dept` — 한 직원이 여러 부서 방에 설 수 있다(심사원: `mgmt creative`). */
+  function deptsOf(node) {
+    return String(node.getAttribute("data-dept") || "sales").split(/\s+/);
+  }
+
   function currentDept() {
-    var room = ROOM_MAP[state.roomKey];
-    return room && room.dept === "mgmt" ? "mgmt" : "sales";
+    return deptOf(ROOM_MAP[state.roomKey]);
   }
 
   function deptMembers(dept) {
-    return dept === "mgmt" ? MGMT_MEMBERS : MEMBERS;
+    if (dept === "mgmt") return MGMT_MEMBERS;
+    if (dept === "creative") return CREATIVE_MEMBERS;
+    return MEMBERS;
   }
 
   function deptSelection(dept) {
-    return dept === "mgmt" ? state.mgmtMembers : state.members;
+    if (dept === "mgmt") return state.mgmtMembers;
+    if (dept === "creative") return state.creativeMembers;
+    return state.members;
   }
 
   function selectedMembers(dept) {
@@ -998,8 +1050,10 @@
     if (item.room === "all") return "all";
     if (item.room === "sales") return "sales";
     if (item.room === "direct") return "direct";
+    if (item.room === "creative") return "creative";
     if (item.source === "asset") return "direct";
-    return item.source === "finance" || item.source === "hr" ? "mgmt" : "sales";
+    if (item.source === "finance" || item.source === "hr") return "mgmt";
+    return item.source === "creative" ? "creative" : "sales";
   }
 
   function matchesRoom(item, key) {
@@ -1101,6 +1155,51 @@
     );
   }
 
+  /* ------------------------------- 협조(--coop)·직원 직접 발신 표시(v1.4.24)
+     릴레이는 타 부서 협조 항목을 `cooperation: true`·`cooperation_reason` 메타와
+     본문·토픽의 `[타 부서 협조: 사유]` 로 남긴다. 화면은 같은 말로 알약을 띄우고,
+     직원이 붙인 머리말(`[직원 직접 발신] …`)은 말풍선에서 걷어 낸다. */
+  var COOP_RE = /\[타 부서 협조:\s*([^\]\n]*)\]/;
+
+  function cooperationReasonOf(item) {
+    if (!item) return "";
+    var reason = item.cooperation === true ? String(item.cooperation_reason || "").trim() : "";
+    if (reason) return reason;
+    var match = COOP_RE.exec(String(item.topic || "") + "\n" + String(item.message || ""));
+    return match ? match[1].trim() : "";
+  }
+
+  function senderLabelOf(item) {
+    if (!item || item.direct_send !== true) return "";
+    if (item.from_label) return String(item.from_label);
+    return item.from_source ? speakerOf(item.from_source).label : "";
+  }
+
+  function recipientLabelsOf(item) {
+    var list = (item && item.to_sources) || [];
+    return list
+      .map(function (source) {
+        return speakerOf(source).label;
+      })
+      .join(", ");
+  }
+
+  /* 직원이 보낸 항목은 머리말([직원 직접 발신]·[타 부서 협조])을 빼고 원문만 그린다. */
+  function ownerText(item) {
+    var text = displayText(item);
+    if (!item || (item.direct_send !== true && item.cooperation !== true)) return text;
+    var lines = text.split("\n");
+    while (lines.length) {
+      var head = lines[0].trim();
+      if (!head || /^\[직원 직접 발신\]/.test(head) || /^\[타 부서 협조:/.test(head)) {
+        lines.shift();
+        continue;
+      }
+      break;
+    }
+    return lines.join("\n").trim() || text;
+  }
+
   function previewHTML(item, room) {
     if (!item) {
       return room.kind === "division"
@@ -1111,12 +1210,14 @@
     if (item.canceled === true && item.canceled_stop !== true) {
       return "🚫 회의 취소 — " + (item.canceled_reason || "사장님 지시");
     }
+    var cooperation = cooperationReasonOf(item);
+    var who = room.kind === "dm" ? "" : '<span class="who">' + esc(speakerOf(item.source).label) + "</span> ";
+    if (cooperation) who = '<span class="who">🤝 협조</span> · ' + who;
     if (item.reply) {
       var line = firstLine(item.reply).slice(0, 90);
-      var who = room.kind === "dm" ? "" : '<span class="who">' + esc(speakerOf(item.source).label) + "</span> ";
       return who + esc(line);
     }
-    return esc(displayText(item).slice(0, 90));
+    return who + esc(ownerText(item).slice(0, 90));
   }
 
   function roomRowHTML(room) {
@@ -1305,6 +1406,23 @@
     return node;
   }
 
+  /* 타 부서 협조(--coop) 알약 — 릴레이 표기(`[타 부서 협조: 사유]`)와 같은 말로 알린다. */
+  function coopPillNode(reason) {
+    var node = document.createElement("div");
+    node.className = "relay-pill coop-pill";
+    node.textContent = "🤝 타 부서 협조: " + reason;
+    return node;
+  }
+
+  /* 직원 직접 발신(agent-chat/send) 알약 — 누가 누구에게 보냈는지. */
+  function directPillNode(item) {
+    var node = document.createElement("div");
+    node.className = "relay-pill direct-pill";
+    var to = recipientLabelsOf(item);
+    node.textContent = "📨 " + (senderLabelOf(item) || "직원") + (to ? " → " + to : "");
+    return node;
+  }
+
   /* 회의별 마무리 문구: 합의로 끝난 회의는 `✅ 회의 n턴 결론 완료`, 안전 상한에서 끝난 무제한 회의는 `✅ 회의 n턴 종료 (안전 상한)`.
      대기 중인 턴이 있는 회의는 아직 끝나지 않았으므로 넣지 않는다. 취소된 회의는 ‘취소’ 표시가 따로 나간다. */
   function meetingEnds(items) {
@@ -1468,6 +1586,12 @@
           log.appendChild(datePill(item.created_at));
           lastDay = day;
         }
+        /* 타 부서 협조(--coop)·직원 직접 발신은 첫 턴에 서버 표기 그대로 알약으로 알린다. */
+        if (Number(item.turn_index || 1) <= 1) {
+          if (item.direct_send === true) log.appendChild(directPillNode(item));
+          var cooperation = cooperationReasonOf(item);
+          if (cooperation) log.appendChild(coopPillNode(cooperation));
+        }
         var meeting = Boolean(item.meeting_id);
         var turn = Number(item.turn_index || 1);
         var max = Number(item.max_turns || 1);
@@ -1478,12 +1602,17 @@
           var pill = relayPill(turn, max, speakerOf(item.source).label, unlimited);
           if (canceled) pill.classList.add("is-canceled");
           log.appendChild(pill);
+        } else if (item.direct_send === true && item.from_source) {
+          /* 직원이 직접 보낸 첫 턴은 사장님 말풍선이 아니라 그 직원 말풍선으로 보여 준다. */
+          var senderBubble = themBubble(speakerOf(item.from_source), ownerText(item), chip, item.created_at);
+          if (canceled) senderBubble.classList.add("is-canceled");
+          log.appendChild(senderBubble);
         } else if (canceled) {
-          var canceledBubble = myBubble(displayText(item), chip, item.created_at, item);
+          var canceledBubble = myBubble(ownerText(item), chip, item.created_at, item);
           canceledBubble.classList.add("is-canceled");
           log.appendChild(canceledBubble);
         } else {
-          log.appendChild(myBubble(displayText(item), chip, item.created_at, item));
+          log.appendChild(myBubble(ownerText(item), chip, item.created_at, item));
         }
         /* 취소된 턴은 답변 대신 ‘취소됨’으로 보여 준다(이미 받은 답변이 있으면 그 답변은 그대로 남긴다). */
         var hidesReply = canceled && item.canceled_stop !== true;
@@ -1540,9 +1669,10 @@
   /* ------------------------------------------------------------- 입력 칩/시트 */
   function currentTargetKey() {
     var dept = currentDept();
-    var key = dept === "mgmt" ? state.mgmtTarget : state.target;
+    var key = dept === "mgmt" ? state.mgmtTarget : dept === "creative" ? state.creativeTarget : state.target;
     if (TARGETS[key]) return key;
-    return dept === "mgmt" ? "finance" : "web";
+    if (dept === "mgmt") return "finance";
+    return dept === "creative" ? "creative" : "web";
   }
 
   function currentTargetLabel() {
@@ -1557,12 +1687,12 @@
       return;
     }
     var chips = [];
-    var dept = room.dept === "mgmt" ? "mgmt" : "sales";
+    var dept = deptOf(room);
     if (room.kind === "dm") {
       chips.push("💬 1회 지시 · " + room.name);
     } else if (state.mode === "meeting") {
       chips.push(
-        "🤝 " + (dept === "mgmt" ? "경영지원부" : "영업부") + " 회의 · " + turnLabel(state.rounds) + " · " + selectedMembers(dept).length + "명"
+        "🤝 " + deptLabelOf(dept) + " 회의 · " + turnLabel(state.rounds) + " · " + selectedMembers(dept).length + "명"
       );
     } else {
       chips.push("💬 1회 지시 · " + currentTargetLabel());
@@ -1588,9 +1718,13 @@
   }
 
   function setTarget(value) {
-    if (currentDept() === "mgmt") {
+    var dept = currentDept();
+    if (dept === "mgmt") {
       state.mgmtTarget = TARGETS[value] ? value : "finance";
       writeJSON(STORE_KEYS.mgmtTarget, state.mgmtTarget);
+    } else if (dept === "creative") {
+      state.creativeTarget = TARGETS[value] ? value : "creative";
+      writeJSON(STORE_KEYS.creativeTarget, state.creativeTarget);
     } else {
       state.target = TARGETS[value] ? value : "web";
       writeJSON(STORE_KEYS.target, state.target);
@@ -1616,7 +1750,7 @@
     var room = ROOM_MAP[state.roomKey];
     if (!room) return;
     var isDm = room.kind === "dm";
-    var dept = room.dept === "mgmt" ? "mgmt" : "sales";
+    var dept = deptOf(room);
     var isMgmt = dept === "mgmt";
     el("mode-once").classList.toggle("is-on", state.mode === "once");
     el("mode-meeting").classList.toggle("is-on", state.mode === "meeting");
@@ -1632,15 +1766,13 @@
     el("group-members").hidden = isDm || state.mode !== "meeting";
     el("group-turns").hidden = isDm || state.mode !== "meeting";
 
-    // 방(부서)에 맞는 직원만 보여 준다 — 운영규칙 제9조.
+    // 방(부서)에 맞는 직원만 보여 준다 — 운영규칙 제9조. 심사원은 `mgmt creative` 처럼 여러 방에 설 수 있다.
     Array.prototype.forEach.call(document.querySelectorAll("#target-row .opt"), function (opt) {
-      var optDept = opt.getAttribute("data-dept") === "mgmt";
-      opt.hidden = optDept !== isMgmt;
+      opt.hidden = deptsOf(opt).indexOf(dept) === -1;
       opt.classList.toggle("is-on", opt.getAttribute("data-target") === currentTargetKey());
     });
     Array.prototype.forEach.call(document.querySelectorAll("#member-row .opt"), function (opt) {
-      var optDept = opt.getAttribute("data-dept") === "mgmt";
-      opt.hidden = optDept !== isMgmt;
+      opt.hidden = deptsOf(opt).indexOf(dept) === -1;
       opt.classList.toggle(
         "is-on",
         deptSelection(dept).indexOf(opt.getAttribute("data-member")) !== -1
@@ -1654,7 +1786,9 @@
     } else if (room.prefix) {
       note = "보낼 때 말머리 " + room.prefix + " 가 자동으로 붙어요.";
     } else if (isMgmt) {
-      note = "경영지원부 방은 조계장·지사원·심사원과 회의해요(심사원은 @parkmiog28 피클 폴링, 최계장은 @choigyeonghui99 피클로 백부장 경유). 영업부 직원은 들어오지 않아요(규칙 제9조).";
+      note = "경영지원부 방은 기본 조계장·지사원과 회의해요. 시스템팀 심사원은 참여자로 고를 수 있고(전사 접근), 크리에이티브팀 최계장은 별도 방(`creative`)에서 답해요. 영업부 직원은 들어오지 않아요(규칙 제9조).";
+    } else if (dept === "creative") {
+      note = "크리에이티브팀 방은 최계장에게 1회 지시로 바로 가요. 회의는 최계장·심사원 2인으로 열고, 영업부·경영지원부와의 공동 업무는 협조 사유를 붙여(--coop) 요청해요(규칙 제9조).";
     } else {
       note = "영업부 방은 기본 4인(백부장·현대리·김대리·차주임)과 회의해요. 마케팅팀 이과장과 시스템팀 심사원은 참여자로 고를 때만 들어와요.";
     }
@@ -1721,6 +1855,11 @@
         if (typeof body.presence_recent_seconds === "number" && body.presence_recent_seconds > 0) {
           state.presenceStaleMs = body.presence_recent_seconds * 1000;
         }
+        // v1.4.24: 크리에이티브팀 방 상태 — 대기 건수·폴링 방식·방 구성(rooms.creative).
+        if (typeof body.creative_pending === "number") state.creativePending = body.creative_pending;
+        if (typeof body.creative_via === "string" && body.creative_via) state.creativeVia = body.creative_via;
+        if (body.rooms && Array.isArray(body.rooms.creative)) state.creativeRoomSources = body.rooms.creative.slice();
+        renderCreativeStatus();
         renderPresence();
         if (changed && state.roomKey) syncSheet();
       })
@@ -1729,12 +1868,34 @@
       });
   }
 
+  /* v1.4.24 — 크리에이티브팀 방 상태(creative_pending · creative_via · rooms.creative).
+     최계장 카드의 폴링 방식·대기 건수 태그와 방 인원을 서버 값에 맞춘다. */
+  var VIA_LABELS = { "pickle-polling": "피클 폴링", "muse-polling": "뮤즈 폴링", auto: "자동 응답" };
+
+  function renderCreativeStatus() {
+    var via = el("creative-via");
+    if (via) via.textContent = VIA_LABELS[state.creativeVia] || "피클 폴링";
+    var pending = el("creative-pending");
+    if (pending) {
+      var count = typeof state.creativePending === "number" ? state.creativePending : 0;
+      pending.hidden = count <= 0;
+      pending.textContent = count > 0 ? "대기 " + count + "건" : "";
+    }
+    var room = ROOM_MAP.creative;
+    var size = state.creativeRoomSources.length;
+    if (room && size && room.members !== size) {
+      room.members = size;
+      renderRooms();
+      if (state.roomKey === "creative") syncRoomHeader();
+    }
+  }
+
   /* ------------------------------------------ 연결 상태 점(실시간, v1.4.17)
      릴레이는 `pending?source=…`·`reply` 때마다 그 소스의 마지막 확인 시각을 남기고
      /healthz 의 source_last_seen 으로 내보냅니다. 화면은 그 값으로 점 색을 그립니다.
      초록 10분 이내 · 노랑 30분 이내 · 회색 그 밖(또는 기록 없음). */
   // 폴링으로 답하는 직원의 방. 김대리(muse)는 서버에서 `web`·`agent-room` 둘 다 씁니다.
-  var PRESENCE_ROOMS = ["pickle", "muse", "marketing", "asset", "system"];
+  var PRESENCE_ROOMS = ["pickle", "muse", "marketing", "asset", "system", "creative"];
   var PRESENCE_SOURCE_ALIASES = { muse: ["web", "agent-room"] };
 
   function presenceSourcesOf(roomKey) {
@@ -1851,6 +2012,9 @@
     if (dept === "mgmt") {
       state.mgmtMembers = picked;
       writeJSON(STORE_KEYS.mgmtMembers, picked);
+    } else if (dept === "creative") {
+      state.creativeMembers = picked;
+      writeJSON(STORE_KEYS.creativeMembers, picked);
     } else {
       state.members = picked;
       writeJSON(STORE_KEYS.members, picked);
@@ -1949,7 +2113,7 @@
     el("room-error").hidden = true;
 
     var body;
-    var dept = room.dept === "mgmt" ? "mgmt" : "sales";
+    var dept = deptOf(room);
     if (room.kind === "dm") {
       body = { message: outgoingText, meeting_turns: 1, source: room.source, room: room.room || dept };
     } else {
@@ -2129,6 +2293,15 @@
         })
       : DEFAULT_MGMT_MEMBERS.slice();
     if (state.mgmtMembers.length < 2) state.mgmtMembers = DEFAULT_MGMT_MEMBERS.slice();
+    var savedCreative = readJSON(STORE_KEYS.creativeMembers);
+    state.creativeMembers = Array.isArray(savedCreative) && savedCreative.length >= 2
+      ? CREATIVE_MEMBERS.filter(function (member) {
+          return savedCreative.indexOf(member.source) !== -1;
+        }).map(function (member) {
+          return member.source;
+        })
+      : DEFAULT_CREATIVE_MEMBERS.slice();
+    if (state.creativeMembers.length < 2) state.creativeMembers = DEFAULT_CREATIVE_MEMBERS.slice();
     var savedRoundsRaw = sessionStorage.getItem(STORE_KEYS.rounds);
     var savedRounds = savedRoundsRaw === null || savedRoundsRaw === "" ? NaN : Number(savedRoundsRaw);
     state.rounds = turnChoices().indexOf(savedRounds) !== -1 ? savedRounds : DEFAULT_ROUNDS;
@@ -2138,6 +2311,8 @@
     state.target = TARGETS[savedTarget] ? savedTarget : "web";
     var savedMgmtTarget = sessionStorage.getItem(STORE_KEYS.mgmtTarget);
     state.mgmtTarget = TARGETS[savedMgmtTarget] ? savedMgmtTarget : "finance";
+    var savedCreativeTarget = sessionStorage.getItem(STORE_KEYS.creativeTarget);
+    state.creativeTarget = TARGETS[savedCreativeTarget] ? savedCreativeTarget : "creative";
 
     loadStaffStatus();
     setView("chat");
