@@ -1,0 +1,548 @@
+/* ai-office-web DOM 테스트 — 실제 index.html + js/app.js 를 jsdom 에서 실행하고 fetch 만 스텁한다.
+ *
+ * 실행:  cd tests && npm install && npm test
+ * (Node 18+ / jsdom 24. 브라우저·서버 없이 화면 동작을 그대로 검증한다.)
+ */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const { JSDOM, VirtualConsole } = require("jsdom");
+
+const ROOT = path.resolve(__dirname, "..");
+const INDEX = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+const CONFIG = fs.readFileSync(path.join(ROOT, "js", "config.js"), "utf8");
+const APP = fs.readFileSync(path.join(ROOT, "js", "app.js"), "utf8");
+const CSS = fs.readFileSync(path.join(ROOT, "css", "style.css"), "utf8");
+
+const BASE = "https://ai-office-relay-n8ek.onrender.com";
+const AT = Date.parse("2026-12-17T06:00:00Z");
+
+function ago(seconds) {
+  return new Date(AT - seconds * 1000).toISOString();
+}
+
+function healthz(over) {
+  return Object.assign(
+    {
+      ok: true,
+      version: "1.4.24",
+      gemini_active: true,
+      finance_active: true,
+      hr_active: true,
+      marketing_pending: 0,
+      asset_pending: 0,
+      system_pending: 0,
+      creative_pending: 0,
+      creative_auto: false,
+      creative_via: "pickle-polling",
+      source_last_seen: {},
+      presence_fresh_seconds: 600,
+      presence_recent_seconds: 1800,
+      rooms: {
+        sales: ["pickle", "agent-room", "gemini", "manus", "marketing", "system"],
+        mgmt: ["finance", "hr", "system"],
+        all: ["pickle", "agent-room", "gemini", "manus", "marketing", "system", "finance", "hr", "creative"],
+        direct: ["asset"],
+        creative: ["creative", "system"],
+      },
+    },
+    over || {}
+  );
+}
+
+function item(over) {
+  return Object.assign(
+    {
+      id: "msg_test_" + Math.random().toString(36).slice(2),
+      message: "",
+      source: "creative",
+      status: "done",
+      reply: null,
+      created_at: ago(120),
+      replied_at: ago(60),
+      acked: false,
+      meeting_id: null,
+      topic: "",
+      turn_index: 1,
+      max_turns: 1,
+      turns_left: 0,
+      unlimited: false,
+      concluded: false,
+      attachments: [],
+      room: "creative",
+    },
+    over || {}
+  );
+}
+
+function jsonResponse(payload, status) {
+  const code = status || 200;
+  return Promise.resolve({
+    ok: code >= 200 && code < 300,
+    status: code,
+    json: () => Promise.resolve(payload),
+  });
+}
+
+async function flush(rounds) {
+  const n = rounds || 6;
+  for (let i = 0; i < n; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+}
+
+async function makeApp(options) {
+  const opts = options || {};
+  const calls = { send: [], feed: [], healthz: [], sendUrls: [] };
+  const errors = [];
+  const virtualConsole = new VirtualConsole();
+  virtualConsole.on("jsdomError", (error) => errors.push(String((error && error.message) || error)));
+  virtualConsole.on("error", (...args) => errors.push(args.map(String).join(" ")));
+
+  const dom = new JSDOM(INDEX, {
+    url: "https://dntjd1698-arch.github.io/ai-office-web/",
+    runScripts: "outside-only",
+    pretendToBeVisual: true,
+    virtualConsole,
+  });
+  const { window } = dom;
+  const feed = opts.feed || [];
+
+  window.fetch = (url, init) => {
+    const target = String(url);
+    const req = init || {};
+    let body = null;
+    if (req.body) {
+      try {
+        body = JSON.parse(req.body);
+      } catch (error) {
+        body = req.body;
+      }
+    }
+    if (target === BASE + "/healthz") {
+      calls.healthz.push(1);
+      return jsonResponse(opts.healthz || healthz());
+    }
+    const route = target.indexOf(BASE) === 0 ? target.slice(BASE.length) : target;
+    if (route.indexOf("/api/agent-chat/feed") === 0) {
+      calls.feed.push(1);
+      return jsonResponse({ ok: true, items: typeof feed === "function" ? feed() : feed, count: feed.length });
+    }
+    if (route.indexOf("/api/muse-chat/send") === 0) {
+      calls.send.push(body);
+      calls.sendUrls.push(target);
+      return jsonResponse({ ok: true, item: item({ message: body && body.message }), room: body && body.room });
+    }
+    if (route.indexOf("/api/muse-chat/ack") === 0) {
+      return jsonResponse({ ok: true, acked: (body && body.ids) || [] });
+    }
+    return jsonResponse({ ok: true });
+  };
+
+  window.sessionStorage.setItem(
+    "aiOffice.session",
+    JSON.stringify({ token: "test-token", email: "ceo@younova.test" })
+  );
+  window.eval(CONFIG);
+  window.eval(APP);
+  window.document.dispatchEvent(new window.Event("DOMContentLoaded"));
+  await flush();
+
+  return { dom, window, doc: window.document, calls, errors };
+}
+
+function close(app) {
+  try {
+    app.window.close();
+  } catch (error) {
+    /* ignore */
+  }
+}
+
+const results = [];
+function test(name, fn) {
+  results.push({ name, fn });
+}
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function assertEqual(actual, expected, message) {
+  if (actual !== expected) {
+    throw new Error(message + " (기대: " + JSON.stringify(expected) + " / 실제: " + JSON.stringify(actual) + ")");
+  }
+}
+function assertIncludes(haystack, needle, message) {
+  if (String(haystack || "").indexOf(needle) === -1) {
+    throw new Error(message + " (찾는 값: " + JSON.stringify(needle) + " / 실제: " + JSON.stringify(String(haystack).slice(0, 300)) + ")");
+  }
+}
+function assertNotIncludes(haystack, needle, message) {
+  if (String(haystack || "").indexOf(needle) !== -1) {
+    throw new Error(message + " (없어야 할 값: " + JSON.stringify(needle) + ")");
+  }
+}
+
+/* ------------------------------------------------------------------ 구조 테스트 */
+test("index.html 캐시 버전이 올라간다 (app.js v42 · style.css v36)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=42"', "app.js 캐시 버전이 v42 가 아닙니다");
+  assertIncludes(INDEX, 'css/style.css?v=36"', "style.css 캐시 버전이 v36 이 아닙니다");
+});
+
+test("직원 화면 최계장 카드가 크리에이티브팀 방을 여는 버튼이다", () => {
+  const app_html = INDEX;
+  const card = /<button[^>]*class="person[^"]*"[^>]*data-room="creative"/.exec(app_html);
+  assert(card, '최계장 카드가 data-room="creative" 버튼이 아닙니다');
+  assertIncludes(app_html, 'id="creative-via"', "최계장 카드에 폴링 방식 태그(#creative-via)가 없습니다");
+  assertIncludes(app_html, 'id="creative-pending"', "최계장 카드에 대기 건수 태그(#creative-pending)가 없습니다");
+});
+
+test("보내기 설정에 최계장 대상·참여자와 심사원의 크리에이티브팀 자격이 있다", () => {
+  assertIncludes(INDEX, 'data-target="creative" data-dept="creative"', "대상 AI 에 최계장(creative) 옵션이 없습니다");
+  assertIncludes(INDEX, 'data-member="creative" data-dept="creative"', "회의 참여자에 최계장(creative) 옵션이 없습니다");
+  assertIncludes(
+    INDEX,
+    'data-member="system" data-dept="sales mgmt creative"',
+    "심사원 참여자 옵션에 영업부·경영지원부·크리에이티브팀 자격(data-dept)이 없습니다"
+  );
+});
+
+test("부서 안내문이 크리에이티브팀 전용 방(릴레이 creative)을 설명한다", () => {
+  assertNotIncludes(INDEX, "백부장 경유", "옛 '백부장 경유' 문구가 남아 있습니다");
+  assertIncludes(INDEX, "크리에이티브팀 방", "부서 안내문에 '크리에이티브팀 방' 설명이 없습니다");
+  assertIncludes(INDEX, "source: creative", "부서 안내문에 릴레이 소스(creative) 표기가 없습니다");
+});
+
+test("CSS 에 협조·직접 발신 알약과 방 아바타 규칙이 있다", () => {
+  assertIncludes(CSS, ".relay-pill.coop-pill", "협조 알약 CSS(.coop-pill)가 없습니다");
+  assertIncludes(CSS, ".relay-pill.direct-pill", "직접 발신 알약 CSS(.direct-pill)가 없습니다");
+  assertIncludes(CSS, ".avi-team.avi-choi", "크리에이티브팀 방 아바타 CSS(.avi-team.avi-choi)가 없습니다");
+});
+
+/* ------------------------------------------------------------------ 동작 테스트 */
+test("방 목록에 '크리에이티브팀 방'이 경영지원부 방 뒤에 보인다", async () => {
+  const app = await makeApp();
+  try {
+    const rows = Array.from(app.doc.querySelectorAll("#room-list .room-row")).map((row) =>
+      row.getAttribute("data-room")
+    );
+    assert(rows.indexOf("creative") !== -1, "방 목록에 creative 방이 없습니다: " + rows.join(","));
+    assert(rows.indexOf("creative") > rows.indexOf("mgmt"), "creative 방이 경영지원부 방보다 위에 있습니다");
+    const row = app.doc.querySelector('#room-list [data-room="creative"]');
+    assertIncludes(row.textContent, "크리에이티브팀 방", "방 이름이 '크리에이티브팀 방'이 아닙니다");
+    row.click();
+    await flush();
+    assertIncludes(
+      app.doc.getElementById("room-notice-text").textContent,
+      "최계장",
+      "방 안내(공지)에 최계장이 없습니다"
+    );
+  } finally {
+    close(app);
+  }
+});
+
+test("크리에이티브팀 방을 열면 제목·인원·1회 지시 칩이 최계장으로 보인다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    assertEqual(app.doc.getElementById("room-title").textContent, "크리에이티브팀 방", "방 제목이 다릅니다");
+    assertEqual(app.doc.getElementById("room-members").textContent, "2", "방 인원이 2명이 아닙니다");
+    assertIncludes(
+      app.doc.getElementById("composer-chips").textContent,
+      "최계장",
+      "1회 지시 칩이 최계장을 가리키지 않습니다"
+    );
+  } finally {
+    close(app);
+  }
+});
+
+test("크리에이티브팀 방에서 1회 지시를 보내면 source·room 이 creative 다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    app.doc.getElementById("chat-input").value = "블로그 썸네일 부탁드립니다";
+    app.doc.getElementById("chat-send").click();
+    await flush();
+    const sent = app.calls.send[0];
+    assert(sent, "전송 요청이 나가지 않았습니다");
+    assertEqual(sent.source, "creative", "source 가 creative 가 아닙니다");
+    assertEqual(sent.room, "creative", "room 이 creative 가 아닙니다");
+    assertEqual(sent.meeting_turns, 1, "1회 지시인데 meeting_turns 가 1이 아닙니다");
+    assertEqual(sent.participants, undefined, "1회 지시에 participants 가 붙었습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("크리에이티브팀 방 회의는 최계장·심사원 2인으로 room creative 에 간다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    app.doc.getElementById("mode-meeting").click();
+    await flush();
+    app.doc.getElementById("chat-input").value = "썸네일 시안 회의";
+    app.doc.getElementById("chat-send").click();
+    await flush();
+    const sent = app.calls.send[0];
+    assert(sent, "회의 요청이 나가지 않았습니다");
+    assertEqual(JSON.stringify(sent.participants), JSON.stringify(["creative", "system"]), "참여자가 최계장·심사원이 아닙니다");
+    assertEqual(sent.room, "creative", "회의 room 이 creative 가 아닙니다");
+    assertEqual(sent.meeting_turns, 4, "기본 2회씩 × 2명 = 4턴이 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("릴레이 항목의 room 으로 방을 가른다 — creative 항목은 크리에이티브팀 방에만", async () => {
+  const creativeItem = item({
+    id: "msg_creative_1",
+    message: "블로그 썸네일 부탁드립니다",
+    reply: "썸네일 시안 3종을 만들었습니다",
+    source: "creative",
+    room: "creative",
+  });
+  const salesItem = item({
+    id: "msg_sales_1",
+    message: "로얄캐닌 매장 프로모션 정리",
+    reply: "로얄캐닌 매장 프로모션 표로 정리했습니다",
+    source: "gemini",
+    room: "sales",
+  });
+  const app = await makeApp({ feed: [salesItem, creativeItem] });
+  try {
+    const creativeRow = app.doc.querySelector('#room-list [data-room="creative"]');
+    const salesRow = app.doc.querySelector('#room-list [data-room="sales"]');
+    const mgmtRow = app.doc.querySelector('#room-list [data-room="mgmt"]');
+    assertIncludes(creativeRow.textContent, "썸네일 시안", "크리에이티브팀 방 미리보기에 creative 답변이 없습니다");
+    assertNotIncludes(creativeRow.textContent, "로얄캐닌 매장", "크리에이티브팀 방에 영업부 항목이 섞였습니다");
+    assertIncludes(salesRow.textContent, "로얄캐닌 매장", "영업부 방에 영업부 항목이 없습니다");
+    assertNotIncludes(salesRow.textContent, "썸네일 시안", "영업부 방에 크리에이티브팀 항목이 섞였습니다");
+    assertNotIncludes(mgmtRow.textContent, "썸네일 시안", "경영지원부 방에 크리에이티브팀 항목이 섞였습니다");
+
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    const log = app.doc.getElementById("chat-log").textContent;
+    assertIncludes(log, "블로그 썸네일 부탁드립니다", "크리에이티브팀 방에 사장님 지시가 없습니다");
+    assertIncludes(log, "썸네일 시안 3종", "크리에이티브팀 방에 최계장 답변이 없습니다");
+    assertNotIncludes(log, "로얄캐닌 매장", "크리에이티브팀 방에 영업부 항목이 보입니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("--coop 협조 항목은 🤝 알약과 발신자 알약으로 보이고 직원 머리말은 걷어 낸다", async () => {
+  const coop = item({
+    id: "msg_coop_1",
+    message:
+      "[직원 직접 발신] 이과장(marketing) → 최계장(creative)\n[타 부서 협조: 썸네일 제작]\n블로그 썸네일 부탁드립니다",
+    topic: "[타 부서 협조: 썸네일 제작] 블로그 썸네일",
+    source: "creative",
+    room: "all",
+    reply: "협조 접수했습니다. 오늘 안에 시안을 올리겠습니다.",
+    direct_send: true,
+    from_source: "marketing",
+    from_label: "이과장",
+    to_sources: ["creative"],
+    cooperation: true,
+    cooperation_reason: "썸네일 제작",
+  });
+  const app = await makeApp({ feed: [coop] });
+  try {
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    const log = app.doc.getElementById("chat-log").textContent;
+    assertIncludes(log, "🤝 타 부서 협조: 썸네일 제작", "협조 알약이 없습니다");
+    assertIncludes(log, "이과장 → 최계장", "직접 발신 알약(이과장 → 최계장)이 없습니다");
+    assertIncludes(log, "블로그 썸네일 부탁드립니다", "협조 요청 본문이 없습니다");
+    assertNotIncludes(log, "[직원 직접 발신]", "직원 머리말이 말풍선에 그대로 보입니다");
+    assertNotIncludes(log, "[타 부서 협조:", "협조 표시가 본문에 그대로 보입니다");
+
+    const preview = app.doc.querySelector('#room-list [data-room="creative"]').textContent;
+    assertIncludes(preview, "협조", "목록 미리보기에 협조 표시가 없습니다");
+    assertEqual(app.doc.querySelectorAll("#chat-log .msg.me").length, 0, "직원이 보낸 요청이 사장님 말풍선으로 보입니다");
+    assertEqual(app.doc.querySelectorAll("#chat-log .msg.them").length, 2, "발신자·수신자 말풍선 2개가 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("/healthz 의 creative_pending·creative_via·rooms.creative 를 화면에 반영한다", async () => {
+  const app = await makeApp({
+    healthz: healthz({
+      creative_pending: 2,
+      creative_via: "pickle-polling",
+      rooms: {
+        sales: ["pickle", "agent-room", "system"],
+        mgmt: ["finance", "hr", "system"],
+        all: ["pickle", "system", "finance", "hr", "creative"],
+        direct: ["asset"],
+        creative: ["creative", "system"],
+      },
+    }),
+  });
+  try {
+    const via = app.doc.getElementById("creative-via");
+    assert(via, "#creative-via 가 없습니다");
+    assertEqual(via.textContent, "피클 폴링", "creative_via 가 '피클 폴링' 으로 표시되지 않습니다");
+    const pending = app.doc.getElementById("creative-pending");
+    assert(pending, "#creative-pending 이 없습니다");
+    assertEqual(pending.hidden, false, "대기 2건인데 대기 태그가 숨겨져 있습니다");
+    assertIncludes(pending.textContent, "2", "대기 건수가 표시되지 않습니다");
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    assertEqual(app.doc.getElementById("room-members").textContent, "2", "rooms.creative 인원이 반영되지 않았습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("rooms.creative 가 1명이면 방 인원도 1명으로 따라간다", async () => {
+  const app = await makeApp({
+    healthz: healthz({
+      rooms: {
+        sales: ["pickle", "system"],
+        mgmt: ["finance", "hr", "system"],
+        all: ["pickle", "system", "finance", "hr", "creative"],
+        direct: ["asset"],
+        creative: ["creative"],
+      },
+    }),
+  });
+  try {
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    assertEqual(app.doc.getElementById("room-members").textContent, "1", "rooms.creative 인원(1)이 반영되지 않았습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("최계장도 연결 점·실시간 연결 배지에 들어간다 (n/6)", async () => {
+  const app = await makeApp({
+    healthz: healthz({ source_last_seen: { creative: ago(45), pickle: ago(3600) } }),
+  });
+  try {
+    const card = app.doc.querySelector('.person[data-room="creative"]');
+    assert(card, "최계장 카드(.person[data-room=creative])가 없습니다");
+    const dot = card.querySelector(".presence-dot");
+    assert(dot, "최계장 카드에 연결 점이 없습니다");
+    assertEqual(dot.getAttribute("data-presence"), "live", "45초 전 확인인데 초록(live)이 아닙니다");
+    const tag = card.querySelector(".tag-presence");
+    assert(tag, "최계장 카드에 확인 시각 태그가 없습니다");
+    assertIncludes(tag.textContent, "확인", "확인 시각 태그 문구가 다릅니다");
+    assertEqual(app.doc.getElementById("presence-pill-text").textContent, "실시간 연결 1/6", "실시간 연결 배지가 n/6 이 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("제9조 — 영업부·경영지원부 방에서는 최계장을 고를 수 없다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="sales"]').click();
+    await flush();
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative"]').hidden, true, "영업부 1회 지시 대상에 최계장이 보입니다");
+    assertEqual(app.doc.querySelector('#member-row .opt[data-member="creative"]').hidden, true, "영업부 회의 참여자에 최계장이 보입니다");
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="system"]').hidden, false, "영업부에서 심사원(전사 접근)이 숨겨졌습니다");
+
+    app.doc.querySelector('#room-list [data-room="mgmt"]').click();
+    await flush();
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative"]').hidden, true, "경영지원부 1회 지시 대상에 최계장이 보입니다");
+    assertEqual(app.doc.querySelector('#member-row .opt[data-member="creative"]').hidden, true, "경영지원부 회의 참여자에 최계장이 보입니다");
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="finance"]').hidden, false, "경영지원부에서 조계장이 숨겨졌습니다");
+
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative"]').hidden, false, "크리에이티브팀 방에서 최계장이 숨겨졌습니다");
+    assertEqual(app.doc.querySelector('#member-row .opt[data-member="creative"]').hidden, false, "크리에이티브팀 방에서 최계장 참여자가 숨겨졌습니다");
+    assertEqual(app.doc.querySelector('#member-row .opt[data-member="system"]').hidden, false, "크리에이티브팀 방에서 심사원이 숨겨졌습니다");
+    assertEqual(app.doc.querySelector('#member-row .opt[data-member="pickle"]').hidden, true, "크리에이티브팀 방에 영업부 백부장이 보입니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("화면 초기화·방 이동 중 콘솔 오류가 없다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    app.doc.getElementById("room-back").click();
+    await flush();
+    assertEqual(app.errors.length, 0, "콘솔 오류: " + app.errors.join(" | "));
+  } finally {
+    close(app);
+  }
+});
+
+test("기존 방 동작 회귀 — 영업부·경영지원부·1:1 보내기가 그대로다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="sales"]').click();
+    await flush();
+    app.doc.getElementById("chat-input").value = "공모전 정리 부탁";
+    app.doc.getElementById("chat-send").click();
+    await flush();
+    assertEqual(app.calls.send[0].source, "web", "영업부 기본 대상(김대리)의 source 가 web 이 아닙니다");
+    assertEqual(app.calls.send[0].room, "sales", "영업부 1회 지시 room 이 sales 가 아닙니다");
+
+    app.doc.getElementById("mode-meeting").click();
+    await flush();
+    app.doc.getElementById("chat-input").value = "영업부 회의";
+    app.doc.getElementById("chat-send").click();
+    await flush();
+    assertEqual(
+      JSON.stringify(app.calls.send[1].participants),
+      JSON.stringify(["pickle", "agent-room", "gemini", "manus"]),
+      "영업부 기본 회의 참여자가 달라졌습니다"
+    );
+    assertEqual(app.calls.send[1].room, "sales", "영업부 회의 room 이 sales 가 아닙니다");
+
+    app.doc.getElementById("room-back").click();
+    await flush();
+    app.doc.querySelector('#room-list [data-room="mgmt"]').click();
+    await flush();
+    app.doc.getElementById("mode-once").click();
+    await flush();
+    app.doc.getElementById("chat-input").value = "12월 정산 부탁";
+    app.doc.getElementById("chat-send").click();
+    await flush();
+    assertEqual(app.calls.send[2].source, "finance", "경영지원부 기본 대상(조계장)의 source 가 finance 가 아닙니다");
+    assertEqual(app.calls.send[2].room, "mgmt", "경영지원부 1회 지시 room 이 mgmt 가 아닙니다");
+
+    app.doc.getElementById("room-back").click();
+    await flush();
+    app.doc.querySelector('#room-list [data-room="pickle"]').click();
+    await flush();
+    app.doc.getElementById("chat-input").value = "보고서 부탁";
+    app.doc.getElementById("chat-send").click();
+    await flush();
+    assertEqual(app.calls.send[3].source, "pickle", "백부장 1:1 source 가 pickle 이 아닙니다");
+    assertEqual(app.calls.send[3].room, "sales", "백부장 1:1 room 이 sales 가 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+/* ------------------------------------------------------------------ 실행기 */
+(async () => {
+  let passed = 0;
+  const failed = [];
+  for (const entry of results) {
+    try {
+      await entry.fn();
+      passed += 1;
+      console.log("  ✓ " + entry.name);
+    } catch (error) {
+      failed.push({ name: entry.name, message: (error && error.message) || String(error) });
+      console.log("  ✗ " + entry.name + "\n      " + ((error && error.message) || error));
+    }
+  }
+  console.log("\n" + passed + " passed, " + failed.length + " failed (총 " + results.length + "건)");
+  if (failed.length) process.exitCode = 1;
+})();

@@ -1,0 +1,12 @@
+{
+  "name": "ai-office-web-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ai-office-web 정적 화면 DOM 테스트 (jsdom)",
+  "scripts": {
+    "test": "node app.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.3"
+  }
+}
