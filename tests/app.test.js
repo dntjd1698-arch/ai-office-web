@@ -37,13 +37,16 @@ function healthz(over) {
       creative_pending: 0,
       creative_auto: false,
       creative_via: "pickle-polling",
+      team1_pending: 0,
+      team1_auto: false,
+      team1_via: "muse-polling",
       source_last_seen: {},
       presence_fresh_seconds: 600,
       presence_recent_seconds: 1800,
       rooms: {
-        sales: ["pickle", "agent-room", "gemini", "manus", "marketing", "system"],
+        sales: ["pickle", "agent-room", "gemini", "manus", "marketing", "system", "team1"],
         mgmt: ["finance", "hr", "system"],
-        all: ["pickle", "agent-room", "gemini", "manus", "marketing", "system", "finance", "hr", "creative"],
+        all: ["pickle", "agent-room", "gemini", "manus", "marketing", "system", "finance", "hr", "creative", "team1"],
         direct: ["asset"],
         creative: ["creative", "system"],
       },
@@ -147,7 +150,12 @@ async function makeApp(options) {
   );
   window.eval(CONFIG);
   window.eval(APP);
-  window.document.dispatchEvent(new window.Event("DOMContentLoaded"));
+  // jsdom 은 현재 태스크가 끝나면 DOMContentLoaded 를 스스로 보낸다. 먼저 기다려 보고,
+  // 아직 초기화되지 않았을 때만 직접 보낸다(이벤트 리스너가 두 번 묶이지 않게).
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  if (!window.document.querySelector("#room-list .room-row")) {
+    window.document.dispatchEvent(new window.Event("DOMContentLoaded"));
+  }
   await flush();
 
   return { dom, window, doc: window.document, calls, errors };
@@ -185,9 +193,44 @@ function assertNotIncludes(haystack, needle, message) {
 }
 
 /* ------------------------------------------------------------------ 구조 테스트 */
-test("index.html 캐시 버전이 올라간다 (app.js v43 · style.css v36)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=43"', "app.js 캐시 버전이 v43 이 아닙니다");
-  assertIncludes(INDEX, 'css/style.css?v=36"', "style.css 캐시 버전이 v36 이 아닙니다");
+test("index.html 캐시 버전이 올라간다 (app.js v44 · style.css v37)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=44"', "app.js 캐시 버전이 v44 이 아닙니다");
+  assertIncludes(INDEX, 'css/style.css?v=37"', "style.css 캐시 버전이 v37 이 아닙니다");
+});
+
+test("직원 화면 — 박과장(영업1팀원 · team1) 카드와 백부장 영업1팀장 겸직 배지가 있다", () => {
+  const at = INDEX.indexOf('data-room="team1"');
+  assert(at !== -1, '박과장 카드가 data-room="team1" 버튼이 아닙니다');
+  const card = INDEX.slice(INDEX.lastIndexOf("<button", at), INDEX.indexOf("</button>", at) + 9);
+  assertIncludes(card, "박과장", "카드 이름이 박과장이 아닙니다");
+  assertIncludes(card, "영업1팀원", "박과장 카드에 영업1팀원 배지가 없습니다");
+  assertIncludes(card, "박대철", "박과장 카드에 본명(박대철 과장)이 없습니다");
+  assertIncludes(INDEX, 'id="team1-via"', "박과장 카드에 폴링 방식 태그(#team1-via)가 없습니다");
+  assertIncludes(INDEX, 'id="team1-pending"', "박과장 카드에 대기 건수 태그(#team1-pending)가 없습니다");
+  assertIncludes(INDEX, "영업1팀장", "백부장 카드에 영업1팀장(겸직) 표시가 없습니다");
+  assertIncludes(INDEX, "겸직", "백부장 겸직 표시가 사라졌습니다");
+  assertIncludes(INDEX, "2본부 9팀 11인", "신규 채용 반영 인원(2본부 9팀 11인)이 아닙니다");
+});
+
+test("조직도 영업1팀이 팀장(백부장 겸직)·팀원(박과장 · source team1) 2줄로 보인다", () => {
+  const start = INDEX.indexOf('class="org-chart"');
+  const org = INDEX.slice(start, INDEX.indexOf('id="view-settings"'));
+  assertIncludes(org, "영업1팀", "조직도에 영업1팀이 없습니다");
+  assertIncludes(org, 'team-post">팀장', "조직도 영업1팀에 팀장 배지가 없습니다");
+  assertIncludes(org, 'team-post">팀원', "조직도 영업1팀에 팀원 배지가 없습니다");
+  assertIncludes(org, "박과장", "조직도 영업1팀원에 박과장이 없습니다");
+  assertIncludes(org, "박대철 과장", "조직도에 박대철 과장 표기가 없습니다");
+  assertIncludes(org, "team1", "조직도에 source team1 표기가 없습니다");
+});
+
+test("보내기 설정에 박과장(team1) 대상·참여자 옵션이 영업부 자격으로 있다", () => {
+  assertIncludes(INDEX, 'data-target="team1" data-dept="sales"', "대상 AI 에 박과장(team1) 옵션이 없습니다");
+  assertIncludes(INDEX, 'data-member="team1" data-dept="sales"', "회의 참여자에 박과장(team1) 옵션이 없습니다");
+});
+
+test("CSS 에 박과장 아바타·조직도 직책 배지 규칙이 있다", () => {
+  assertIncludes(CSS, ".avi-team1", "박과장 아바타 CSS(.avi-team1)가 없습니다");
+  assertIncludes(CSS, ".team-post", "조직도 팀장·팀원 배지 CSS(.team-post)가 없습니다");
 });
 
 test("직원 화면 최계장 카드가 크리에이티브팀 방을 여는 버튼이다", () => {
@@ -540,7 +583,7 @@ test("rooms.creative 가 1명이면 방 인원도 1명으로 따라간다", asyn
   }
 });
 
-test("최계장도 연결 점·실시간 연결 배지에 들어간다 (n/6)", async () => {
+test("최계장도 연결 점·실시간 연결 배지에 들어간다 (n/7)", async () => {
   const app = await makeApp({
     healthz: healthz({ source_last_seen: { creative: ago(45), pickle: ago(3600) } }),
   });
@@ -553,7 +596,208 @@ test("최계장도 연결 점·실시간 연결 배지에 들어간다 (n/6)", a
     const tag = card.querySelector(".tag-presence");
     assert(tag, "최계장 카드에 확인 시각 태그가 없습니다");
     assertIncludes(tag.textContent, "확인", "확인 시각 태그 문구가 다릅니다");
-    assertEqual(app.doc.getElementById("presence-pill-text").textContent, "실시간 연결 1/6", "실시간 연결 배지가 n/6 이 아닙니다");
+    assertEqual(app.doc.getElementById("presence-pill-text").textContent, "실시간 연결 1/7", "실시간 연결 배지가 n/7 이 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("박과장(team1) 1:1 방을 열면 제목·1회 지시 칩이 박과장이고 source team1 · room sales 로 간다", async () => {
+  const app = await makeApp();
+  try {
+    const row = app.doc.querySelector('#room-list [data-room="team1"]');
+    assert(row, "방 목록에 박과장(team1) 1:1 방이 없습니다");
+    assertIncludes(row.textContent, "박과장", "1:1 방 이름이 박과장이 아닙니다");
+    row.click();
+    await flush();
+    assertEqual(app.doc.getElementById("room-title").textContent, "박과장", "방 제목이 박과장이 아닙니다");
+    assertIncludes(app.doc.getElementById("composer-chips").textContent, "박과장", "1회 지시 칩이 박과장을 가리키지 않습니다");
+    app.doc.getElementById("chat-input").value = "영업1팀 공모전 정리 부탁드립니다";
+    app.doc.getElementById("chat-send").click();
+    await flush();
+    const sent = app.calls.send[0];
+    assert(sent, "전송 요청이 나가지 않았습니다");
+    assertEqual(sent.source, "team1", "source 가 team1 이 아닙니다");
+    assertEqual(sent.room, "sales", "room 이 sales 가 아닙니다");
+    assertEqual(sent.meeting_turns, 1, "1회 지시인데 meeting_turns 가 1이 아닙니다");
+    assertEqual(sent.participants, undefined, "1회 지시에 participants 가 붙었습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("영업부 방에서 박과장을 참여자로 고르면 회의 participants 에 team1 이 들어간다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="sales"]').click();
+    await flush();
+    const opt = app.doc.querySelector('#member-row .opt[data-member="team1"]');
+    assert(opt, "영업부 회의 참여자에 박과장 옵션이 없습니다");
+    assertEqual(opt.hidden, false, "영업부 방에서 박과장 참여자가 숨겨졌습니다");
+    assertEqual(opt.classList.contains("is-on"), false, "박과장이 기본 참여자에 들어 있습니다");
+    opt.click();
+    await flush();
+    app.doc.getElementById("mode-meeting").click();
+    await flush();
+    app.doc.getElementById("chat-input").value = "영업1팀 공모전 회의";
+    app.doc.getElementById("chat-send").click();
+    await flush();
+    const sent = app.calls.send[0];
+    assert(sent, "회의 요청이 나가지 않았습니다");
+    assertEqual(
+      JSON.stringify(sent.participants),
+      JSON.stringify(["pickle", "agent-room", "gemini", "manus", "team1"]),
+      "회의 참여자에 team1 이 없습니다"
+    );
+    assertEqual(sent.room, "sales", "회의 room 이 sales 가 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("영업부 1회 지시 대상으로 박과장(team1)을 고르면 source team1 로 간다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="sales"]').click();
+    await flush();
+    const opt = app.doc.querySelector('#target-row .opt[data-target="team1"]');
+    assert(opt, "영업부 1회 지시 대상에 박과장 옵션이 없습니다");
+    assertEqual(opt.hidden, false, "영업부 방에서 박과장 대상이 숨겨졌습니다");
+    opt.click();
+    await flush();
+    app.doc.getElementById("chat-input").value = "현황판 정리 부탁";
+    app.doc.getElementById("chat-send").click();
+    await flush();
+    const sent = app.calls.send[0];
+    assert(sent, "전송 요청이 나가지 않았습니다");
+    assertEqual(sent.source, "team1", "source 가 team1 이 아닙니다");
+    assertEqual(sent.room, "sales", "room 이 sales 가 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("team1 답변은 박과장 말풍선·아바타로 보인다", async () => {
+  const teamItem = item({
+    id: "msg_team1_1",
+    message: "영업1팀 공모전 정리 부탁",
+    reply: "공모전 3건을 정리해 두었습니다",
+    source: "team1",
+    room: "sales",
+  });
+  const app = await makeApp({ feed: [teamItem] });
+  try {
+    app.doc.querySelector('#room-list [data-room="team1"]').click();
+    await flush();
+    const log = app.doc.getElementById("chat-log").textContent;
+    assertIncludes(log, "공모전 3건", "박과장 답변이 1:1 방에 없습니다");
+    assertIncludes(log, "박과장", "박과장 이름이 말풍선에 없습니다");
+    assert(app.doc.querySelector('#chat-log .msg.them .avi-team1'), "박과장 아바타(.avi-team1)가 없습니다");
+    const salesRow = app.doc.querySelector('#room-list [data-room="sales"]').textContent;
+    assertIncludes(salesRow, "공모전 3건", "영업부 방 미리보기에 박과장 답변이 없습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("박과장(team1)이 최계장(creative)에게 보낸 협조는 영업부·크리에이티브팀 방에만 보인다", async () => {
+  const coop = item({
+    id: "msg_coop_team1",
+    message:
+      "[직원 직접 발신] 박과장(team1) → 최계장(creative)\n[타 부서 협조: 영업1팀 이벤트 배너]\n공모전 배너 부탁드립니다",
+    topic: "[타 부서 협조: 영업1팀 이벤트 배너] 공모전 배너",
+    source: "creative",
+    room: "all",
+    reply: "배너 시안 올렸습니다",
+    direct_send: true,
+    from_source: "team1",
+    from_label: "박과장",
+    to_sources: ["creative"],
+    cooperation: true,
+    cooperation_reason: "영업1팀 이벤트 배너",
+  });
+  const app = await makeApp({ feed: [coop] });
+  try {
+    const rowText = (key) => app.doc.querySelector('#room-list [data-room="' + key + '"]').textContent;
+    assertIncludes(rowText("sales"), "배너 시안", "영업부 방 미리보기에 박과장 협조 항목이 없습니다");
+    assertIncludes(rowText("creative"), "배너 시안", "크리에이티브팀 방 미리보기에 박과장 협조 항목이 없습니다");
+    assertNotIncludes(rowText("mgmt"), "배너 시안", "무관한 경영지원부 방 미리보기에 박과장 협조 항목이 보입니다");
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    const log = app.doc.getElementById("chat-log").textContent;
+    assertIncludes(log, "박과장 → 최계장", "박과장 → 최계장 직접 발신 알약이 없습니다");
+    assertIncludes(log, "🤝 타 부서 협조: 영업1팀 이벤트 배너", "협조 알약이 없습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("/healthz 의 team1_pending·team1_via·rooms.sales 를 화면에 반영한다", async () => {
+  const app = await makeApp({
+    healthz: healthz({
+      team1_pending: 2,
+      team1_via: "muse-polling",
+      rooms: {
+        sales: ["pickle", "agent-room", "gemini", "manus", "marketing", "system"],
+        mgmt: ["finance", "hr", "system"],
+        all: ["pickle", "system", "finance", "hr", "creative"],
+        direct: ["asset"],
+        creative: ["creative", "system"],
+      },
+    }),
+  });
+  try {
+    const via = app.doc.getElementById("team1-via");
+    assert(via, "#team1-via 가 없습니다");
+    assertEqual(via.textContent, "뮤즈 폴링", "team1_via 가 '뮤즈 폴링' 으로 표시되지 않습니다");
+    const pending = app.doc.getElementById("team1-pending");
+    assert(pending, "#team1-pending 이 없습니다");
+    assertEqual(pending.hidden, false, "대기 2건인데 대기 태그가 숨겨져 있습니다");
+    assertIncludes(pending.textContent, "2", "대기 건수가 표시되지 않습니다");
+    app.doc.querySelector('#room-list [data-room="sales"]').click();
+    await flush();
+    assertEqual(app.doc.getElementById("room-members").textContent, "6", "rooms.sales 인원이 반영되지 않았습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("박과장(team1)도 연결 점·실시간 연결 배지(n/7)에 들어간다", async () => {
+  const app = await makeApp({
+    healthz: healthz({ source_last_seen: { team1: ago(30), pickle: ago(3600) } }),
+  });
+  try {
+    const card = app.doc.querySelector('.person[data-room="team1"]');
+    assert(card, "박과장 카드(.person[data-room=team1])가 없습니다");
+    const dot = card.querySelector(".presence-dot");
+    assert(dot, "박과장 카드에 연결 점이 없습니다");
+    assertEqual(dot.getAttribute("data-presence"), "live", "30초 전 확인인데 초록(live)이 아닙니다");
+    const tag = card.querySelector(".tag-presence");
+    assert(tag, "박과장 카드에 확인 시각 태그가 없습니다");
+    assertIncludes(tag.textContent, "확인", "확인 시각 태그 문구가 다릅니다");
+    assertEqual(app.doc.getElementById("presence-pill-text").textContent, "실시간 연결 1/7", "실시간 연결 배지가 n/7 이 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("제9조 — 박과장(team1)은 영업부 방에서만 고를 수 있다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="sales"]').click();
+    await flush();
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="team1"]').hidden, false, "영업부 1회 지시 대상에 박과장이 숨겨졌습니다");
+    assertEqual(app.doc.querySelector('#member-row .opt[data-member="team1"]').hidden, false, "영업부 회의 참여자에 박과장이 숨겨졌습니다");
+
+    app.doc.querySelector('#room-list [data-room="mgmt"]').click();
+    await flush();
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="team1"]').hidden, true, "경영지원부 1회 지시 대상에 박과장이 보입니다");
+    assertEqual(app.doc.querySelector('#member-row .opt[data-member="team1"]').hidden, true, "경영지원부 회의 참여자에 박과장이 보입니다");
+
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="team1"]').hidden, true, "크리에이티브팀 방 1회 지시 대상에 박과장이 보입니다");
+    assertEqual(app.doc.querySelector('#member-row .opt[data-member="team1"]').hidden, true, "크리에이티브팀 방 회의 참여자에 박과장이 보입니다");
   } finally {
     close(app);
   }
