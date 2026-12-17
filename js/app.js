@@ -1056,6 +1056,44 @@
     return item.source === "creative" ? "creative" : "sales";
   }
 
+  /* 소스가 속한 부서 방 — 협조(room=all) 항목의 노출 범위를 정하는 데 쓴다.
+     심사원(system)은 전사 접근이라 영업부·경영지원부·크리에이티브팀 모두에 속하고,
+     강이사(asset)는 사장님 직속이라 부서 방이 없습니다. */
+  var SOURCE_DEPTS = {
+    pickle: ["sales"],
+    "agent-room": ["sales"],
+    web: ["sales"],
+    gemini: ["sales"],
+    manus: ["sales"],
+    marketing: ["sales"],
+    duet: ["sales"],
+    finance: ["mgmt"],
+    hr: ["mgmt"],
+    system: ["sales", "mgmt", "creative"],
+    creative: ["creative"],
+  };
+
+  /* 협조 항목(room=all)이 보여야 할 부서 — 발신자(from_source)와 수신자(to_sources)의 소속만.
+     둘 다 없는 예전 항목은 null 을 돌려 예전처럼 모든 부서 방에 보이게 합니다(하위 호환). */
+  function cooperationDepts(item) {
+    var from = item && item.from_source ? String(item.from_source) : "";
+    var to = (item && item.to_sources) || [];
+    if (!from && !to.length) return null;
+    var scope = [];
+    function add(source) {
+      var depts = SOURCE_DEPTS[source] || [];
+      depts.forEach(function (dept) {
+        if (scope.indexOf(dept) === -1) scope.push(dept);
+      });
+    }
+    if (from) add(from);
+    to.forEach(function (source) {
+      add(String(source));
+    });
+    // 아는 소스가 하나도 없으면 감추지 않는다 — 예전처럼 모든 부서 방에 보여 준다.
+    return scope.length ? scope : null;
+  }
+
   function matchesRoom(item, key) {
     var room = ROOM_MAP[key];
     if (!room) return false;
@@ -1065,9 +1103,14 @@
       if (room.source === "web") return item.source === "web" || item.source === "agent-room";
       return item.source === room.source;
     }
-    // 영업부 방·경영지원부 방: 소속 부서로 나누고, 두 부서가 함께한 회의(room=all)는 양쪽에 보인다.
+    // 영업부 방·경영지원부 방·크리에이티브팀 방: 소속 부서로 나누고, 두 부서가 함께한 회의(room=all)는 양쪽에 보인다.
     var dept = itemDept(item);
-    return dept === room.dept || dept === "all";
+    if (dept === "all") {
+      // 협조 항목은 발신자·수신자가 속한 부서 방에만 보이게 좁혀, 무관한 부서 방 목록 미리보기에 새지 않게 한다.
+      var scope = cooperationDepts(item);
+      return scope ? scope.indexOf(room.dept) !== -1 : true;
+    }
+    return dept === room.dept;
   }
 
   function itemTime(item) {
