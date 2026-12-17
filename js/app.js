@@ -58,6 +58,8 @@
   /* 직원 프로필 사진(실사풍 아바타). 파일이 없으면 예전 이모지로 되돌아간다. */
   var AVATAR_DIR = "assets/avatars/";
   var AVATAR_VER = "?v=4"; // 프로필 사진을 바꾸면 이 값을 올린다(브라우저 캐시 무효화)
+  // v1.4.27: 박과장 프로필 확정본(1024×1024 JPEG) 교체 — team1.jpg 만 따로 무효화한다.
+  var TEAM1_AVATAR_VER = "?v=5";
   var PHOTOS = {
     ceo: AVATAR_DIR + "ceo.jpg" + AVATAR_VER,
     pickle: AVATAR_DIR + "pickle.jpg" + AVATAR_VER,
@@ -71,7 +73,7 @@
     hr: AVATAR_DIR + "hr.jpg" + AVATAR_VER,
     choi: AVATAR_DIR + "choi.jpg" + AVATAR_VER,
     claude: AVATAR_DIR + "claude.jpg" + AVATAR_VER,
-    team1: AVATAR_DIR + "team1.jpg" + AVATAR_VER,
+    team1: AVATAR_DIR + "team1.jpg" + TEAM1_AVATAR_VER,
   };
   var SPEAKERS = {
     "agent-room": { key: "muse", label: "김대리", avatar: "🎵", photo: PHOTOS.muse, cls: "avi-lilac" },
@@ -1944,6 +1946,31 @@
   /* v1.4.24 — 폴링 직원 카드 상태(대기 건수·폴링 방식)와 그 직원이 속한 방 인원을 서버 값에 맞춘다.
      크리에이티브팀 최계장(creative · rooms.creative)과 영업1팀 박과장(team1 · rooms.sales)이 이 표를 따른다. */
   var VIA_LABELS = { "pickle-polling": "피클 폴링", "muse-polling": "뮤즈 폴링", auto: "자동 응답" };
+
+  /* v1.4.27 — 방 인원을 세는 규칙(사장님 포함).
+     릴레이 `rooms.sales` 에는 화면에서 은퇴한 듀주임(duet)과, 영업부 구성원이 아니라 전사 접근 예외로
+     회의에만 서는 심사원(system)이 함께 내려옵니다(8건). 그대로 세면 8명이 되므로 두 소스를 빼고
+     사장님 1명을 더해 사장님 + 영업부 6인(백부장·현대리·김대리·차주임·이과장·박과장) = 7명으로 셉니다. */
+  var ROOM_SIZE_RULES = {
+    sales: { owner: 1, skip: { duet: 1, system: 1 } },
+  };
+
+  /* 방 인원 — 규칙이 있는 방은 사장님 + 구성원으로 세고, 규칙이 없는 방은 서버 목록 길이를 그대로 쓴다. */
+  function roomSizeOf(roomKey, sources) {
+    var list = sources || [];
+    var rule = ROOM_SIZE_RULES[roomKey];
+    if (!rule) return list.length;
+    if (!list.length) return 0; // 서버 값이 없으면 기존 인원을 건드리지 않는다
+    var seen = {};
+    var size = rule.owner || 0;
+    list.forEach(function (source) {
+      if (!source || seen[source] || rule.skip[source]) return;
+      seen[source] = 1;
+      size += 1;
+    });
+    return size;
+  }
+
   var STAFF_STATUS = [
     { id: "creative", pending: "creativePending", via: "creativeVia", fallbackVia: "피클 폴링", roomKey: "creative", sources: "creativeRoomSources" },
     { id: "team1", pending: "team1Pending", via: "team1Via", fallbackVia: "뮤즈 폴링", roomKey: "sales", sources: "salesRoomSources" },
@@ -1960,7 +1987,7 @@
         pending.textContent = count > 0 ? "대기 " + count + "건" : "";
       }
       var room = ROOM_MAP[staff.roomKey];
-      var size = state[staff.sources].length;
+      var size = roomSizeOf(staff.roomKey, state[staff.sources]);
       if (room && size && room.members !== size) {
         room.members = size;
         renderRooms();
