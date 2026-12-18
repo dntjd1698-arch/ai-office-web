@@ -202,10 +202,10 @@ function assertNotIncludes(haystack, needle, message) {
 
 /* ------------------------------------------------------------------ 구조 테스트 */
 /* v48 — 영업부 직원 목록 순서(백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임)와 박과장 배지 '영업1팀' */
-/* v50 — 마사원(creative2) 프로필 사진 v2 교체(#41190) — app.js 캐시 버전만 +1 */
-test("index.html 캐시 버전이 올라간다 (app.js v50 · style.css v38)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=50"', "app.js 캐시 버전이 v50 이 아닙니다");
-  assertNotIncludes(INDEX, "js/app.js?v=49", "옛 app.js v49 캐시 버전이 남아 있습니다");
+/* v51 — 마사원(creative2) 프로필 사진 v3(흰 배경 정장 증명사진 스타일) 교체 — app.js 캐시 버전만 +1 */
+test("index.html 캐시 버전이 올라간다 (app.js v51 · style.css v38)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=51"', "app.js 캐시 버전이 v51 이 아닙니다");
+  assertNotIncludes(INDEX, "js/app.js?v=50", "옛 app.js v50 캐시 버전이 남아 있습니다");
   assertIncludes(INDEX, 'css/style.css?v=38"', "style.css 캐시 버전이 v38 이 아닙니다");
   assertNotIncludes(INDEX, 'css/style.css?v=37"', "옛 style.css v37 캐시 버전이 남아 있습니다");
 });
@@ -1249,15 +1249,15 @@ test("마사원(creative2) 프로필 사진이 기존 아바타 규칙(1024×102
   assertEqual(size.width + "x" + size.height, "1024x1024", "creative2.jpg 해상도가 1024×1024 가 아닙니다");
 });
 
-/* #41190 — 마사원 프로필 사진 v2(정장 인물 사진) 교체 */
-test("마사원 프로필 사진이 사장님 확정본 v2(1024×1024 JPEG · 212,627 bytes · sha256 44f6f687…)와 동일하다", () => {
+/* 마사원 프로필 사진 v3(흰 배경 정장 증명사진 스타일) 교체 */
+test("마사원 프로필 사진이 새 확정본 v3(1024×1024 JPEG · 502,488 bytes · sha256 bb309fd5…)와 동일하다", () => {
   const buf = fs.readFileSync(path.join(ROOT, "assets", "avatars", "creative2.jpg"));
   const hash = crypto.createHash("sha256").update(buf).digest("hex");
-  assertEqual(buf.length, 212627, "creative2.jpg 바이트 크기가 새 확정본과 다릅니다");
+  assertEqual(buf.length, 502488, "creative2.jpg 바이트 크기가 새 확정본과 다릅니다");
   assertEqual(
     hash,
-    "44f6f68700e1f6951fc89bca462830540743d8f5ee41a1eebcbbe8448d910b7a",
-    "creative2.jpg 가 새 확정본(ma_sawon_profile_v2.jpg)과 바이트 단위로 다릅니다"
+    "bb309fd543e1a1574a3162bdbcc9e3513b97ae704a43ecf31c019e783876bff4",
+    "creative2.jpg 가 새 확정본(ma_sawon_profile_studio.jpg)과 바이트 단위로 다릅니다"
   );
   assertEqual(buf[0].toString(16) + buf[1].toString(16), "ffd8", "creative2.jpg 가 JPEG 이 아닙니다");
   const size = jpegSize(buf);
@@ -1265,18 +1265,18 @@ test("마사원 프로필 사진이 사장님 확정본 v2(1024×1024 JPEG · 21
   assertEqual(size.width + "x" + size.height, "1024x1024", "creative2.jpg 해상도가 1024×1024 가 아닙니다");
 });
 
-test("마사원 프로필 사진 캐시 버스터가 올라간다 (creative2.jpg?v=2 — ?v=1 잔존 0)", () => {
+test("마사원 프로필 사진 캐시 버스터가 올라간다 (creative2.jpg?v=3 — ?v=2 잔존 0)", () => {
   const parts = INDEX.split("assets/avatars/creative2.jpg");
   assert(parts.length > 1, "index.html 에 creative2.jpg 참조가 없습니다");
   for (let i = 1; i < parts.length; i += 1) {
     assert(
-      parts[i].indexOf('?v=2"') === 0,
-      "index.html 의 creative2.jpg 캐시 버스터가 ?v=2 가 아닙니다: " + JSON.stringify(parts[i].slice(0, 20))
+      parts[i].indexOf('?v=3"') === 0,
+      "index.html 의 creative2.jpg 캐시 버스터가 ?v=3 이 아닙니다: " + JSON.stringify(parts[i].slice(0, 20))
     );
   }
-  assertNotIncludes(INDEX, "creative2.jpg?v=1", "index.html 에 옛 creative2.jpg?v=1 이 남아 있습니다");
-  assertIncludes(APP, 'var CREATIVE2_AVATAR_VER = "?v=2"', "app.js 의 creative2.jpg 캐시 버스터(CREATIVE2_AVATAR_VER)가 ?v=2 가 아닙니다");
-  assertNotIncludes(APP, 'CREATIVE2_AVATAR_VER = "?v=1"', "app.js 에 옛 creative2.jpg 캐시 버스터가 남아 있습니다");
+  assertNotIncludes(INDEX, "creative2.jpg?v=2", "index.html 에 옛 creative2.jpg?v=2 가 남아 있습니다");
+  assertIncludes(APP, 'var CREATIVE2_AVATAR_VER = "?v=3"', "app.js 의 creative2.jpg 캐시 버스터(CREATIVE2_AVATAR_VER)가 ?v=3 이 아닙니다");
+  assertNotIncludes(APP, 'CREATIVE2_AVATAR_VER = "?v=2"', "app.js 에 옛 creative2.jpg 캐시 버스터가 남아 있습니다");
   assertIncludes(APP, '"creative2.jpg" + CREATIVE2_AVATAR_VER', "app.js 가 creative2.jpg 에 CREATIVE2_AVATAR_VER 를 붙이지 않습니다");
   // 교체하지 않은 다른 직원 캐시 버스터는 그대로 유지한다.
   assertIncludes(APP, 'var AVATAR_VER = "?v=4"', "다른 직원 공용 AVATAR_VER 가 바뀌었습니다");
@@ -1286,8 +1286,8 @@ test("마사원 프로필 사진 캐시 버스터가 올라간다 (creative2.jpg
 test("마사원 아바타가 기존 직원 사진 아바타와 같은 방식(avi-photo · avi-choi)으로 렌더되고 별도 스타일을 만들지 않는다", () => {
   const card = personCard("creative2");
   assertIncludes(card, 'class="avi avi-lg avi-photo avi-choi"', "마사원 카드 아바타 클래스가 기존 사진 아바타 방식이 아닙니다");
-  assertIncludes(card, '<img src="assets/avatars/creative2.jpg?v=2" alt="" width="320" height="320" loading="lazy">', "마사원 카드 사진 아바타 마크업이 기존 직원과 다릅니다");
-  assertIncludes(APP, 'var CREATIVE2_AVATAR_VER = "?v=2"', "app.js 의 creative2.jpg 캐시 버스터가 ?v=2 가 아닙니다");
+  assertIncludes(card, '<img src="assets/avatars/creative2.jpg?v=3" alt="" width="320" height="320" loading="lazy">', "마사원 카드 사진 아바타 마크업이 기존 직원과 다릅니다");
+  assertIncludes(APP, 'var CREATIVE2_AVATAR_VER = "?v=3"', "app.js 의 creative2.jpg 캐시 버스터가 ?v=3 이 아닙니다");
   assertIncludes(APP, '"creative2.jpg" + CREATIVE2_AVATAR_VER', "app.js 가 creative2.jpg 를 PHOTOS 규칙으로 붙이지 않습니다");
   assertIncludes(APP, 'photo: PHOTOS.creative2, cls: "avi-choi"', "app.js creative2 발화자 아바타가 기존 사진 아바타 방식이 아닙니다");
   assertNotIncludes(CSS, ".avi-creative2", "별도 아바타 스타일(.avi-creative2)이 새로 생겼습니다");

@@ -65,8 +65,8 @@
   var AVATAR_VER = "?v=4"; // 프로필 사진을 바꾸면 이 값을 올린다(브라우저 캐시 무효화)
   // v1.4.27: 박과장 프로필 확정본(1024×1024 JPEG) 교체 — team1.jpg 만 따로 무효화한다.
   var TEAM1_AVATAR_VER = "?v=5";
-  // #41190: 마사원(creative2) 프로필 사진 v2(정장 인물 1024×1024 JPEG) 교체 — 새 파일만 따로 무효화한다.
-  var CREATIVE2_AVATAR_VER = "?v=2";
+  // v3: 마사원(creative2) 프로필 사진 v3(흰 배경 정장 증명사진 스타일 1024×1024 JPEG) 교체 — 새 파일만 따로 무효화한다.
+  var CREATIVE2_AVATAR_VER = "?v=3";
   var PHOTOS = {
     ceo: AVATAR_DIR + "ceo.jpg" + AVATAR_VER,
     pickle: AVATAR_DIR + "pickle.jpg" + AVATAR_VER,
