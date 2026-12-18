@@ -1517,6 +1517,8 @@ body { min-height: 100dvh; }
 .avi-team1.avi-photo { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
 .name-chip.chip-team1 { color: #99f6e4; background: rgba(20, 184, 166, 0.18); }
 .avi-team.avi-choi { font-size: 25px; }
+/* v53 전직원 방(all) — 유노바 네이비·청록 그라데이션 */
+.avi-team.avi-all { background: linear-gradient(150deg, #14b8a6 0%, #0b132b 100%); color: #e6fffb; }
 
 /* 타 부서 협조(--coop) · 직원 직접 발신(agent-chat/send) 알약 */
 .relay-pill.coop-pill {

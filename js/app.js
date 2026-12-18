@@ -25,6 +25,9 @@
     mgmtTarget: "aiOffice.sendTargetMgmt",
     creativeMembers: "aiOffice.meetingMembersCreative",
     creativeTarget: "aiOffice.sendTargetCreative",
+    // v53: 전직원 방(all) — 전 직원 12인 참여자·대상 선택 저장.
+    allMembers: "aiOffice.meetingMembersAll",
+    allTarget: "aiOffice.sendTargetAll",
   };
   var CHAT_POLL_MS = 25000;
 
@@ -44,6 +47,8 @@
   var TARGETS = {
     pickle: { source: "pickle", label: "백부장" },
     muse: { source: "web", label: "김대리" },
+    // v53: 대상 AI 옵션(data-target="web")과 같은 키. 김대리 source 는 web 이다.
+    web: { source: "web", label: "김대리" },
     manus: { source: "manus", label: "차주임" },
     gemini: { source: "gemini", label: "현대리" },
     finance: { source: "finance", label: "조계장" },
@@ -136,9 +141,30 @@
     { source: "creative2", label: CREATIVE2_LABEL, avatar: "🎬", photo: PHOTOS.creative2 },
     { source: "system", label: "심사원", avatar: "🛠", photo: PHOTOS.system },
   ];
+  // 전직원 방(v53 · room: "all") — 전 직원 12인. 이 순서가 전직원 회의 발화 순서다.
+  // 영업부 6인(백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임) → 경영지원부 5인(조계장 → 지사원 →
+  // 심사원 → 최계장 → 마사원) → 사장님 직속 1인(강이사).
+  var ALL_MEMBERS = [
+    { source: "pickle", label: "백부장", avatar: "🥒", photo: PHOTOS.pickle },
+    { source: "team1", label: "박과장", avatar: "💼", photo: PHOTOS.team1 },
+    { source: "gemini", label: "현대리", avatar: "🔎", photo: PHOTOS.gemini },
+    { source: "agent-room", label: "김대리", avatar: "🎵", photo: PHOTOS.muse },
+    { source: "marketing", label: "이과장", avatar: "📣", photo: PHOTOS.marketing },
+    { source: "manus", label: "차주임", avatar: "🤖", photo: PHOTOS.manus },
+    { source: "finance", label: "조계장", avatar: "🧾", photo: PHOTOS.finance },
+    { source: "hr", label: "지사원", avatar: "🗂️", photo: PHOTOS.hr },
+    { source: "system", label: "심사원", avatar: "🛠", photo: PHOTOS.system },
+    { source: "creative", label: "최계장", avatar: "🎨", photo: PHOTOS.choi },
+    { source: "creative2", label: CREATIVE2_LABEL, avatar: "🎬", photo: PHOTOS.creative2 },
+    { source: "asset", label: "강이사", avatar: "💹", photo: PHOTOS.asset },
+  ];
   var DEFAULT_MEMBERS = ["pickle", "agent-room", "gemini", "manus"];
   var DEFAULT_MGMT_MEMBERS = ["finance", "hr"];
   var DEFAULT_CREATIVE_MEMBERS = ["creative", "creative2", "system"];
+  // 전직원 방 자동 회의 기본 참여자는 전 직원 12인 전원이다.
+  var DEFAULT_ALL_MEMBERS = ALL_MEMBERS.map(function (member) {
+    return member.source;
+  });
   var MIN_MEMBERS = 2;
   // 턴 수는 ‘비서 1인당 발화 횟수(회차)’로 고른다. 실제 meeting_turns = 회차 × 참여 인원.
   // 마지막 값 0 은 ‘무제한(결론 시 종료)’ — AI들이 합의하면 그 턴에서 끝나고, 아니면 서버 안전 상한(36턴)까지 이어진다.
@@ -170,6 +196,22 @@
   ];
 
   var ROOMS = [
+    {
+      // 전직원 채팅방(v53 · room: "all") — 사장님 + 전 직원 12인 전원이 참여·열람하는 전사 공통 방.
+      // 릴레이가 `room: "all"` 로 보내는 항목(전사 공통 지시·회의, 타 부서 협조, 예전 전사 공지)이 모인다.
+      // 부서 방(sales·mgmt·creative)의 협조 노출 범위(PR #4)는 matchesRoom 에서 그대로 유지한다.
+      key: "all",
+      kind: "group",
+      dept: "all",
+      name: "전직원 방",
+      members: 13,
+      avatar: "grid",
+      emoji: "👥",
+      cls: "avi-all",
+      pinned: true,
+      desc: "사장님 + 전 직원 12인(백부장·박과장·이과장·김대리·현대리·차주임·조계장·지사원·심사원·최계장·마사원·강이사)이 모두 참여하는 전사 공통 방이에요. 1회 지시는 고른 직원 한 명에게, 자동 회의는 고른 참여자(기본 12인 전원)에게 순서대로 보내요.",
+      empty: "아직 전직원 방 대화가 없어요.\n전사 공지·공통 지시를 여기서 보내 보세요.",
+    },
     {
       key: "sales",
       kind: "group",
@@ -422,6 +464,9 @@
     mgmtMembers: DEFAULT_MGMT_MEMBERS.slice(),
     creativeMembers: DEFAULT_CREATIVE_MEMBERS.slice(),
     creativeTarget: "creative",
+    // v53: 전직원 방(all) 참여자·1회 대상.
+    allMembers: DEFAULT_ALL_MEMBERS.slice(),
+    allTarget: "pickle",
     rounds: DEFAULT_ROUNDS,
     items: [],
     hidden: new Set(),
@@ -467,15 +512,16 @@
     return SPEAKERS[source] || SPEAKERS["agent-room"];
   }
 
-  /* 방의 부서 — 영업부(`sales`) · 경영지원부(`mgmt`) · 크리에이티브팀(`creative`, v1.4.24). */
+  /* 방의 부서 — 영업부(`sales`) · 경영지원부(`mgmt`) · 크리에이티브팀(`creative`, v1.4.24) · 전직원(`all`, v53). */
   function deptOf(room) {
     if (!room) return "sales";
-    return room.dept === "mgmt" || room.dept === "creative" ? room.dept : "sales";
+    return room.dept === "mgmt" || room.dept === "creative" || room.dept === "all" ? room.dept : "sales";
   }
 
   function deptLabelOf(dept) {
     if (dept === "mgmt") return "경영지원부";
     if (dept === "creative") return "크리에이티브팀";
+    if (dept === "all") return "전직원";
     return "영업부";
   }
 
@@ -491,12 +537,14 @@
   function deptMembers(dept) {
     if (dept === "mgmt") return MGMT_MEMBERS;
     if (dept === "creative") return CREATIVE_MEMBERS;
+    if (dept === "all") return ALL_MEMBERS;
     return MEMBERS;
   }
 
   function deptSelection(dept) {
     if (dept === "mgmt") return state.mgmtMembers;
     if (dept === "creative") return state.creativeMembers;
+    if (dept === "all") return state.allMembers;
     return state.members;
   }
 
@@ -1172,10 +1220,12 @@
       if (room.source === "web") return item.source === "web" || item.source === "agent-room";
       return item.source === room.source;
     }
+    // 전직원 방(all · v53): room === "all" 항목(전사 공통 지시·회의, 타 부서 협조, 예전 전사 공지)이 모인다.
+    if (room.dept === "all") return itemDept(item) === "all";
     // 영업부 방·경영지원부 방·크리에이티브팀 방: 소속 부서로 나누고, 두 부서가 함께한 회의(room=all)는 양쪽에 보인다.
     var dept = itemDept(item);
     if (dept === "all") {
-      // 협조 항목은 발신자·수신자가 속한 부서 방에만 보이게 좁혀, 무관한 부서 방 목록 미리보기에 새지 않게 한다.
+      // 협조 항목은 발신자·수신자가 속한 부서 방에만 보이게 좁혀, 무관한 부서 방 목록 미리보기에 새지 않게 한다(PR #4).
       var scope = cooperationDepts(item);
       return scope ? scope.indexOf(room.dept) !== -1 : true;
     }
@@ -1786,10 +1836,13 @@
   /* ------------------------------------------------------------- 입력 칩/시트 */
   function currentTargetKey() {
     var dept = currentDept();
-    var key = dept === "mgmt" ? state.mgmtTarget : dept === "creative" ? state.creativeTarget : state.target;
+    var key =
+      dept === "mgmt" ? state.mgmtTarget : dept === "creative" ? state.creativeTarget : dept === "all" ? state.allTarget : state.target;
     if (TARGETS[key]) return key;
     if (dept === "mgmt") return "finance";
-    return dept === "creative" ? "creative" : "web";
+    if (dept === "creative") return "creative";
+    if (dept === "all") return "pickle";
+    return "web";
   }
 
   function currentTargetLabel() {
@@ -1842,6 +1895,9 @@
     } else if (dept === "creative") {
       state.creativeTarget = TARGETS[value] ? value : "creative";
       writeJSON(STORE_KEYS.creativeTarget, state.creativeTarget);
+    } else if (dept === "all") {
+      state.allTarget = TARGETS[value] ? value : "pickle";
+      writeJSON(STORE_KEYS.allTarget, state.allTarget);
     } else {
       state.target = TARGETS[value] ? value : "web";
       writeJSON(STORE_KEYS.target, state.target);
@@ -1884,12 +1940,14 @@
     el("group-turns").hidden = isDm || state.mode !== "meeting";
 
     // 방(부서)에 맞는 직원만 보여 준다 — 운영규칙 제9조. 심사원은 `mgmt creative` 처럼 여러 방에 설 수 있다.
+    // v53: 전직원 방(all)은 전 직원 12인 옵션을 모두 보여 준다(강이사 옵션은 data-dept="all" 로 이 방에서만 보인다).
+    var showAllStaff = dept === "all";
     Array.prototype.forEach.call(document.querySelectorAll("#target-row .opt"), function (opt) {
-      opt.hidden = deptsOf(opt).indexOf(dept) === -1;
+      opt.hidden = showAllStaff ? false : deptsOf(opt).indexOf(dept) === -1;
       opt.classList.toggle("is-on", opt.getAttribute("data-target") === currentTargetKey());
     });
     Array.prototype.forEach.call(document.querySelectorAll("#member-row .opt"), function (opt) {
-      opt.hidden = deptsOf(opt).indexOf(dept) === -1;
+      opt.hidden = showAllStaff ? false : deptsOf(opt).indexOf(dept) === -1;
       opt.classList.toggle(
         "is-on",
         deptSelection(dept).indexOf(opt.getAttribute("data-member")) !== -1
@@ -1906,6 +1964,8 @@
       note = "경영지원부 방은 기본 조계장·지사원과 회의해요. 시스템팀 심사원은 참여자로 고를 수 있고(전사 접근), 크리에이티브팀(최계장·마사원)은 별도 방(`creative`)에서 답해요. 영업부 직원은 들어오지 않아요(규칙 제9조).";
     } else if (dept === "creative") {
       note = "크리에이티브팀 방은 팀 업무 단일 창구인 최계장에게 1회 지시로 바로 가요(최계장 하달형 — 편집·후가공은 최계장이 마사원에게 하달). 회의는 최계장·마사원·심사원 3인으로 열고, 영업부·경영지원부와의 공동 업무는 협조 사유를 붙여(--coop) 요청해요(규칙 제9조).";
+    } else if (dept === "all") {
+      note = "전직원 방은 사장님과 전 직원 12인(백부장·박과장·현대리·김대리·이과장·차주임·조계장·지사원·심사원·최계장·마사원·강이사)이 함께하는 전사 공통 방이에요. 1회 지시는 고른 직원 한 명에게, 자동 회의는 12인 중 고른 참여자(기본 12인 전원)가 순서대로 답해요.";
     } else {
       note = "영업부 방은 기본 4인(백부장·현대리·김대리·차주임)과 회의해요. 마케팅팀 이과장·영업1팀 박과장·시스템팀 심사원은 참여자로 고를 때만 들어와요.";
     }
@@ -2171,6 +2231,9 @@
     } else if (dept === "creative") {
       state.creativeMembers = picked;
       writeJSON(STORE_KEYS.creativeMembers, picked);
+    } else if (dept === "all") {
+      state.allMembers = picked;
+      writeJSON(STORE_KEYS.allMembers, picked);
     } else {
       state.members = picked;
       writeJSON(STORE_KEYS.members, picked);
@@ -2466,6 +2529,16 @@
         })
       : DEFAULT_CREATIVE_MEMBERS.slice();
     if (state.creativeMembers.length < 2) state.creativeMembers = DEFAULT_CREATIVE_MEMBERS.slice();
+    // v53: 전직원 방(all) 참여자 — 저장값이 있으면 전 직원 12인 안에서 복원한다.
+    var savedAll = readJSON(STORE_KEYS.allMembers);
+    state.allMembers = Array.isArray(savedAll) && savedAll.length >= 2
+      ? ALL_MEMBERS.filter(function (member) {
+          return savedAll.indexOf(member.source) !== -1;
+        }).map(function (member) {
+          return member.source;
+        })
+      : DEFAULT_ALL_MEMBERS.slice();
+    if (state.allMembers.length < 2) state.allMembers = DEFAULT_ALL_MEMBERS.slice();
     var savedRoundsRaw = sessionStorage.getItem(STORE_KEYS.rounds);
     var savedRounds = savedRoundsRaw === null || savedRoundsRaw === "" ? NaN : Number(savedRoundsRaw);
     state.rounds = turnChoices().indexOf(savedRounds) !== -1 ? savedRounds : DEFAULT_ROUNDS;
@@ -2477,6 +2550,8 @@
     state.mgmtTarget = TARGETS[savedMgmtTarget] ? savedMgmtTarget : "finance";
     var savedCreativeTarget = sessionStorage.getItem(STORE_KEYS.creativeTarget);
     state.creativeTarget = TARGETS[savedCreativeTarget] ? savedCreativeTarget : "creative";
+    var savedAllTarget = sessionStorage.getItem(STORE_KEYS.allTarget);
+    state.allTarget = TARGETS[savedAllTarget] ? savedAllTarget : "pickle";
 
     loadStaffStatus();
     setView("chat");
