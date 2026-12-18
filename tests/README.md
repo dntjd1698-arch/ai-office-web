@@ -9,17 +9,19 @@ npm install     # jsdom 24 (devDependency)
 npm test        # node app.test.js
 ```
 
-## 검사 항목 (17건)
+## 검사 항목 (61건)
 
-- 구조: 캐시 버전(`app.js?v=42`·`style.css?v=36`), 최계장 카드가 `data-room="creative"` 버튼인지,
-  보내기 설정의 최계장·심사원 옵션(`data-dept`), 부서 안내문(릴레이 `source: creative`), 협조 알약 CSS.
-- 방 목록·방 열기: `크리에이티브팀 방`이 경영지원부 방 뒤에 2인 방으로 보이고, 열면 제목·인원·1회 지시 칩이 최계장.
-- 보내기: 1회 지시 `{source: "creative", room: "creative"}`, 회의 `{participants: ["creative","system"], room: "creative"}`.
-- 방 분류: `room: "creative"` 항목은 크리에이티브팀 방에만, `room: "all"`(협조) 항목은 여러 방에.
-- 협조 표시: `🤝 타 부서 협조: 사유` 알약 + `📨 이과장 → 최계장` 발신자 알약, 직원 머리말은 본문에서 제거.
-- 대시보드 상태: `/healthz` 의 `creative_pending`(대기 n건)·`creative_via`(피클 폴링)·`rooms.creative`(방 인원).
-- 연결 점: `source_last_seen.creative` 로 초록 점, 머리 배지 `실시간 연결 n/6`.
-- 제9조: 영업부·경영지원부 방에서는 최계장이 숨고, 크리에이티브팀 방에서는 영업부 직원이 숨는다.
+- 구조: 캐시 버전(`app.js?v=49`·`style.css?v=38`), 최계장 카드(`data-room="creative"`)·마사원(creative2) 카드(`data-room="creative2"`, `#creative2-via`·`#creative2-pending`),
+  보내기 설정의 최계장·creative2·심사원 옵션(`data-dept`), 조직도 크리에이티브팀 산하 편집·후가공 전담(`team-subrow`)·단일 창구 표시, 부서 안내문(릴레이 `source: creative`·`creative2`), 협조 알약, 인원 표기 `2본부 9팀 12인`.
+- 아바타: `assets/avatars/creative2.jpg` 가 기존 직원과 같은 1024×1024 JPEG 인지, 마사원 카드·말풍선이 기존 사진 아바타(`avi avi-lg avi-photo avi-choi`) 방식인지, 별도 스타일(`.avi-creative2`·`.chip-creative2`)을 새로 만들지 않았는지.
+- 방 목록·방 열기: `크리에이티브팀 방`이 경영지원부 방 뒤에 3인 방으로 보이고, 열면 제목·인원·1회 지시 칩이 최계장, 안내에 creative2·단일 창구. `마사원`(creative2) 1:1 방도 열린다.
+- 보내기: 크리에이티브팀 1회 지시 `{source: "creative", room: "creative"}`, 회의 `{participants: ["creative","creative2","system"], room: "creative"}`, creative2 1:1 `{source: "creative2", room: "creative", meeting_turns: 1}`.
+- 방 분류: `room: "creative"` 항목은 크리에이티브팀 방(+해당 1:1 방)에만, `room: "all"`(협조) 항목은 발신자·수신자 부서 방에만.
+- 협조 표시: `🤝 타 부서 협조: 사유` 알약 + `📨 이과장 → 최계장` / `이과장 → 마사원` 발신자 알약, 직원 머리말은 본문에서 제거. 마케팅↔creative2 협업은 영업부·크리에이티브팀 방에만 보인다.
+- 대시보드 상태: `/healthz` 의 `creative_pending`·`creative_via`·`creative2_pending`·`creative2_via`·`rooms.creative`(방 인원 3).
+- 연결 점: `source_last_seen.creative`·`creative2` 로 초록 점, 머리 배지 `실시간 연결 n/8`.
+- 제9조: 영업부·경영지원부 방에서는 최계장·creative2 가 숨고, 크리에이티브팀 방에서는 영업부 직원이 숨는다.
+- 영업1팀(`team1`)·박과장 카드/1:1 방/선택 참여자·1팀 루틴·연결 점, 백부장 영업부 총괄·겸직 해제 표기 회귀.
 - 회귀: 영업부·경영지원부·1:1 보내기 본문이 그대로인지, 콘솔 오류 0건.
 
 `node_modules` 는 저장소에 넣지 않습니다.
