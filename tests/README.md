@@ -11,9 +11,9 @@ npm test        # node app.test.js
 
 ## 검사 항목 (63건)
 
-- 구조: 캐시 버전(`app.js?v=50`·`style.css?v=38`), 최계장 카드(`data-room="creative"`)·마사원(creative2) 카드(`data-room="creative2"`, `#creative2-via`·`#creative2-pending`),
+- 구조: 캐시 버전(`app.js?v=51`·`style.css?v=38`), 최계장 카드(`data-room="creative"`)·마사원(creative2) 카드(`data-room="creative2"`, `#creative2-via`·`#creative2-pending`),
   보내기 설정의 최계장·creative2·심사원 옵션(`data-dept`), 조직도 크리에이티브팀 산하 편집·후가공 전담(`team-subrow`)·단일 창구 표시, 부서 안내문(릴레이 `source: creative`·`creative2`), 협조 알약, 인원 표기 `2본부 9팀 12인`.
-- 아바타: `assets/avatars/creative2.jpg` 가 기존 직원과 같은 1024×1024 JPEG 인지, 사장님 확정본 v2(212,627 bytes · sha256 `44f6f687…`)와 동일한지, 캐시 버스터가 `creative2.jpg?v=2`(`CREATIVE2_AVATAR_VER` · `?v=1` 잔존 0, 다른 직원 버스터 유지)인지, 마사원 카드·말풍선이 기존 사진 아바타(`avi avi-lg avi-photo avi-choi`) 방식인지, 별도 스타일(`.avi-creative2`·`.chip-creative2`)을 새로 만들지 않았는지.
+- 아바타: `assets/avatars/creative2.jpg` 가 기존 직원과 같은 1024×1024 JPEG 인지, 새 확정본 v3(502,488 bytes · sha256 `bb309fd5…`)와 동일한지, 캐시 버스터가 `creative2.jpg?v=3`(`CREATIVE2_AVATAR_VER` · `?v=2` 잔존 0, 다른 직원 버스터 유지)인지, 마사원 카드·말풍선이 기존 사진 아바타(`avi avi-lg avi-photo avi-choi`) 방식인지, 별도 스타일(`.avi-creative2`·`.chip-creative2`)을 새로 만들지 않았는지.
 - 방 목록·방 열기: `크리에이티브팀 방`이 경영지원부 방 뒤에 3인 방으로 보이고, 열면 제목·인원·1회 지시 칩이 최계장, 안내에 creative2·단일 창구. `마사원`(creative2) 1:1 방도 열린다.
 - 보내기: 크리에이티브팀 1회 지시 `{source: "creative", room: "creative"}`, 회의 `{participants: ["creative","creative2","system"], room: "creative"}`, creative2 1:1 `{source: "creative2", room: "creative", meeting_turns: 1}`.
 - 방 분류: `room: "creative"` 항목은 크리에이티브팀 방(+해당 1:1 방)에만, `room: "all"`(협조) 항목은 발신자·수신자 부서 방에만.
