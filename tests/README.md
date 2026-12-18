@@ -9,9 +9,10 @@ npm install     # jsdom 24 (devDependency)
 npm test        # node app.test.js
 ```
 
-## 검사 항목 (66건)
+## 검사 항목 (75건)
 
-- 구조: 캐시 버전(`app.js?v=52`·`style.css?v=38`), 최계장 카드(`data-room="creative"`)·마사원(creative2) 카드(`data-room="creative2"`, `#creative2-via`·`#creative2-pending`),
+- 전직원 방(`all` · 전직원 방 13인, v53): 목록 맨 위 고정·인원 13명·전직원 방 아바타(`.avi-team.avi-all`), 열면 제목·인원·1회 지시 기본 대상(백부장)·전 직원 12인 안내, 대상·참여자 옵션 12인 전원(강이사 `data-target/data-member="asset" data-dept="all"` 포함), 1회 지시 `{source, room: "all"}`, 회의 기본 12인 참여(`room: "all"`, `2회씩 (24턴)`)·참여자 선택, `room: "all"` 항목만 전직원 방에 모이고 부서 방 전용 항목은 섞이지 않음, 협조(`room=all`) 항목은 전직원 방에 모이되 부서 방 노출 범위(PR #4) 유지, 전직원 방 대기 배지·배너·•••(v52 `reply_required:false` 방어 유지), 제9조 — 강이사 옵션은 전직원 방에서만 보임.
+- 구조: 캐시 버전(`app.js?v=53`·`style.css?v=39`), 최계장 카드(`data-room="creative"`)·마사원(creative2) 카드(`data-room="creative2"`, `#creative2-via`·`#creative2-pending`),
   보내기 설정의 최계장·creative2·심사원 옵션(`data-dept`), 조직도 크리에이티브팀 산하 편집·후가공 전담(`team-subrow`)·단일 창구 표시, 부서 안내문(릴레이 `source: creative`·`creative2`), 협조 알약, 인원 표기 `2본부 9팀 12인`.
 - 아바타: `assets/avatars/creative2.jpg` 가 기존 직원과 같은 1024×1024 JPEG 인지, 새 확정본 v3(502,488 bytes · sha256 `bb309fd5…`)와 동일한지, 캐시 버스터가 `creative2.jpg?v=3`(`CREATIVE2_AVATAR_VER` · `?v=2` 잔존 0, 다른 직원 버스터 유지)인지, 마사원 카드·말풍선이 기존 사진 아바타(`avi avi-lg avi-photo avi-choi`) 방식인지, 별도 스타일(`.avi-creative2`·`.chip-creative2`)을 새로 만들지 않았는지.
 - 방 목록·방 열기: `크리에이티브팀 방`이 경영지원부 방 뒤에 3인 방으로 보이고, 열면 제목·인원·1회 지시 칩이 최계장, 안내에 creative2·단일 창구. `마사원`(creative2) 1:1 방도 열린다.

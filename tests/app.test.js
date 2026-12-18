@@ -202,12 +202,12 @@ function assertNotIncludes(haystack, needle, message) {
 
 /* ------------------------------------------------------------------ 구조 테스트 */
 /* v48 — 영업부 직원 목록 순서(백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임)와 박과장 배지 '영업1팀' */
-/* v52 — 발신 전용(reply_required:false) pending 항목 대기 UI 방어 — app.js 캐시 버전 +1 */
-test("index.html 캐시 버전이 올라간다 (app.js v52 · style.css v38)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=52"', "app.js 캐시 버전이 v52 가 아닙니다");
-  assertNotIncludes(INDEX, "js/app.js?v=51", "옛 app.js v51 캐시 버전이 남아 있습니다");
-  assertIncludes(INDEX, 'css/style.css?v=38"', "style.css 캐시 버전이 v38 이 아닙니다");
-  assertNotIncludes(INDEX, 'css/style.css?v=37"', "옛 style.css v37 캐시 버전이 남아 있습니다");
+/* v53 — 전직원 채팅방(all · 전직원 방) UI 추가 — app.js·style.css 캐시 버전 +1 */
+test("index.html 캐시 버전이 올라간다 (app.js v53 · style.css v39)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=53"', "app.js 캐시 버전이 v53 이 아닙니다");
+  assertNotIncludes(INDEX, "js/app.js?v=52", "옛 app.js v52 캐시 버전이 남아 있습니다");
+  assertIncludes(INDEX, 'css/style.css?v=39"', "style.css 캐시 버전이 v39 가 아닙니다");
+  assertNotIncludes(INDEX, 'css/style.css?v=38"', "옛 style.css v38 캐시 버전이 남아 있습니다");
 });
 
 /* v1.4.27 — 박과장 프로필 확정본(1024×1024 JPEG) 교체와 캐시 무효화 */
@@ -1600,6 +1600,305 @@ test("회의 턴 pending(reply_required 없음/true)은 발신 전용 pending �
     assertIncludes(app.doc.getElementById("room-notice-text").textContent, "🤝 회의 1/2 진행 중", "회의 진행 배너가 사라졌습니다");
     assertEqual(app.doc.querySelectorAll("#chat-log .bubble.typing").length, 1, "회의 턴 응답중(•••) 말풍선이 없습니다");
     assert(app.doc.querySelector("#chat-log .meeting-cancel-btn"), "진행 중 회의 취소 버튼이 없습니다");
+  } finally {
+    close(app);
+  }
+});
+
+/* ---------------------------------------- 전직원 채팅방(all · 전직원 방 13인) v53 */
+const ALL_STAFF_SOURCES = [
+  "pickle", "team1", "gemini", "agent-room", "marketing", "manus",
+  "finance", "hr", "system", "creative", "creative2", "asset",
+];
+
+test("보내기 설정 — 전직원 방에 전 직원 12인 대상·참여자 옵션이 있다 (자산운용실 강이사 포함)", () => {
+  const targetBlock = htmlBlock(INDEX, 'id="target-row"');
+  const memberBlock = htmlBlock(INDEX, 'id="member-row"');
+  ALL_STAFF_SOURCES.forEach((source) => {
+    const targetKey = source === "agent-room" ? "web" : source;
+    assertIncludes(targetBlock, 'data-target="' + targetKey + '"', "대상 AI 에 " + source + " 옵션이 없습니다");
+    assertIncludes(memberBlock, 'data-member="' + source + '"', "회의 참여자에 " + source + " 옵션이 없습니다");
+  });
+  assertIncludes(targetBlock, 'data-target="asset" data-dept="all"', "대상 AI 에 강이사(asset) 전직원 방 옵션이 없습니다");
+  assertIncludes(memberBlock, 'data-member="asset" data-dept="all"', "회의 참여자에 강이사(asset) 전직원 방 옵션이 없습니다");
+  assertIncludes(CSS, ".avi-team.avi-all", "전직원 방 아바타 CSS(.avi-team.avi-all)가 없습니다");
+});
+
+test("방 목록 맨 위에 전직원 방(all · 13명 · 고정)이 보인다", async () => {
+  const app = await makeApp();
+  try {
+    const rows = Array.from(app.doc.querySelectorAll("#room-list .room-row")).map((row) =>
+      row.getAttribute("data-room")
+    );
+    assertEqual(rows[0], "all", "전직원 방이 채팅방 목록 맨 위가 아닙니다: " + rows.join(","));
+    const row = app.doc.querySelector('#room-list [data-room="all"]');
+    assert(row, "방 목록에 전직원 방(all)이 없습니다");
+    assertIncludes(row.textContent, "전직원 방", "방 이름이 '전직원 방'이 아닙니다");
+    assertEqual(
+      row.querySelector(".row-members").textContent,
+      "13",
+      "전직원 방 인원이 13명(사장님 + 전 직원 12인)이 아닙니다"
+    );
+    assert(row.querySelector(".row-pin"), "전직원 방에 고정 표시가 없습니다");
+    assert(row.querySelector(".avi-team.avi-all"), "전직원 방 아바타가 없습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("전직원 방을 열면 제목·인원(13)·1회 지시 기본 대상(백부장)·전 직원 12인 안내가 보인다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="all"]').click();
+    await flush();
+    assertEqual(app.doc.getElementById("room-title").textContent, "전직원 방", "방 제목이 '전직원 방'이 아닙니다");
+    assertEqual(app.doc.getElementById("room-members").textContent, "13", "방 인원이 13명이 아닙니다");
+    const chips = app.doc.getElementById("composer-chips").textContent;
+    assertIncludes(chips, "1회 지시", "1회 지시 칩이 없습니다");
+    assertIncludes(chips, "백부장", "전직원 방 1회 지시 기본 대상이 백부장이 아닙니다");
+    const notice = app.doc.getElementById("room-notice-text").textContent;
+    assertIncludes(notice, "전 직원 12인", "방 안내에 '전 직원 12인'이 없습니다");
+    [
+      "백부장", "박과장", "이과장", "김대리", "현대리", "차주임",
+      "조계장", "지사원", "심사원", "최계장", "마사원", "강이사",
+    ].forEach((name) => {
+      assertIncludes(notice, name, "전직원 방 안내에 " + name + " 이 없습니다");
+    });
+  } finally {
+    close(app);
+  }
+});
+
+test("전직원 방 1회 지시 — 기본 대상은 백부장이고 room all 로 가며 전 직원을 대상으로 고를 수 있다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="all"]').click();
+    await flush();
+    const targetOpts = Array.from(app.doc.querySelectorAll("#target-row .opt"));
+    assertEqual(targetOpts.length, 12, "대상 AI 옵션이 12명이 아닙니다");
+    targetOpts.forEach((opt) => {
+      assertEqual(opt.hidden, false, "전직원 방에서 대상 옵션 " + opt.getAttribute("data-target") + " 이 숨겨져 있습니다");
+    });
+    const memberOpts = Array.from(app.doc.querySelectorAll("#member-row .opt"));
+    assertEqual(memberOpts.length, 12, "회의 참여자 옵션이 12명이 아닙니다");
+    memberOpts.forEach((opt) => {
+      assertEqual(opt.hidden, false, "전직원 방에서 참여자 옵션 " + opt.getAttribute("data-member") + " 이 숨겨져 있습니다");
+    });
+
+    app.doc.getElementById("chat-input").value = "전사 공지 부탁드립니다";
+    app.doc.getElementById("chat-send").click();
+    await flush();
+    const sent = app.calls.send[0];
+    assert(sent, "전직원 방 1회 지시 전송이 나가지 않았습니다");
+    assertEqual(sent.source, "pickle", "전직원 방 기본 대상 source 가 pickle 이 아닙니다");
+    assertEqual(sent.room, "all", "전직원 방 1회 지시 room 이 all 이 아닙니다");
+    assertEqual(sent.meeting_turns, 1, "1회 지시인데 meeting_turns 가 1이 아닙니다");
+    assertEqual(sent.participants, undefined, "1회 지시에 participants 가 붙었습니다");
+
+    app.doc.querySelector('#target-row .opt[data-target="asset"]').click();
+    await flush();
+    assertIncludes(app.doc.getElementById("composer-chips").textContent, "강이사", "대상 변경 칩이 강이사로 바뀌지 않았습니다");
+    app.doc.getElementById("chat-input").value = "자산운용실 전사 공유 부탁드립니다";
+    app.doc.getElementById("chat-send").click();
+    await flush();
+    const second = app.calls.send[1];
+    assert(second, "강이사 대상 전송이 나가지 않았습니다");
+    assertEqual(second.source, "asset", "강이사 대상 source 가 asset 이 아닙니다");
+    assertEqual(second.room, "all", "전직원 방 1회 지시 room 이 all 이 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("전직원 방 회의는 전 직원 12인 기본 참여(room all)이고 참여자를 고를 수 있다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="all"]').click();
+    await flush();
+    app.doc.getElementById("mode-meeting").click();
+    await flush();
+    const opts = Array.from(app.doc.querySelectorAll("#member-row .opt"));
+    assertEqual(opts.filter((opt) => !opt.hidden).length, 12, "전직원 방 회의 참여자 옵션이 12명이 아닙니다");
+    opts.forEach((opt) => {
+      assertEqual(
+        opt.classList.contains("is-on"),
+        true,
+        "전직원 방 기본 참여자가 아닙니다: " + opt.getAttribute("data-member")
+      );
+    });
+    const chips = app.doc.getElementById("composer-chips").textContent;
+    assertIncludes(chips, "전직원 회의", "회의 칩이 전직원 회의가 아닙니다");
+    assertIncludes(chips, "2회씩 (24턴)", "12명 × 2회 = 24턴이 아닙니다");
+    assertIncludes(app.doc.getElementById("sheet-room-note").textContent, "12인", "시트 안내에 12인이 없습니다");
+
+    app.doc.querySelector('#member-row .opt[data-member="marketing"]').click();
+    await flush();
+    assertEqual(
+      app.doc.querySelector('#member-row .opt[data-member="marketing"]').classList.contains("is-on"),
+      false,
+      "이과장 참여자 선택 해제가 안 됐습니다"
+    );
+    app.doc.getElementById("chat-input").value = "전사 회의 안건";
+    app.doc.getElementById("chat-send").click();
+    await flush();
+    const sent = app.calls.send[0];
+    assert(sent, "전직원 방 회의 전송이 나가지 않았습니다");
+    const expected = ALL_STAFF_SOURCES.filter((source) => source !== "marketing");
+    assertEqual(JSON.stringify(sent.participants), JSON.stringify(expected), "전직원 방 회의 참여자 순서·구성이 다릅니다");
+    assertEqual(sent.room, "all", "전직원 방 회의 room 이 all 이 아닙니다");
+    assertEqual(sent.meeting_turns, 22, "2회씩 × 11명 = 22턴이 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("전직원 방(all) 항목은 전직원 방 미리보기·대화에 보이고 부서 방 전용 항목은 섞이지 않는다", async () => {
+  const allItem = item({
+    id: "msg_all_1",
+    message: "전사 공지 — 금요일 오후 3시 조기 마감",
+    reply: "전사 공지 확인했습니다. 전 직원에게 전달할게요",
+    source: "pickle",
+    topic: "전사 공지",
+    room: "all",
+  });
+  const salesItem = item({
+    id: "msg_all_sales_only",
+    message: "로얄캐닌 매장 프로모션 정리",
+    reply: "로얄캐닌 매장 프로모션 표로 정리했습니다",
+    source: "gemini",
+    room: "sales",
+  });
+  const mgmtItem = item({
+    id: "msg_all_mgmt_only",
+    message: "12월 정산 부탁",
+    reply: "12월 정산 장부에 반영했습니다",
+    source: "finance",
+    room: "mgmt",
+  });
+  const creativeItem = item({
+    id: "msg_all_creative_only",
+    message: "썸네일 시안 부탁",
+    reply: "썸네일 시안 세 컷 올렸습니다",
+    source: "creative",
+    room: "creative",
+  });
+  const app = await makeApp({ feed: [allItem, salesItem, mgmtItem, creativeItem] });
+  try {
+    const row = app.doc.querySelector('#room-list [data-room="all"]');
+    assertIncludes(row.textContent, "전사 공지 확인", "전직원 방 미리보기에 전직원 방 항목이 없습니다");
+    assertIncludes(row.textContent, "백부장", "전직원 방 미리보기에 발신자(백부장)가 없습니다");
+    assertNotIncludes(row.textContent, "로얄캐닌 매장", "전직원 방 미리보기에 영업부 방 항목이 섞였습니다");
+    assertNotIncludes(row.textContent, "12월 정산 장부", "전직원 방 미리보기에 경영지원부 방 항목이 섞였습니다");
+    assertNotIncludes(row.textContent, "썸네일 시안 세 컷", "전직원 방 미리보기에 크리에이티브팀 방 항목이 섞였습니다");
+
+    row.click();
+    await flush();
+    const log = app.doc.getElementById("chat-log").textContent;
+    assertIncludes(log, "금요일 오후 3시 조기 마감", "전직원 방에 사장님 지시가 없습니다");
+    assertIncludes(log, "전사 공지 확인했습니다", "전직원 방에 백부장 답변이 없습니다");
+    assertNotIncludes(log, "로얄캐닌 매장", "전직원 방에 영업부 항목이 보입니다");
+    assertNotIncludes(log, "12월 정산 부탁", "전직원 방에 경영지원부 항목이 보입니다");
+    assertNotIncludes(log, "썸네일 시안 부탁", "전직원 방에 크리에이티브팀 항목이 보입니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("협조(room=all) 항목은 전직원 방에도 모이고, 부서 방 노출 범위(PR #4)는 그대로다", async () => {
+  const coop = item({
+    id: "msg_all_coop",
+    message:
+      "[직원 직접 발신] 이과장(marketing) → 최계장(creative)\n[타 부서 협조: 썸네일 제작]\n블로그 썸네일 부탁드립니다",
+    topic: "[타 부서 협조: 썸네일 제작] 블로그 썸네일",
+    source: "creative",
+    room: "all",
+    reply: "협조 접수 — 썸네일 시안 두 컷 올렸습니다",
+    direct_send: true,
+    from_source: "marketing",
+    from_label: "이과장",
+    to_sources: ["creative"],
+    cooperation: true,
+    cooperation_reason: "썸네일 제작",
+  });
+  const app = await makeApp({ feed: [coop] });
+  try {
+    const rowText = (key) => app.doc.querySelector('#room-list [data-room="' + key + '"]').textContent;
+    assertIncludes(rowText("all"), "시안 두 컷", "전직원 방 미리보기에 room=all 협조 항목이 없습니다");
+    assertIncludes(rowText("sales"), "시안 두 컷", "발신자(이과장)의 영업부 방 미리보기에 협조 항목이 없습니다");
+    assertIncludes(rowText("creative"), "시안 두 컷", "수신자(최계장)의 크리에이티브팀 방 미리보기에 협조 항목이 없습니다");
+    assertNotIncludes(rowText("mgmt"), "시안 두 컷", "무관한 경영지원부 방 미리보기에 협조 항목이 보입니다");
+
+    app.doc.querySelector('#room-list [data-room="all"]').click();
+    await flush();
+    const log = app.doc.getElementById("chat-log").textContent;
+    assertIncludes(log, "🤝 타 부서 협조: 썸네일 제작", "전직원 방에 협조 알약이 없습니다");
+    assertIncludes(log, "이과장 → 최계장", "전직원 방에 직접 발신 알약이 없습니다");
+    assertIncludes(log, "블로그 썸네일 부탁드립니다", "전직원 방에 협조 요청 본문이 없습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("전직원 방 대기 배지·배너·••• 는 실제 답변 대기만 세고 reply_required:false 는 띄우지 않는다 (v52 방어 유지)", async () => {
+  const noReply = item({
+    id: "msg_all_noreply",
+    message: "발신 전용 전사 공지",
+    source: "pickle",
+    status: "pending",
+    reply: null,
+    reply_required: false,
+    room: "all",
+    created_at: ago(90),
+    replied_at: null,
+  });
+  const waiting = item({
+    id: "msg_all_waiting",
+    message: "전사 지시",
+    source: "team1",
+    status: "pending",
+    reply: null,
+    reply_required: true,
+    room: "all",
+    topic: "전사 지시",
+    created_at: ago(30),
+    replied_at: null,
+  });
+  const app = await makeApp({ feed: [noReply, waiting] });
+  try {
+    assertEqual(app.doc.getElementById("tab-badge").textContent, "1", "전체 대기 건수가 1이 아닙니다");
+    const row = app.doc.querySelector('#room-list [data-room="all"]');
+    assertEqual(row.querySelector(".badge").textContent, "1", "전직원 방 배지 대기 건수가 1이 아닙니다");
+    assertIncludes(row.querySelector(".row-preview").textContent, "답변 작성 중", "전직원 방 미리보기에 '답변 작성 중…'이 없습니다");
+    row.click();
+    await flush();
+    assertEqual(app.doc.getElementById("room-back-count").textContent, "1", "뒤로 버튼 대기 건수가 1이 아닙니다");
+    assertEqual(
+      app.doc.getElementById("room-notice-text").textContent,
+      "⏳ 박과장 답변을 기다리는 중",
+      "전직원 방 공지 배너가 실제 대기 1건만 세지 않았습니다"
+    );
+    assertEqual(app.doc.querySelectorAll("#chat-log .bubble.typing").length, 1, "응답중(•••) 말풍선이 1개가 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("제9조 확장 — 강이사(asset) 옵션은 전직원 방에서만 보인다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="sales"]').click();
+    await flush();
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="asset"]').hidden, true, "영업부 방에서 강이사 대상 옵션이 보입니다");
+    app.doc.getElementById("room-back").click();
+    await flush();
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="asset"]').hidden, true, "크리에이티브팀 방에서 강이사 대상 옵션이 보입니다");
+    app.doc.getElementById("room-back").click();
+    await flush();
+    app.doc.querySelector('#room-list [data-room="all"]').click();
+    await flush();
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="asset"]').hidden, false, "전직원 방에서 강이사 대상 옵션이 숨겨져 있습니다");
   } finally {
     close(app);
   }

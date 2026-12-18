@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/younova-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=38">
+  <link rel="stylesheet" href="css/style.css?v=39">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -477,6 +477,8 @@
             <button type="button" class="opt" data-target="system" data-dept="sales mgmt creative"><span aria-hidden="true">🛠</span>심사원</button>
             <button type="button" class="opt" data-target="creative" data-dept="creative"><span aria-hidden="true">🎨</span>최계장</button>
             <button type="button" class="opt" data-target="creative2" data-dept="creative"><span aria-hidden="true">🎬</span>마사원</button>
+            <!-- v53 전직원 방(all) 전용 대상 — 자산운용실 강이사(source asset) -->
+            <button type="button" class="opt" data-target="asset" data-dept="all"><span aria-hidden="true">💹</span>강이사</button>
           </div>
         </section>
 
@@ -494,6 +496,8 @@
             <button type="button" class="opt" data-member="system" data-dept="sales mgmt creative"><span aria-hidden="true">🛠</span>심사원</button>
             <button type="button" class="opt is-on" data-member="creative" data-dept="creative"><span aria-hidden="true">🎨</span>최계장</button>
             <button type="button" class="opt is-on" data-member="creative2" data-dept="creative"><span aria-hidden="true">🎬</span>마사원</button>
+            <!-- v53 전직원 방(all) 전용 참여자 — 자산운용실 강이사(source asset) -->
+            <button type="button" class="opt is-on" data-member="asset" data-dept="all"><span aria-hidden="true">💹</span>강이사</button>
           </div>
           <p class="sheet-note" id="member-note">백부장 → 김대리 → 현대리 → 차주임 순서로 답해요.</p>
         </section>
@@ -539,6 +543,6 @@
   </div>
 
   <script src="js/config.js?v=14"></script>
-  <script src="js/app.js?v=52"></script>
+  <script src="js/app.js?v=53"></script>
 </body>
 </html>
