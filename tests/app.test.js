@@ -194,10 +194,11 @@ function assertNotIncludes(haystack, needle, message) {
 }
 
 /* ------------------------------------------------------------------ 구조 테스트 */
-/* v46 — 백부장 영업1팀 겸직 해제(영업부 총괄) · 박과장 영업1팀 전담 */
-test("index.html 캐시 버전이 올라간다 (app.js v46 · style.css v37)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=46"', "app.js 캐시 버전이 v46 이 아닙니다");
+/* v47 — 박과장(team1) 역할 표기를 '영업1팀 담당'으로 통일(옛 '영업1팀 전담' 금지) */
+test("index.html 캐시 버전이 올라간다 (app.js v47 · style.css v37)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=47"', "app.js 캐시 버전이 v47 이 아닙니다");
   assertIncludes(INDEX, 'css/style.css?v=37"', "style.css 캐시 버전이 v37 이 아닙니다");
+  assertNotIncludes(INDEX, 'js/app.js?v=46"', "index.html 에 옛 app.js v46 캐시 표기가 남아 있습니다");
 });
 
 /* v1.4.27 — 박과장 프로필 확정본(1024×1024 JPEG) 교체와 캐시 무효화 */
@@ -242,10 +243,14 @@ function personCard(roomKey) {
   return INDEX.slice(INDEX.lastIndexOf("<button", at), INDEX.indexOf("</button>", at) + 9);
 }
 
-test("직원 화면 — 박과장 카드가 영업1팀 전담, 백부장 카드가 영업부 총괄이다", () => {
+test("직원 화면 — 박과장 카드가 영업1팀 담당, 백부장 카드가 영업부 총괄이다", () => {
   const card = personCard("team1");
   assertIncludes(card, "박과장", "카드 이름이 박과장이 아닙니다");
-  assertIncludes(card, "영업1팀 전담", "박과장 카드에 영업1팀 전담 배지가 없습니다");
+  assertIncludes(card, 'team-chip t1">영업1팀 담당<', "박과장 카드에 영업1팀 담당 배지가 없습니다");
+  assertIncludes(card, "박대철 과장 · 영업1팀 담당 —", "박과장 카드 부제에 영업1팀 담당이 없습니다");
+  assertIncludes(card, 'aria-label="박과장 · 영업1팀 담당 ·', "박과장 카드 aria-label 에 영업1팀 담당이 없습니다");
+  assertNotIncludes(card, "영업1팀 전담", "박과장 카드에 옛 영업1팀 전담 표기가 남아 있습니다");
+  assertNotIncludes(card, "영업1팀 팀원", "박과장 카드에 옛 영업1팀 팀원 표기가 남아 있습니다");
   assertIncludes(card, "박대철", "박과장 카드에 본명(박대철 과장)이 없습니다");
   assertIncludes(card, "연결 완료", "박과장 카드에 릴레이 연결 완료 표시가 없습니다");
   assertIncludes(INDEX, 'id="team1-via"', "박과장 카드에 폴링 방식 태그(#team1-via)가 없습니다");
@@ -257,7 +262,7 @@ test("직원 화면 — 박과장 카드가 영업1팀 전담, 백부장 카드�
 });
 
 /* v46 — 겸직 표기는 화면(index.html)·스크립트(app.js)에서 모두 해제한다.
-   README 는 인사 기록으로 '겸직 해제' 사실만 남기고 역할 표기는 영업부 총괄·영업1팀 전담으로 쓴다. */
+   README 는 인사 기록으로 '겸직 해제' 사실만 남기고 역할 표기는 영업부 총괄·영업1팀 담당(v47)으로 쓴다. */
 test("겸직 표기가 화면·스크립트에서 모두 해제됐다", () => {
   assertNotIncludes(INDEX, "겸직", "index.html 에 '겸직' 표기가 남아 있습니다");
   assertNotIncludes(APP, "겸직", "app.js 에 '겸직' 표기가 남아 있습니다");
@@ -266,13 +271,29 @@ test("겸직 표기가 화면·스크립트에서 모두 해제됐다", () => {
   assertNotIncludes(README, "백부장(겸직)", "README 에 옛 '백부장(겸직)' 표기가 남아 있습니다");
 });
 
-test("백부장은 영업부 총괄, 박과장은 영업1팀 전담으로 방·안내문에 적힌다", () => {
+test("백부장은 영업부 총괄, 박과장은 영업1팀 담당으로 방·안내문에 적힌다", () => {
   assertIncludes(INDEX, "영업부 총괄", "index.html 에 백부장 영업부 총괄 표기가 없습니다");
-  assertIncludes(INDEX, "영업1팀 전담", "index.html 에 박과장 영업1팀 전담 표기가 없습니다");
+  assertIncludes(INDEX, "영업1팀 담당", "index.html 에 박과장 영업1팀 담당 표기가 없습니다");
   assertIncludes(APP, "영업부 총괄", "app.js 에 백부장 영업부 총괄 표기가 없습니다");
-  assertIncludes(APP, "영업1팀 전담", "app.js 에 박과장 영업1팀 전담 표기가 없습니다");
+  assertIncludes(APP, "영업1팀 담당", "app.js 에 박과장 영업1팀 담당 표기가 없습니다");
   assertIncludes(README, "영업부 총괄", "README 에 백부장 영업부 총괄 표기가 없습니다");
-  assertIncludes(README, "영업1팀 전담", "README 에 박과장 영업1팀 전담 표기가 없습니다");
+  assertIncludes(README, "영업1팀 담당", "README 에 박과장 영업1팀 담당 표기가 없습니다");
+  assertIncludes(README, "담당 박과장", "README 조직도 설명에 담당 박과장 표기가 없습니다");
+  assertIncludes(APP, "영업1팀은 박과장 담당", "app.js 백부장 역할에 영업1팀은 박과장 담당 표기가 없습니다");
+});
+
+/* v47 — 박과장(team1) 역할 표기는 '영업1팀 담당' 하나로 통일한다. 옛 '영업1팀 전담'/'영업1팀 팀원'은 금지. */
+test("옛 역할 표기 '영업1팀 전담'·'영업1팀 팀원'이 화면·스크립트·README 에 남아 있지 않다", () => {
+  [INDEX, APP, README].forEach((text) => {
+    assertNotIncludes(text, "영업1팀 전담", "옛 '영업1팀 전담' 표기가 남아 있습니다");
+    assertNotIncludes(text, "영업1팀 팀원", "옛 '영업1팀 팀원' 표기가 남아 있습니다");
+  });
+  assertNotIncludes(INDEX, "영업1팀은 박과장 전담", "index.html 에 '영업1팀은 박과장 전담' 표기가 남아 있습니다");
+  assertNotIncludes(INDEX, "영업1팀은 박과장(박대철 과장 · source team1)이 전담", "index.html 히어로 문장에 '전담' 표기가 남아 있습니다");
+  assertIncludes(INDEX, "영업1팀은 박과장(박대철 과장 · source team1)이 담당해요", "index.html 히어로 문장이 '담당'으로 바뀌지 않았습니다");
+  assertIncludes(INDEX, "영업1팀 담당은 박과장", "index.html 영업부 안내문이 '영업1팀 담당은 박과장'이 아닙니다");
+  assertIncludes(APP, "영업1팀은 박과장이 담당해요", "app.js 영업부 방 설명이 '담당'으로 바뀌지 않았습니다");
+  assertIncludes(APP, "영업1팀 담당으로 공모전", "app.js 박과장 1:1 방 설명이 '담당'으로 바뀌지 않았습니다");
 });
 
 /* v46 — 영업1팀 루틴(07:30·09:00·13:00·14:00·19:00)의 탐색·발표체크·보류표 앞단이 박과장 전담으로 이관됐다. */
@@ -288,12 +309,13 @@ test("영업1팀 루틴 5회차가 박과장 앞단 전담으로 표기된다", 
   assertIncludes(README, "07:30·09:00·13:00·14:00·19:00", "README 에 영업1팀 루틴 시각 표기가 없습니다");
 });
 
-test("조직도 영업1팀이 전담(박과장 · source team1) 1줄로 보인다", () => {
+test("조직도 영업1팀이 담당(박과장 · source team1) 1줄로 보인다", () => {
   const start = INDEX.indexOf('class="org-chart"');
   const org = INDEX.slice(start, INDEX.indexOf('id="view-settings"'));
   assertIncludes(org, "총괄 백부장", "조직도 영업부 총괄이 백부장이 아닙니다");
   assertIncludes(org, "영업1팀", "조직도에 영업1팀이 없습니다");
-  assertIncludes(org, 'team-post">전담', "조직도 영업1팀에 전담 배지가 없습니다");
+  assertIncludes(org, 'team-post">담당', "조직도 영업1팀에 담당 배지가 없습니다");
+  assertNotIncludes(org, 'team-post">전담', "조직도 영업1팀에 옛 전담 배지가 남아 있습니다");
   assertIncludes(org, "박과장", "조직도 영업1팀에 박과장이 없습니다");
   assertIncludes(org, "박대철 과장", "조직도에 박대철 과장 표기가 없습니다");
   assertIncludes(org, "team1", "조직도에 source team1 표기가 없습니다");
@@ -679,7 +701,7 @@ test("최계장도 연결 점·실시간 연결 배지에 들어간다 (n/7)", a
   }
 });
 
-test("박과장(team1) 1:1 방 메뉴에 영업1팀 전담 역할과 1팀 루틴이 보인다", async () => {
+test("박과장(team1) 1:1 방 메뉴에 영업1팀 담당 역할과 1팀 루틴이 보인다", async () => {
   const app = await makeApp();
   try {
     app.doc.querySelector('#room-list [data-room="team1"]').click();
@@ -687,7 +709,8 @@ test("박과장(team1) 1:1 방 메뉴에 영업1팀 전담 역할과 1팀 루틴
     app.doc.getElementById("room-menu").click();
     await flush();
     const info = app.doc.getElementById("menu-room-info").textContent;
-    assertIncludes(info, "영업1팀 전담", "방 메뉴에 박과장 영업1팀 전담 역할이 없습니다");
+    assertIncludes(info, "영업1팀 담당", "방 메뉴에 박과장 영업1팀 담당 역할이 없습니다");
+    assertNotIncludes(info, "영업1팀 전담", "방 메뉴에 옛 영업1팀 전담 역할이 남아 있습니다");
     assertIncludes(info, "07:30·09:00·13:00·14:00·19:00", "방 메뉴에 영업1팀 루틴 시각이 없습니다");
     assertIncludes(info, "연결 완료", "방 메뉴에 릴레이 연결 완료 표시가 없습니다");
   } finally {
@@ -704,6 +727,7 @@ test("백부장 1:1 방 메뉴 역할이 영업부 총괄(겸직 없음)이다",
     await flush();
     const info = app.doc.getElementById("menu-room-info").textContent;
     assertIncludes(info, "영업부 총괄", "방 메뉴에 백부장 영업부 총괄 역할이 없습니다");
+    assertIncludes(info, "영업1팀은 박과장 담당", "방 메뉴에 박과장 영업1팀 담당 표기가 없습니다");
     assertNotIncludes(info, "겸직", "백부장 방 메뉴에 겸직 표기가 남아 있습니다");
   } finally {
     close(app);
