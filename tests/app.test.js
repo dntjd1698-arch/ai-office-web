@@ -194,9 +194,10 @@ function assertNotIncludes(haystack, needle, message) {
 }
 
 /* ------------------------------------------------------------------ 구조 테스트 */
-/* v47 — 박과장(team1) 역할 표기를 '영업1팀 담당'으로 통일(옛 '영업1팀 전담' 금지) */
-test("index.html 캐시 버전이 올라간다 (app.js v47 · style.css v37)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=47"', "app.js 캐시 버전이 v47 이 아닙니다");
+/* v48 — 영업부 직원 목록 순서(백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임)와 박과장 배지 '영업1팀' */
+test("index.html 캐시 버전이 올라간다 (app.js v48 · style.css v37)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=48"', "app.js 캐시 버전이 v48 이 아닙니다");
+  assertNotIncludes(INDEX, "js/app.js?v=47", "옛 app.js v47 캐시 버전이 남아 있습니다");
   assertIncludes(INDEX, 'css/style.css?v=37"', "style.css 캐시 버전이 v37 이 아닙니다");
   assertNotIncludes(INDEX, 'js/app.js?v=46"', "index.html 에 옛 app.js v46 캐시 표기가 남아 있습니다");
 });
@@ -243,10 +244,11 @@ function personCard(roomKey) {
   return INDEX.slice(INDEX.lastIndexOf("<button", at), INDEX.indexOf("</button>", at) + 9);
 }
 
-test("직원 화면 — 박과장 카드가 영업1팀 담당, 백부장 카드가 영업부 총괄이다", () => {
+test("직원 화면 — 박과장 카드가 영업1팀 배지, 백부장 카드가 영업부 총괄이다", () => {
   const card = personCard("team1");
   assertIncludes(card, "박과장", "카드 이름이 박과장이 아닙니다");
-  assertIncludes(card, 'team-chip t1">영업1팀 담당<', "박과장 카드에 영업1팀 담당 배지가 없습니다");
+  assertIncludes(card, 'team-chip t1">영업1팀<', "박과장 카드 배지가 '영업1팀'이 아닙니다");
+  assertNotIncludes(card, 'team-chip t1">영업1팀 담당<', "박과장 카드 배지에 '담당' 표기가 남아 있습니다");
   assertIncludes(card, "박대철 과장 · 영업1팀 담당 —", "박과장 카드 부제에 영업1팀 담당이 없습니다");
   assertIncludes(card, 'aria-label="박과장 · 영업1팀 담당 ·', "박과장 카드 aria-label 에 영업1팀 담당이 없습니다");
   assertNotIncludes(card, "영업1팀 전담", "박과장 카드에 옛 영업1팀 전담 표기가 남아 있습니다");
@@ -259,6 +261,93 @@ test("직원 화면 — 박과장 카드가 영업1팀 담당, 백부장 카드�
   assertIncludes(pickleCard, "영업부 총괄", "백부장 카드에 영업부 총괄 표시가 없습니다");
   assertNotIncludes(pickleCard, "겸직", "백부장 카드에 겸직 표시가 남아 있습니다");
   assertIncludes(INDEX, "2본부 9팀 11인", "신규 채용 반영 인원(2본부 9팀 11인)이 아닙니다");
+});
+
+/* v48 — 영업부 직원 목록 확정 순서: 백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임 */
+const SALES_STAFF_ORDER = ["pickle", "team1", "gemini", "muse", "marketing", "manus"];
+
+function htmlBlock(text, startNeedle) {
+  const start = text.indexOf(startNeedle);
+  assert(start !== -1, "화면에서 " + startNeedle + " 를 찾지 못했습니다");
+  const end = text.indexOf("</div>", start);
+  assert(end !== -1, startNeedle + " 블록의 끝을 찾지 못했습니다");
+  return text.slice(start, end);
+}
+
+function attrsInOrder(block, attr, allowed) {
+  const re = new RegExp(attr + '="([^"]+)"', "g");
+  const found = [];
+  let hit = re.exec(block);
+  while (hit) {
+    if (allowed.indexOf(hit[1]) !== -1) found.push(hit[1]);
+    hit = re.exec(block);
+  }
+  return found;
+}
+
+test("직원 목록 카드 순서가 백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임 이다", () => {
+  const block = htmlBlock(INDEX, 'id="people-list"');
+  assertEqual(
+    attrsInOrder(block, "data-room", SALES_STAFF_ORDER).join(","),
+    SALES_STAFF_ORDER.join(","),
+    "직원 목록 카드 순서가 확정 순서가 아닙니다"
+  );
+});
+
+test("대상 AI 옵션도 직원 확정 순서를 따른다 (백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임)", () => {
+  const block = htmlBlock(INDEX, 'id="target-row"');
+  const expected = ["pickle", "team1", "gemini", "web", "marketing", "manus"];
+  assertEqual(
+    attrsInOrder(block, "data-target", expected).join(","),
+    expected.join(","),
+    "대상 AI 옵션 순서가 확정 순서가 아닙니다"
+  );
+  assertIncludes(block, 'class="opt is-on" data-target="web"', "김대리 대상 옵션이 기본 선택이 아닙니다");
+});
+
+test("박과장 배지 칩은 형제 카드와 같은 형식으로 '영업1팀'만 적는다", () => {
+  const card = personCard("team1");
+  assertIncludes(card, 'team-chip t1">영업1팀<', "박과장 배지 칩이 '영업1팀'이 아닙니다");
+  assertNotIncludes(card, 'team-chip t1">영업1팀 담당<', "박과장 배지에 '담당'이 남아 있습니다");
+  assertIncludes(INDEX, 'team-chip t2">영업2팀<', "현대리 배지 형식이 달라졌습니다");
+  assertIncludes(INDEX, 'team-chip t3">영업3팀<', "김대리 배지 형식이 달라졌습니다");
+});
+
+test("방 목록의 영업부 1:1 방도 직원 확정 순서로 보인다", async () => {
+  const app = await makeApp();
+  try {
+    const rows = Array.from(app.doc.querySelectorAll("#room-list .room-row")).map((row) =>
+      row.getAttribute("data-room")
+    );
+    const salesDm = rows.filter((key) => SALES_STAFF_ORDER.indexOf(key) !== -1);
+    assertEqual(salesDm.join(","), SALES_STAFF_ORDER.join(","), "방 목록 1:1 방 순서가 확정 순서가 아닙니다: " + rows.join(","));
+  } finally {
+    close(app);
+  }
+});
+
+/* v48 범위 고정 — 직원 목록 표시 순서만 바꾸고, 회의 발화 순서(기본 4인)는 그대로 둔다. */
+test("회의 발화 순서는 그대로다 — 기본 4인 백부장 → 김대리 → 현대리 → 차주임", () => {
+  assertIncludes(
+    INDEX,
+    "백부장 → 김대리 → 현대리 → 차주임 순서로 답해요",
+    "회의 참여자 안내문의 발화 순서가 바뀌었습니다"
+  );
+  const membersBlock = APP.slice(APP.indexOf("var MEMBERS = ["), APP.indexOf("];", APP.indexOf("var MEMBERS = [")));
+  assert(membersBlock.length > 0, "app.js MEMBERS 배열을 찾지 못했습니다");
+  const order = [
+    'source: "pickle", label: "백부장"',
+    'source: "agent-room", label: "김대리"',
+    'source: "gemini", label: "현대리"',
+    'source: "manus", label: "차주임"',
+  ];
+  let prev = -1;
+  order.forEach((needle) => {
+    const at = membersBlock.indexOf(needle);
+    assert(at !== -1, "app.js MEMBERS 배열에서 " + needle + " 를 찾지 못했습니다");
+    assert(at > prev, "app.js MEMBERS 배열의 발화 순서가 바뀌었습니다: " + needle);
+    prev = at;
+  });
 });
 
 /* v46 — 겸직 표기는 화면(index.html)·스크립트(app.js)에서 모두 해제한다.

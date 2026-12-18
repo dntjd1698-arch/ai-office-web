@@ -106,6 +106,7 @@
           <h2 class="section-title">영업부 <b>6</b></h2>
           <p class="dept-note">총괄 백부장(2026-12-15 23:00부 진급) · 영업1팀 담당은 박과장(박대철 과장 · `source: team1` · 2026-12-18 릴레이 연결 완료)이고, 1팀 루틴 07:30·09:00·13:00·14:00·19:00의 탐색·발표체크·보류표 앞단까지 맡아요 · 영업부 회의 기본 참여는 4명이고, 마케팅팀 이과장과 영업1팀 박과장은 참여자로 고를 때만 들어와요.</p>
           <div class="people" id="people-list">
+            <!-- v48 직원 목록 확정 순서 — 백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임 -->
             <button type="button" class="person" data-room="pickle">
               <span class="avi avi-lg avi-photo avi-mint" aria-hidden="true">
                 <img src="assets/avatars/pickle.jpg?v=3" alt="" width="320" height="320" loading="lazy">
@@ -114,6 +115,18 @@
                 <span class="person-name">백부장 <span class="team-chip t1">영업부 총괄</span></span>
                 <span class="person-sub">영업부 총괄 — 영업부 5팀 실행·총괄 · 영업1팀은 박과장 담당 · 배포·승인</span>
                 <span class="person-tags"><span class="tag">Pickle AI</span><span class="tag">실행·총괄</span><span class="tag tag-new">부장 진급</span></span>
+              </span>
+              <span class="person-go" aria-hidden="true">채팅</span>
+            </button>
+            <!-- 영업1팀 담당 박과장(박대철 과장) — 2026-12-18 릴레이 연결 완료 · 전용 뮤즈 계정(source: team1) · 60초 폴링 · 1팀 루틴 앞단 담당 -->
+            <button type="button" class="person" data-room="team1" aria-label="박과장 · 영업1팀 담당 · 박대철 과장 · source team1 · 뮤즈 폴링 · 연결 완료">
+              <span class="avi avi-lg avi-photo avi-team1" aria-hidden="true" data-fallback="💼">
+                <img src="assets/avatars/team1.jpg?v=5" alt="" width="320" height="320" loading="lazy" onerror="window.aiOfficeAvatarFallback&amp;&amp;window.aiOfficeAvatarFallback(this)">
+              </span>
+              <span class="person-main">
+                <span class="person-name">박과장 <span class="team-chip t1">영업1팀</span></span>
+                <span class="person-sub">박대철 과장 · 영업1팀 담당 — 공모전·이벤트·경품 응모 · 현황판·대시보드 · 1팀 루틴 탐색·발표체크·보류표 앞단</span>
+                <span class="person-tags"><span class="tag">메타 뮤즈 · 60초 폴링</span><span class="tag tag-live" id="team1-via">뮤즈 폴링</span><span class="tag tag-wait" id="team1-pending" hidden></span><span class="tag tag-on">연결 완료</span><span class="tag">1팀 루틴 전담</span></span>
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
@@ -139,17 +152,6 @@
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
-            <button type="button" class="person" data-room="manus">
-              <span class="avi avi-lg avi-photo avi-sky" aria-hidden="true">
-                <img src="assets/avatars/manus.jpg?v=3" alt="" width="320" height="320" loading="lazy">
-              </span>
-              <span class="person-main">
-                <span class="person-name">차주임 <span class="team-chip t4">전 팀 서포트</span></span>
-                <span class="person-sub">전 팀 실행 지원·브라우저 보조 · 6항목 교차검증</span>
-                <span class="person-tags"><span class="tag">Manus AI</span><span class="tag">자료 정리</span></span>
-              </span>
-              <span class="person-go" aria-hidden="true">채팅</span>
-            </button>
             <!-- 영업부 마케팅팀(v1.4.13) — 전용 뮤즈 계정(source: marketing) 연결 완료 · 60초 폴링 가동 -->
             <button type="button" class="person" data-room="marketing">
               <span class="avi avi-lg avi-photo avi-marketing" aria-hidden="true">
@@ -162,15 +164,14 @@
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
-            <!-- 영업1팀 담당 박과장(박대철 과장) — 2026-12-18 릴레이 연결 완료 · 전용 뮤즈 계정(source: team1) · 60초 폴링 · 1팀 루틴 앞단 전담 -->
-            <button type="button" class="person" data-room="team1" aria-label="박과장 · 영업1팀 담당 · 박대철 과장 · source team1 · 뮤즈 폴링 · 연결 완료">
-              <span class="avi avi-lg avi-photo avi-team1" aria-hidden="true" data-fallback="💼">
-                <img src="assets/avatars/team1.jpg?v=5" alt="" width="320" height="320" loading="lazy" onerror="window.aiOfficeAvatarFallback&amp;&amp;window.aiOfficeAvatarFallback(this)">
+            <button type="button" class="person" data-room="manus">
+              <span class="avi avi-lg avi-photo avi-sky" aria-hidden="true">
+                <img src="assets/avatars/manus.jpg?v=3" alt="" width="320" height="320" loading="lazy">
               </span>
               <span class="person-main">
-                <span class="person-name">박과장 <span class="team-chip t1">영업1팀 담당</span></span>
-                <span class="person-sub">박대철 과장 · 영업1팀 담당 — 공모전·이벤트·경품 응모 · 현황판·대시보드 · 1팀 루틴 탐색·발표체크·보류표 앞단</span>
-                <span class="person-tags"><span class="tag">메타 뮤즈 · 60초 폴링</span><span class="tag tag-live" id="team1-via">뮤즈 폴링</span><span class="tag tag-wait" id="team1-pending" hidden></span><span class="tag tag-on">연결 완료</span><span class="tag">1팀 루틴 전담</span></span>
+                <span class="person-name">차주임 <span class="team-chip t4">전 팀 서포트</span></span>
+                <span class="person-sub">전 팀 실행 지원·브라우저 보조 · 6항목 교차검증</span>
+                <span class="person-tags"><span class="tag">Manus AI</span><span class="tag">자료 정리</span></span>
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
@@ -452,11 +453,11 @@
           <h4>대상 AI</h4>
           <div class="opt-row" id="target-row">
             <button type="button" class="opt" data-target="pickle" data-dept="sales"><span aria-hidden="true">🥒</span>백부장</button>
-            <button type="button" class="opt is-on" data-target="web" data-dept="sales"><span aria-hidden="true">🎵</span>김대리</button>
-            <button type="button" class="opt" data-target="gemini" data-dept="sales"><span aria-hidden="true">🔎</span>현대리</button>
-            <button type="button" class="opt" data-target="manus" data-dept="sales"><span aria-hidden="true">🤖</span>차주임</button>
-            <button type="button" class="opt" data-target="marketing" data-dept="sales"><span aria-hidden="true">📣</span>이과장</button>
             <button type="button" class="opt" data-target="team1" data-dept="sales"><span aria-hidden="true">💼</span>박과장</button>
+            <button type="button" class="opt" data-target="gemini" data-dept="sales"><span aria-hidden="true">🔎</span>현대리</button>
+            <button type="button" class="opt is-on" data-target="web" data-dept="sales"><span aria-hidden="true">🎵</span>김대리</button>
+            <button type="button" class="opt" data-target="marketing" data-dept="sales"><span aria-hidden="true">📣</span>이과장</button>
+            <button type="button" class="opt" data-target="manus" data-dept="sales"><span aria-hidden="true">🤖</span>차주임</button>
             <button type="button" class="opt" data-target="finance" data-dept="mgmt"><span aria-hidden="true">🧾</span>조계장</button>
             <button type="button" class="opt" data-target="hr" data-dept="mgmt"><span aria-hidden="true">🗂️</span>지사원</button>
             <button type="button" class="opt" data-target="system" data-dept="sales mgmt creative"><span aria-hidden="true">🛠</span>심사원</button>
@@ -522,6 +523,6 @@
   </div>
 
   <script src="js/config.js?v=14"></script>
-  <script src="js/app.js?v=47"></script>
+  <script src="js/app.js?v=48"></script>
 </body>
 </html>
