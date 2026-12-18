@@ -14,6 +14,7 @@ const INDEX = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const CONFIG = fs.readFileSync(path.join(ROOT, "js", "config.js"), "utf8");
 const APP = fs.readFileSync(path.join(ROOT, "js", "app.js"), "utf8");
 const CSS = fs.readFileSync(path.join(ROOT, "css", "style.css"), "utf8");
+const README = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
 
 const BASE = "https://ai-office-relay-n8ek.onrender.com";
 // 상대 시각 기준은 실행 시각(Date.now)이다 — 연결 점(live/stale) 검사가 실행 날짜와 무관하게 맞도록.
@@ -193,8 +194,9 @@ function assertNotIncludes(haystack, needle, message) {
 }
 
 /* ------------------------------------------------------------------ 구조 테스트 */
-test("index.html 캐시 버전이 올라간다 (app.js v45 · style.css v37)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=45"', "app.js 캐시 버전이 v45 이 아닙니다");
+/* v46 — 백부장 영업1팀 겸직 해제(영업부 총괄) · 박과장 영업1팀 전담 */
+test("index.html 캐시 버전이 올라간다 (app.js v46 · style.css v37)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=46"', "app.js 캐시 버전이 v46 이 아닙니다");
   assertIncludes(INDEX, 'css/style.css?v=37"', "style.css 캐시 버전이 v37 이 아닙니다");
 });
 
@@ -234,29 +236,68 @@ test("박과장 프로필 사진(assets/avatars/team1.jpg)이 1024×1024 JPEG �
   assertEqual(size.width + "x" + size.height, "1024x1024", "team1.jpg 해상도가 1024×1024 가 아닙니다");
 });
 
-test("직원 화면 — 박과장(영업1팀원 · team1) 카드와 백부장 영업1팀장 겸직 배지가 있다", () => {
-  const at = INDEX.indexOf('data-room="team1"');
-  assert(at !== -1, '박과장 카드가 data-room="team1" 버튼이 아닙니다');
-  const card = INDEX.slice(INDEX.lastIndexOf("<button", at), INDEX.indexOf("</button>", at) + 9);
+function personCard(roomKey) {
+  const at = INDEX.indexOf('data-room="' + roomKey + '"');
+  assert(at !== -1, '직원 카드가 data-room="' + roomKey + '" 버튼이 아닙니다');
+  return INDEX.slice(INDEX.lastIndexOf("<button", at), INDEX.indexOf("</button>", at) + 9);
+}
+
+test("직원 화면 — 박과장 카드가 영업1팀 전담, 백부장 카드가 영업부 총괄이다", () => {
+  const card = personCard("team1");
   assertIncludes(card, "박과장", "카드 이름이 박과장이 아닙니다");
-  assertIncludes(card, "영업1팀원", "박과장 카드에 영업1팀원 배지가 없습니다");
+  assertIncludes(card, "영업1팀 전담", "박과장 카드에 영업1팀 전담 배지가 없습니다");
   assertIncludes(card, "박대철", "박과장 카드에 본명(박대철 과장)이 없습니다");
+  assertIncludes(card, "연결 완료", "박과장 카드에 릴레이 연결 완료 표시가 없습니다");
   assertIncludes(INDEX, 'id="team1-via"', "박과장 카드에 폴링 방식 태그(#team1-via)가 없습니다");
   assertIncludes(INDEX, 'id="team1-pending"', "박과장 카드에 대기 건수 태그(#team1-pending)가 없습니다");
-  assertIncludes(INDEX, "영업1팀장", "백부장 카드에 영업1팀장(겸직) 표시가 없습니다");
-  assertIncludes(INDEX, "겸직", "백부장 겸직 표시가 사라졌습니다");
+  const pickleCard = personCard("pickle");
+  assertIncludes(pickleCard, "영업부 총괄", "백부장 카드에 영업부 총괄 표시가 없습니다");
+  assertNotIncludes(pickleCard, "겸직", "백부장 카드에 겸직 표시가 남아 있습니다");
   assertIncludes(INDEX, "2본부 9팀 11인", "신규 채용 반영 인원(2본부 9팀 11인)이 아닙니다");
 });
 
-test("조직도 영업1팀이 팀장(백부장 겸직)·팀원(박과장 · source team1) 2줄로 보인다", () => {
+/* v46 — 겸직 표기는 화면(index.html)·스크립트(app.js)에서 모두 해제한다.
+   README 는 인사 기록으로 '겸직 해제' 사실만 남기고 역할 표기는 영업부 총괄·영업1팀 전담으로 쓴다. */
+test("겸직 표기가 화면·스크립트에서 모두 해제됐다", () => {
+  assertNotIncludes(INDEX, "겸직", "index.html 에 '겸직' 표기가 남아 있습니다");
+  assertNotIncludes(APP, "겸직", "app.js 에 '겸직' 표기가 남아 있습니다");
+  assertIncludes(README, "겸직 해제", "README 인사 기록에 백부장 영업1팀 겸직 해제가 없습니다");
+  assertNotIncludes(README, "영업1팀장 겸직", "README 에 옛 '영업1팀장 겸직' 표기가 남아 있습니다");
+  assertNotIncludes(README, "백부장(겸직)", "README 에 옛 '백부장(겸직)' 표기가 남아 있습니다");
+});
+
+test("백부장은 영업부 총괄, 박과장은 영업1팀 전담으로 방·안내문에 적힌다", () => {
+  assertIncludes(INDEX, "영업부 총괄", "index.html 에 백부장 영업부 총괄 표기가 없습니다");
+  assertIncludes(INDEX, "영업1팀 전담", "index.html 에 박과장 영업1팀 전담 표기가 없습니다");
+  assertIncludes(APP, "영업부 총괄", "app.js 에 백부장 영업부 총괄 표기가 없습니다");
+  assertIncludes(APP, "영업1팀 전담", "app.js 에 박과장 영업1팀 전담 표기가 없습니다");
+  assertIncludes(README, "영업부 총괄", "README 에 백부장 영업부 총괄 표기가 없습니다");
+  assertIncludes(README, "영업1팀 전담", "README 에 박과장 영업1팀 전담 표기가 없습니다");
+});
+
+/* v46 — 영업1팀 루틴(07:30·09:00·13:00·14:00·19:00)의 탐색·발표체크·보류표 앞단이 박과장 전담으로 이관됐다. */
+test("영업1팀 루틴 5회차가 박과장 앞단 전담으로 표기된다", () => {
+  const routine = ["07:30", "09:00", "13:00", "14:00", "19:00"];
+  routine.forEach((at) => {
+    assertIncludes(INDEX, at, "index.html 에 영업1팀 루틴 시각(" + at + ")이 없습니다");
+    assertIncludes(APP, at, "app.js 에 영업1팀 루틴 시각(" + at + ")이 없습니다");
+  });
+  assertIncludes(APP, 'var TEAM1_ROUTINE = ["07:30", "09:00", "13:00", "14:00", "19:00"]', "app.js 의 영업1팀 루틴 상수(TEAM1_ROUTINE)가 5회차가 아닙니다");
+  assertIncludes(APP, "탐색·발표체크·보류표", "app.js 에 1팀 루틴 업무(탐색·발표체크·보류표) 표기가 없습니다");
+  assertIncludes(INDEX, "탐색·발표체크·보류표", "index.html 에 1팀 루틴 업무(탐색·발표체크·보류표) 표기가 없습니다");
+  assertIncludes(README, "07:30·09:00·13:00·14:00·19:00", "README 에 영업1팀 루틴 시각 표기가 없습니다");
+});
+
+test("조직도 영업1팀이 전담(박과장 · source team1) 1줄로 보인다", () => {
   const start = INDEX.indexOf('class="org-chart"');
   const org = INDEX.slice(start, INDEX.indexOf('id="view-settings"'));
+  assertIncludes(org, "총괄 백부장", "조직도 영업부 총괄이 백부장이 아닙니다");
   assertIncludes(org, "영업1팀", "조직도에 영업1팀이 없습니다");
-  assertIncludes(org, 'team-post">팀장', "조직도 영업1팀에 팀장 배지가 없습니다");
-  assertIncludes(org, 'team-post">팀원', "조직도 영업1팀에 팀원 배지가 없습니다");
-  assertIncludes(org, "박과장", "조직도 영업1팀원에 박과장이 없습니다");
+  assertIncludes(org, 'team-post">전담', "조직도 영업1팀에 전담 배지가 없습니다");
+  assertIncludes(org, "박과장", "조직도 영업1팀에 박과장이 없습니다");
   assertIncludes(org, "박대철 과장", "조직도에 박대철 과장 표기가 없습니다");
   assertIncludes(org, "team1", "조직도에 source team1 표기가 없습니다");
+  assertNotIncludes(org, "겸직", "조직도 영업1팀에 겸직 표기가 남아 있습니다");
 });
 
 test("보내기 설정에 박과장(team1) 대상·참여자 옵션이 영업부 자격으로 있다", () => {
@@ -633,6 +674,37 @@ test("최계장도 연결 점·실시간 연결 배지에 들어간다 (n/7)", a
     assert(tag, "최계장 카드에 확인 시각 태그가 없습니다");
     assertIncludes(tag.textContent, "확인", "확인 시각 태그 문구가 다릅니다");
     assertEqual(app.doc.getElementById("presence-pill-text").textContent, "실시간 연결 1/7", "실시간 연결 배지가 n/7 이 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("박과장(team1) 1:1 방 메뉴에 영업1팀 전담 역할과 1팀 루틴이 보인다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="team1"]').click();
+    await flush();
+    app.doc.getElementById("room-menu").click();
+    await flush();
+    const info = app.doc.getElementById("menu-room-info").textContent;
+    assertIncludes(info, "영업1팀 전담", "방 메뉴에 박과장 영업1팀 전담 역할이 없습니다");
+    assertIncludes(info, "07:30·09:00·13:00·14:00·19:00", "방 메뉴에 영업1팀 루틴 시각이 없습니다");
+    assertIncludes(info, "연결 완료", "방 메뉴에 릴레이 연결 완료 표시가 없습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("백부장 1:1 방 메뉴 역할이 영업부 총괄(겸직 없음)이다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#room-list [data-room="pickle"]').click();
+    await flush();
+    app.doc.getElementById("room-menu").click();
+    await flush();
+    const info = app.doc.getElementById("menu-room-info").textContent;
+    assertIncludes(info, "영업부 총괄", "방 메뉴에 백부장 영업부 총괄 역할이 없습니다");
+    assertNotIncludes(info, "겸직", "백부장 방 메뉴에 겸직 표기가 남아 있습니다");
   } finally {
     close(app);
   }

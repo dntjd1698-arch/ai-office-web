@@ -52,7 +52,8 @@
     system: { source: "system", label: "심사원" },
     // 크리에이티브팀(v1.4.24) — 최계장, `@choigyeonghui99` 피클이 pending?source=creative 폴링으로 답한다.
     creative: { source: "creative", label: "최계장" },
-    // 영업1팀(신규 채용, v1.4.26) — 박과장(박대철 과장), 전용 뮤즈 계정이 pending?source=team1 폴링으로 답한다.
+    // 영업1팀(v1.4.26 · 2026-12-18 연결 완료) — 박과장(박대철 과장)이 영업1팀 전담,
+    // 전용 뮤즈 계정이 pending?source=team1 폴링으로 답한다.
     team1: { source: "team1", label: "박과장" },
   };
   /* 직원 프로필 사진(실사풍 아바타). 파일이 없으면 예전 이모지로 되돌아간다. */
@@ -88,11 +89,16 @@
     system: { key: "system", label: "심사원", avatar: "🛠", photo: PHOTOS.system, cls: "avi-system" },
     // 크리에이티브팀(v1.4.24) — 최계장. 별도 부서 방(`creative`)에서만 답한다.
     creative: { key: "creative", label: "최계장", avatar: "🎨", photo: PHOTOS.choi, cls: "avi-choi" },
-    // 영업1팀(v1.4.26) — 박과장(박대철 과장). 영업부 소속 1:1 방·선택 참여자로 답한다.
+    // 영업1팀(v46) — 박과장(박대철 과장)이 영업1팀 전담으로, 영업부 소속 1:1 방·선택 참여자로 답한다.
     team1: { key: "team1", label: "박과장", avatar: "💼", photo: PHOTOS.team1, cls: "avi-team1" },
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
+  /* 영업1팀(v46) — 1팀 루틴 5회차. 2026-12-18 부로 탐색·발표체크·보류표 앞단이
+     박과장(team1) 전담으로 이관됐고, 백부장은 영업부 총괄만 맡는다. */
+  var TEAM1_ROUTINE = ["07:30", "09:00", "13:00", "14:00", "19:00"];
+  var TEAM1_ROUTINE_TASK = "탐색·발표체크·보류표";
+  var TEAM1_ROUTINE_TEXT = TEAM1_ROUTINE.join("·") + " " + TEAM1_ROUTINE_TASK;
   // 이 배열 순서가 곧 영업부 발화 순서다(기본값: 백부장 → 김대리 → 현대리 → 차주임).
   // 마케팅팀 이과장은 회의 참여자로 직접 고를 때만 발화한다(기본 참여 4인은 그대로).
   var MEMBERS = [
@@ -101,7 +107,7 @@
     { source: "gemini", label: "현대리", avatar: "🔎", photo: PHOTOS.gemini },
     { source: "manus", label: "차주임", avatar: "🤖", photo: PHOTOS.manus },
     { source: "marketing", label: "이과장", avatar: "📣", photo: PHOTOS.marketing },
-    // 영업1팀(v1.4.26) — 박과장(박대철 과장). 영업부 회의에 참여자로 고를 때만 발화한다(기본 4인은 그대로).
+    // 영업1팀(v46) — 박과장(박대철 과장) 영업1팀 전담. 영업부 회의에 참여자로 고를 때만 발화한다(기본 4인은 그대로).
     { source: "team1", label: "박과장", avatar: "💼", photo: PHOTOS.team1 },
     // 시스템팀(v1.4.16) — 전사 시스템 접근으로 영업부 회의에도 고를 수 있다(기본 4인에는 넣지 않는다).
     { source: "system", label: "심사원", avatar: "🛠", photo: PHOTOS.system },
@@ -160,7 +166,7 @@
       avatar: "grid",
       emoji: "🏢",
       pinned: true,
-      desc: "사장님 + 영업부 6인(백부장·현대리·김대리·차주임·이과장·박과장)의 방이에요. 영업부 자동 회의는 여기서 열려요. 영업1팀은 팀장 백부장(겸직) · 팀원 박과장이에요.",
+      desc: "사장님 + 영업부 6인(백부장·현대리·김대리·차주임·이과장·박과장)의 방이에요. 영업부 자동 회의는 여기서 열려요. 영업부 총괄은 백부장이고, 영업1팀은 박과장이 전담해요 — 1팀 루틴 " + TEAM1_ROUTINE.join("·") + " " + TEAM1_ROUTINE_TASK + " 앞단도 박과장이 맡아요.",
       empty: "아직 영업부 대화가 없어요.\n공모전·로얄캐닌·블로그 지시를 여기서 보내 보세요.",
     },
     {
@@ -234,7 +240,7 @@
       photo: PHOTOS.pickle,
       cls: "avi-mint",
       source: "pickle",
-      role: "피클 AI · 실행/총괄 · 2026-12-15 23:00부 진급 · 영업부 총괄(1팀은 신규 채용 전까지 겸직)",
+      role: "피클 AI · 실행/총괄 · 2026-12-15 23:00부 진급 · 영업부 총괄(영업1팀은 박과장 전담)",
       desc: "백부장에게 1회 지시를 보내는 1:1 방이에요. 5분 안에 확인해요.",
 
       empty: "백부장과의 1:1 대화가 아직 없어요.\n아래에 1회 지시를 적어 보세요.",
@@ -293,7 +299,7 @@
       empty: "이과장과의 1:1 대화가 아직 없어요.\n아래에 분석·기획 지시를 적어 보세요.",
     },
     {
-      // 영업1팀(v1.4.26) — 신규 채용 박과장(박대철 과장) · 전용 뮤즈 계정(team1) · 뮤즈 폴링.
+      // 영업1팀(v46) — 박과장(박대철 과장) 영업1팀 전담 · 전용 뮤즈 계정(team1) · 60초 폴링 · 2026-12-18 연결 완료.
       key: "team1",
       kind: "dm",
       dept: "sales",
@@ -302,8 +308,8 @@
       photo: PHOTOS.team1,
       cls: "avi-team1",
       source: "team1",
-      role: "메타 뮤즈 · 영업1팀 · 공모전·이벤트·현황판 · 60초 폴링",
-      desc: "박과장에게 1회 지시를 보내는 1:1 방이에요. 영업1팀 전담으로 공모전·이벤트·경품 응모와 현황판·대시보드를 맡아요.",
+      role: "메타 뮤즈 · 영업1팀 전담 · 1팀 루틴 " + TEAM1_ROUTINE_TEXT + " · 60초 폴링 · 연결 완료",
+      desc: "박과장에게 1회 지시를 보내는 1:1 방이에요. 영업1팀 전담으로 공모전·이벤트·경품 응모와 현황판·대시보드를 맡고, 1팀 루틴(" + TEAM1_ROUTINE.join("·") + ")의 " + TEAM1_ROUTINE_TASK + " 앞단도 직접 챙겨요. 2026-12-18 릴레이 연결이 완료됐어요.",
       empty: "박과장과의 1:1 대화가 아직 없어요.\n아래에 영업1팀 지시를 적어 보세요.",
     },
     {
