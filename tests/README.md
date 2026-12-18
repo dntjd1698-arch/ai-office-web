@@ -9,9 +9,9 @@ npm install     # jsdom 24 (devDependency)
 npm test        # node app.test.js
 ```
 
-## 검사 항목 (63건)
+## 검사 항목 (66건)
 
-- 구조: 캐시 버전(`app.js?v=51`·`style.css?v=38`), 최계장 카드(`data-room="creative"`)·마사원(creative2) 카드(`data-room="creative2"`, `#creative2-via`·`#creative2-pending`),
+- 구조: 캐시 버전(`app.js?v=52`·`style.css?v=38`), 최계장 카드(`data-room="creative"`)·마사원(creative2) 카드(`data-room="creative2"`, `#creative2-via`·`#creative2-pending`),
   보내기 설정의 최계장·creative2·심사원 옵션(`data-dept`), 조직도 크리에이티브팀 산하 편집·후가공 전담(`team-subrow`)·단일 창구 표시, 부서 안내문(릴레이 `source: creative`·`creative2`), 협조 알약, 인원 표기 `2본부 9팀 12인`.
 - 아바타: `assets/avatars/creative2.jpg` 가 기존 직원과 같은 1024×1024 JPEG 인지, 새 확정본 v3(502,488 bytes · sha256 `bb309fd5…`)와 동일한지, 캐시 버스터가 `creative2.jpg?v=3`(`CREATIVE2_AVATAR_VER` · `?v=2` 잔존 0, 다른 직원 버스터 유지)인지, 마사원 카드·말풍선이 기존 사진 아바타(`avi avi-lg avi-photo avi-choi`) 방식인지, 별도 스타일(`.avi-creative2`·`.chip-creative2`)을 새로 만들지 않았는지.
 - 방 목록·방 열기: `크리에이티브팀 방`이 경영지원부 방 뒤에 3인 방으로 보이고, 열면 제목·인원·1회 지시 칩이 최계장, 안내에 creative2·단일 창구. `마사원`(creative2) 1:1 방도 열린다.
@@ -23,5 +23,6 @@ npm test        # node app.test.js
 - 제9조: 영업부·경영지원부 방에서는 최계장·creative2 가 숨고, 크리에이티브팀 방에서는 영업부 직원이 숨는다.
 - 영업1팀(`team1`)·박과장 카드/1:1 방/선택 참여자·1팀 루틴·연결 점, 백부장 영업부 총괄·겸직 해제 표기 회귀.
 - 회귀: 영업부·경영지원부·1:1 보내기 본문이 그대로인지, 콘솔 오류 0건.
+- 발신 전용(`reply_required: false`) pending 방어: `reply_required:false` 항목이 `status:"pending"` 으로 와도 탭·방 배지, 방 미리보기(`답변 작성 중…`), `답변을 기다리는 중` 배너, 응답중(`•••`) 말풍선이 뜨지 않고, 실제 답변 대기·회의 턴 pending 은 그대로 센다.
 
 `node_modules` 는 저장소에 넣지 않습니다.

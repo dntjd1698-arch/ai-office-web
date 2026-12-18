@@ -202,10 +202,10 @@ function assertNotIncludes(haystack, needle, message) {
 
 /* ------------------------------------------------------------------ 구조 테스트 */
 /* v48 — 영업부 직원 목록 순서(백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임)와 박과장 배지 '영업1팀' */
-/* v51 — 마사원(creative2) 프로필 사진 v3(흰 배경 정장 증명사진 스타일) 교체 — app.js 캐시 버전만 +1 */
-test("index.html 캐시 버전이 올라간다 (app.js v51 · style.css v38)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=51"', "app.js 캐시 버전이 v51 이 아닙니다");
-  assertNotIncludes(INDEX, "js/app.js?v=50", "옛 app.js v50 캐시 버전이 남아 있습니다");
+/* v52 — 발신 전용(reply_required:false) pending 항목 대기 UI 방어 — app.js 캐시 버전 +1 */
+test("index.html 캐시 버전이 올라간다 (app.js v52 · style.css v38)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=52"', "app.js 캐시 버전이 v52 가 아닙니다");
+  assertNotIncludes(INDEX, "js/app.js?v=51", "옛 app.js v51 캐시 버전이 남아 있습니다");
   assertIncludes(INDEX, 'css/style.css?v=38"', "style.css 캐시 버전이 v38 이 아닙니다");
   assertNotIncludes(INDEX, 'css/style.css?v=37"', "옛 style.css v37 캐시 버전이 남아 있습니다");
 });
@@ -1484,6 +1484,122 @@ test("제9조 — creative2 는 크리에이티브팀 방에서만 고를 수 �
     assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative2"]').hidden, false, "크리에이티브팀 방에서 creative2 대상이 숨겨졌습니다");
     assertEqual(app.doc.querySelector('#member-row .opt[data-member="creative2"]').hidden, false, "크리에이티브팀 방에서 creative2 참여자가 숨겨졌습니다");
     assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative"]').classList.contains("is-on"), true, "크리에이티브팀 방 기본 1회 지시 대상이 최계장이 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+/* v52 — 발신 전용(reply_required:false)이 status:pending 으로 내려와도 대기 UI 를 띄우지 않는다 */
+test("reply_required:false 인 pending 항목은 대기 배지·배너·••• 말풍선·미리보기를 띄우지 않는다", async () => {
+  const noReply = item({
+    id: "msg_noreply_1",
+    message: "발신 전용 공지입니다",
+    source: "creative",
+    status: "pending",
+    reply: null,
+    reply_required: false,
+    room: "creative",
+    created_at: ago(30),
+    replied_at: null,
+  });
+  const app = await makeApp({ feed: [noReply] });
+  try {
+    assertEqual(app.doc.getElementById("tab-badge").hidden, true, "전체 탭 배지가 숨겨지지 않았습니다");
+    assertEqual(app.doc.getElementById("chip-unread").hidden, true, "안읽음 칩 배지가 숨겨지지 않았습니다");
+    const row = app.doc.querySelector('#room-list [data-room="creative"]');
+    assert(row, "크리에이티브팀 방 행이 없습니다");
+    assertEqual(row.querySelector(".badge"), null, "방 목록에 대기 배지가 붙었습니다");
+    const preview = row.querySelector(".row-preview").textContent;
+    assertNotIncludes(preview, "답변 작성 중", "방 미리보기에 '답변 작성 중…'이 보입니다");
+    assertIncludes(preview, "발신 전용 공지입니다", "방 미리보기에 보낸 메시지가 보이지 않습니다");
+
+    row.click();
+    await flush();
+    assertEqual(app.doc.getElementById("room-back-count").hidden, true, "뒤로 버튼 대기 건수가 숨겨지지 않았습니다");
+    assertNotIncludes(app.doc.getElementById("room-notice-text").textContent, "기다리는 중", "공지 배너에 '답변을 기다리는 중'이 보입니다");
+    assertEqual(app.doc.querySelectorAll("#chat-log .bubble.typing").length, 0, "응답중(•••) 말풍선이 그려졌습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("발신 전용 pending 이 섞여도 실제 답변 대기만 배지·배너·••• 1건으로 센다", async () => {
+  const noReply = item({
+    id: "msg_noreply_2",
+    message: "발신 전용 메시지",
+    source: "creative",
+    status: "pending",
+    reply: null,
+    reply_required: false,
+    room: "creative",
+    created_at: ago(90),
+    replied_at: null,
+  });
+  const waiting = item({
+    id: "msg_waiting_1",
+    message: "썸네일 부탁드립니다",
+    source: "creative",
+    status: "pending",
+    reply: null,
+    reply_required: true,
+    room: "creative",
+    created_at: ago(30),
+    replied_at: null,
+  });
+  const app = await makeApp({ feed: [noReply, waiting] });
+  try {
+    assertEqual(app.doc.getElementById("tab-badge").hidden, false, "전체 탭 배지가 숨겨졌습니다");
+    assertEqual(app.doc.getElementById("tab-badge").textContent, "1", "전체 대기 건수가 1이 아닙니다");
+    const row = app.doc.querySelector('#room-list [data-room="creative"]');
+    assertEqual(row.querySelector(".badge").textContent, "1", "방 배지 대기 건수가 1이 아닙니다");
+    assertIncludes(row.querySelector(".row-preview").textContent, "답변 작성 중", "방 미리보기에 '답변 작성 중…'이 없습니다");
+
+    row.click();
+    await flush();
+    assertEqual(app.doc.getElementById("room-back-count").textContent, "1", "뒤로 버튼 대기 건수가 1이 아닙니다");
+    const notice = app.doc.getElementById("room-notice-text").textContent;
+    assertEqual(notice, "⏳ 최계장 답변을 기다리는 중", "공지 배너가 실제 대기 1건만 세지 않았습니다");
+    assertNotIncludes(notice, "2건", "발신 전용 항목까지 대기 건수에 세었습니다");
+    assertEqual(app.doc.querySelectorAll("#chat-log .bubble.typing").length, 1, "응답중(•••) 말풍선이 1개가 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("회의 턴 pending(reply_required 없음/true)은 발신 전용 pending 이 섞여도 그대로 진행 중으로 보인다", async () => {
+  const noReply = item({
+    id: "msg_noreply_3",
+    message: "발신 전용 메시지",
+    source: "creative",
+    status: "pending",
+    reply: null,
+    reply_required: false,
+    room: "creative",
+    created_at: ago(90),
+    replied_at: null,
+  });
+  const turn = item({
+    id: "msg_meeting_1",
+    message: "[회의 1/2] 썸네일 시안",
+    source: "creative",
+    status: "pending",
+    reply: null,
+    meeting_id: "meet_v52",
+    turn_index: 1,
+    max_turns: 2,
+    turns_left: 1,
+    room: "creative",
+    created_at: ago(30),
+    replied_at: null,
+  });
+  const app = await makeApp({ feed: [noReply, turn] });
+  try {
+    assertEqual(app.doc.getElementById("tab-badge").textContent, "1", "회의 턴 대기 건수가 1이 아닙니다");
+    app.doc.querySelector('#room-list [data-room="creative"]').click();
+    await flush();
+    assertIncludes(app.doc.getElementById("room-notice-text").textContent, "🤝 회의 1/2 진행 중", "회의 진행 배너가 사라졌습니다");
+    assertEqual(app.doc.querySelectorAll("#chat-log .bubble.typing").length, 1, "회의 턴 응답중(•••) 말풍선이 없습니다");
+    assert(app.doc.querySelector("#chat-log .meeting-cancel-btn"), "진행 중 회의 취소 버튼이 없습니다");
   } finally {
     close(app);
   }

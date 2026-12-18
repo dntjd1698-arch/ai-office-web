@@ -1195,16 +1195,21 @@
     });
   }
 
+  /* 발신 전용(reply_required === false) 항목은 status 가 pending 이어도 답을 기다리지 않는다. */
+  function isPendingReply(item) {
+    return Boolean(item) && item.status === "pending" && item.reply_required !== false;
+  }
+
   function pendingCount(key) {
     return roomItems(key).filter(function (item) {
-      return item.status === "pending";
+      return isPendingReply(item);
     }).length;
   }
 
   /* 전체 안읽음(모든 방) — 탭 배지·필터 칩에 쓴다. */
   function pendingCountAll() {
     return state.items.filter(function (item) {
-      return item.status === "pending" && !state.hidden.has(item.id);
+      return isPendingReply(item) && !state.hidden.has(item.id);
     }).length;
   }
 
@@ -1318,7 +1323,7 @@
         ? "아직 대화가 없어요 · 보내면 말머리가 붙어요"
         : "아직 대화가 없어요";
     }
-    if (item.status === "pending" && !item.reply) return "답변 작성 중…";
+    if (isPendingReply(item) && !item.reply) return "답변 작성 중…";
     if (item.canceled === true && item.canceled_stop !== true) {
       return "🚫 회의 취소 — " + (item.canceled_reason || "사장님 지시");
     }
@@ -1455,7 +1460,7 @@
   /* --------------------------------------------------------------- 공지 배너 */
   function noticeText(room) {
     var items = roomItems(room.key).filter(function (item) {
-      return item.status === "pending";
+      return isPendingReply(item);
     });
     if (items.length) {
       var latest = items[items.length - 1];
@@ -1545,7 +1550,7 @@
       entry.last = item;
       if (item.concluded === true) entry.concluded = item;
       if (item.canceled === true) entry.canceled = true;
-      if (item.status === "pending" && !item.reply) entry.waiting = true;
+      if (isPendingReply(item) && !item.reply) entry.waiting = true;
     });
     var texts = {};
     Object.keys(entries).forEach(function (meetingId) {
@@ -1594,7 +1599,7 @@
     if (canceled) return false; // 이미 취소된 회의
     var last = list[list.length - 1];
     if (last.concluded === true) return false; // 합의로 끝난 회의
-    if (last.status === "pending") return true;
+    if (isPendingReply(last)) return true;
     return Number(last.turns_left || 0) > 0;
   }
 
@@ -1744,7 +1749,7 @@
         }
       });
       var pending = items.filter(function (item) {
-        return item.status === "pending" && !item.reply;
+        return isPendingReply(item) && !item.reply;
       });
       pending.slice(-2).forEach(function (item) {
         log.appendChild(typingBubble(item));
@@ -2319,7 +2324,7 @@
   function feedSignature(items) {
     return items
       .map(function (item) {
-        return item.id + ":" + item.status + ":" + (item.reply ? 1 : 0);
+        return item.id + ":" + item.status + ":" + (item.reply ? 1 : 0) + ":" + (item.reply_required === false ? 0 : 1);
       })
       .join("|");
   }
