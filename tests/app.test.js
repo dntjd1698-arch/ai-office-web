@@ -203,11 +203,96 @@ function assertNotIncludes(haystack, needle, message) {
 /* ------------------------------------------------------------------ 구조 테스트 */
 /* v48 — 영업부 직원 목록 순서(백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임)와 박과장 배지 '영업1팀' */
 /* v53 — 전직원 채팅방(all · 전직원 방) UI 추가 — app.js·style.css 캐시 버전 +1 */
-test("index.html 캐시 버전이 올라간다 (app.js v53 · style.css v39)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=53"', "app.js 캐시 버전이 v53 이 아닙니다");
-  assertNotIncludes(INDEX, "js/app.js?v=52", "옛 app.js v52 캐시 버전이 남아 있습니다");
+/* v54 — 직원 탭 긴 설명 축약(ORGANIZATION 카드·부서 안내·직원 카드 소개) — app.js 캐시 버전 +1 */
+test("index.html 캐시 버전이 올라간다 (app.js v54 · style.css v39)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=54"', "app.js 캐시 버전이 v54 가 아닙니다");
+  assertNotIncludes(INDEX, "js/app.js?v=53", "옛 app.js v53 캐시 버전이 남아 있습니다");
   assertIncludes(INDEX, 'css/style.css?v=39"', "style.css 캐시 버전이 v39 가 아닙니다");
   assertNotIncludes(INDEX, 'css/style.css?v=38"', "옛 style.css v38 캐시 버전이 남아 있습니다");
+});
+
+/* v54 — 직원 탭 긴 설명 축약: ORGANIZATION 카드 본문·부서별 안내·직원 카드 소개를 한 줄 소개로 정리 */
+function orgViewHtml() {
+  const start = INDEX.indexOf('id="view-org"');
+  const end = INDEX.indexOf('id="view-settings"');
+  assert(start !== -1 && end !== -1 && end > start, "직원 탭(view-org) 블록을 찾지 못했습니다");
+  return INDEX.slice(start, end);
+}
+
+function plainText(html) {
+  return String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+test("직원 탭 ORGANIZATION 카드 본문이 한 줄 소개로 축약돼 있다", () => {
+  const view = orgViewHtml();
+  const hit = /<p class="org-desc">([\s\S]*?)<\/p>/.exec(view);
+  assert(hit, "ORGANIZATION 카드 본문(org-desc)을 찾지 못했습니다");
+  const text = plainText(hit[1]);
+  assertEqual(
+    text,
+    "영업부 6인 · 경영지원부 5인 · 자산운용실 1인 체제로 운영되는 유노바 AI 조직입니다.",
+    "ORGANIZATION 카드 본문이 한 줄 소개로 축약되지 않았습니다"
+  );
+  assert(text.length <= 60, "ORGANIZATION 카드 본문이 한 줄 소개로 보기엔 깁니다(" + text.length + "자)");
+  ["07:30", "@parkmiog28", "하달형", "최종 의사결정은"].forEach((old) => {
+    assertNotIncludes(text, old, "ORGANIZATION 카드 본문에 옛 장문이 남아 있습니다: " + old);
+  });
+});
+
+test("부서별 섹션 안내(dept-note)가 역할 중심 한 줄로 축약돼 있다", () => {
+  const view = orgViewHtml();
+  const notes = [];
+  const re = /<p class="dept-note">([\s\S]*?)<\/p>/g;
+  let hit = re.exec(view);
+  while (hit) {
+    notes.push(plainText(hit[1]));
+    hit = re.exec(view);
+  }
+  assertEqual(notes.length, 3, "부서 안내문이 3개(영업부·사장님 직속·경영지원부)가 아닙니다");
+  assertEqual(
+    notes[0],
+    "백부장 총괄 아래 공모전·마케팅·영업·서포트를 담당하는 실행 본부",
+    "영업부 안내문이 역할 중심 한 줄이 아닙니다"
+  );
+  assertIncludes(notes[1], "자산운용실", "사장님 직속 안내문에 자산운용실이 없습니다");
+  assertIncludes(notes[1], "주식 투자 전담", "사장님 직속 안내문에 주식 투자 전담이 없습니다");
+  assertEqual(
+    notes[2],
+    "재무·인사·시스템·크리에이티브팀을 담당하는 관리 지원 본부",
+    "경영지원부 안내문이 역할 중심 한 줄이 아닙니다"
+  );
+  notes.forEach((note) => {
+    assert(note.length <= 45, "부서 안내문이 한 줄 소개로 보기엔 깁니다(" + note.length + "자): " + note);
+    assert(note.indexOf("\n") === -1, "부서 안내문에 줄바꿈이 있습니다");
+  });
+  ["총괄 백부장(2026-12-15 23:00부 진급)", "릴레이 `source: creative`", "규칙 제9조). 크리에이티브팀 최계장은"].forEach((old) => {
+    assertNotIncludes(view, old, "부서 안내문에 옛 장문이 남아 있습니다: " + old);
+  });
+});
+
+test("직원 카드 12인 소개(person-sub)가 모두 한 줄 이내로 축약돼 있다", () => {
+  const view = orgViewHtml();
+  const subs = [];
+  const re = /<span class="person-sub">([\s\S]*?)<\/span>/g;
+  let hit = re.exec(view);
+  while (hit) {
+    subs.push(plainText(hit[1]));
+    hit = re.exec(view);
+  }
+  assertEqual(subs.length, 12, "직원 카드 소개(person-sub)가 12명이 아닙니다");
+  subs.forEach((sub) => {
+    assert(sub.length > 0, "빈 직원 카드 소개가 있습니다");
+    assert(sub.length <= 28, "직원 카드 소개가 한 줄 이내로 축약되지 않았습니다(" + sub.length + "자): " + sub);
+  });
+  assertIncludes(view, '<span class="person-sub">영업부 총괄 · 실행·배포·승인</span>', "백부장 카드 소개가 축약본이 아닙니다");
+  assertIncludes(view, '<span class="person-sub">영업1팀 담당 · 공모전·이벤트·경품</span>', "박과장 카드 소개가 축약본이 아닙니다");
+  assertIncludes(view, '<span class="person-sub">사원 심자윤 · 시스템 개발·유지보수</span>', "심사원 카드 소개가 축약본이 아닙니다");
+  assertIncludes(view, '<span class="person-sub">원화·AI 영상 컷 전담 · 단일 창구(하달형)</span>', "최계장 카드 소개가 축약본이 아닙니다");
+  assertIncludes(view, '<span class="person-sub">최계장 팀장 직속 · 편집·후가공·TTS</span>', "마사원 카드 소개가 축약본이 아닙니다");
+  const joined = subs.join(" | ");
+  ["1팀 루틴 탐색", "ffmpeg", "전사 시스템 접근", "기프티콘", "신사업 제안", "6항목 교차검증", "매수 트리거"].forEach((old) => {
+    assertNotIncludes(joined, old, "직원 카드 소개에 옛 장문이 남아 있습니다: " + old);
+  });
 });
 
 /* v1.4.27 — 박과장 프로필 확정본(1024×1024 JPEG) 교체와 캐시 무효화 */
@@ -257,7 +342,7 @@ test("직원 화면 — 박과장 카드가 영업1팀 배지, 백부장 카드�
   assertIncludes(card, "박과장", "카드 이름이 박과장이 아닙니다");
   assertIncludes(card, 'team-chip t1">영업1팀<', "박과장 카드 배지가 '영업1팀'이 아닙니다");
   assertNotIncludes(card, 'team-chip t1">영업1팀 담당<', "박과장 카드 배지에 '담당' 표기가 남아 있습니다");
-  assertIncludes(card, "박대철 과장 · 영업1팀 담당 —", "박과장 카드 부제에 영업1팀 담당이 없습니다");
+  assertIncludes(card, "영업1팀 담당 · 공모전·이벤트·경품", "박과장 카드 부제가 한 줄 소개(영업1팀 담당 · 공모전·이벤트·경품)가 아닙니다");
   assertIncludes(card, 'aria-label="박과장 · 영업1팀 담당 ·', "박과장 카드 aria-label 에 영업1팀 담당이 없습니다");
   assertNotIncludes(card, "영업1팀 전담", "박과장 카드에 옛 영업1팀 전담 표기가 남아 있습니다");
   assertNotIncludes(card, "영업1팀 팀원", "박과장 카드에 옛 영업1팀 팀원 표기가 남아 있습니다");
@@ -387,8 +472,8 @@ test("옛 역할 표기 '영업1팀 전담'·'영업1팀 팀원'이 화면·스�
   });
   assertNotIncludes(INDEX, "영업1팀은 박과장 전담", "index.html 에 '영업1팀은 박과장 전담' 표기가 남아 있습니다");
   assertNotIncludes(INDEX, "영업1팀은 박과장(박대철 과장 · source team1)이 전담", "index.html 히어로 문장에 '전담' 표기가 남아 있습니다");
-  assertIncludes(INDEX, "영업1팀은 박과장(박대철 과장 · source team1)이 담당해요", "index.html 히어로 문장이 '담당'으로 바뀌지 않았습니다");
-  assertIncludes(INDEX, "영업1팀 담당은 박과장", "index.html 영업부 안내문이 '영업1팀 담당은 박과장'이 아닙니다");
+  assertIncludes(INDEX, "영업1팀 담당 · 공모전·이벤트·경품", "index.html 박과장 카드 부제가 '영업1팀 담당'이 아닙니다");
+  assertIncludes(INDEX, "백부장 총괄 아래 공모전·마케팅·영업·서포트를 담당하는 실행 본부", "index.html 영업부 안내문이 한 줄 소개로 축약되지 않았습니다");
   assertIncludes(APP, "영업1팀은 박과장이 담당해요", "app.js 영업부 방 설명이 '담당'으로 바뀌지 않았습니다");
   assertIncludes(APP, "영업1팀 담당으로 공모전", "app.js 박과장 1:1 방 설명이 '담당'으로 바뀌지 않았습니다");
 });
@@ -447,10 +532,10 @@ test("보내기 설정에 최계장 대상·참여자와 심사원의 크리에�
   );
 });
 
-test("부서 안내문이 크리에이티브팀 전용 방(릴레이 creative)을 설명한다", () => {
+test("크리에이티브팀 전용 방 안내가 직원 카드·README에 남아 있다", () => {
   assertNotIncludes(INDEX, "백부장 경유", "옛 '백부장 경유' 문구가 남아 있습니다");
-  assertIncludes(INDEX, "크리에이티브팀 방", "부서 안내문에 '크리에이티브팀 방' 설명이 없습니다");
-  assertIncludes(INDEX, "source: creative", "부서 안내문에 릴레이 소스(creative) 표기가 없습니다");
+  assertIncludes(INDEX, "크리에이티브팀 방", "최계장 카드에 '크리에이티브팀 방' 안내가 없습니다");
+  assertIncludes(README, "source: creative", "README 에 릴레이 소스(creative) 표기가 없습니다");
 });
 
 test("CSS 에 협조·직접 발신 알약과 방 아바타 규칙이 있다", () => {
