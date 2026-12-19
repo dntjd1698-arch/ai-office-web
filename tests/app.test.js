@@ -206,11 +206,23 @@ function assertNotIncludes(haystack, needle, message) {
 /* v54 — 직원 탭 긴 설명 축약(ORGANIZATION 카드·부서 안내·직원 카드 소개) — app.js 캐시 버전 +1 */
 /* v55 — 직원 탭 운영규칙 제1조~제10조 복원·신설 — style.css 캐시 버전 +1 (v39 → v40) */
 /* v56 — 운영규칙 상단 '전체 펼치기 / 전체 접기' 토글 — app.js v55 · style.css v41 */
-test("index.html 캐시 버전이 올라간다 (app.js v55 · style.css v41)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=55"', "app.js 캐시 버전이 v55 가 아닙니다");
-  assertNotIncludes(INDEX, "js/app.js?v=54", "옛 app.js v54 캐시 버전이 남아 있습니다");
-  assertIncludes(INDEX, 'css/style.css?v=41"', "style.css 캐시 버전이 v41 이 아닙니다");
-  assertNotIncludes(INDEX, 'css/style.css?v=40"', "옛 style.css v40 캐시 버전이 남아 있습니다");
+/* v57 — 장기 미접속·대기 적체 가시화(요약 경고 배지·상세 알림·formatAgo) — app.js v56 · style.css v42 */
+test("index.html 캐시 버전이 올라간다 (app.js v56 · style.css v42)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=56"', "app.js 캐시 버전이 v56 이 아닙니다");
+  assertNotIncludes(INDEX, "js/app.js?v=55", "옛 app.js v55 캐시 버전이 남아 있습니다");
+  assertIncludes(INDEX, 'css/style.css?v=42"', "style.css 캐시 버전이 v42 가 아닙니다");
+  assertNotIncludes(INDEX, 'css/style.css?v=41"', "옛 style.css v41 캐시 버전이 남아 있습니다");
+});
+
+test("v57 — 직원 탭에 접속·적체 경고 배지·상세 패널과 CSS 스타일이 있다", () => {
+  const view = orgViewHtml();
+  assertIncludes(view, 'id="presence-alert"', "직원 탭에 요약 경고 배지(#presence-alert)가 없습니다");
+  assertIncludes(view, 'id="presence-alert-panel"', "직원 탭에 상세 알림 패널(#presence-alert-panel)이 없습니다");
+  assertIncludes(view, 'aria-controls="presence-alert-panel"', "경고 배지에 aria-controls 가 없습니다");
+  assertIncludes(CSS, ".presence-alert", "style.css 에 .presence-alert 스타일이 없습니다");
+  assertIncludes(CSS, ".presence-alert-panel", "style.css 에 .presence-alert-panel 스타일이 없습니다");
+  assertIncludes(CSS, ".person.is-stuck", "style.css 에 .person.is-stuck 스타일이 없습니다");
+  assertIncludes(APP, "function formatAgo", "js/app.js 에 formatAgo 헬퍼가 없습니다");
 });
 
 /* v54 — 직원 탭 긴 설명 축약: ORGANIZATION 카드 본문·부서별 안내·직원 카드 소개를 한 줄 소개로 정리 */
@@ -2369,6 +2381,195 @@ test("v56 — 개별 조항을 열고 닫으면 토글 버튼 라벨·aria-press
     assertEqual(btn.textContent.trim(), "전체 펼치기", "toggle 이벤트 뒤 버튼 라벨이 '전체 펼치기'가 아닙니다");
     assertEqual(btn.getAttribute("aria-pressed"), "false", "toggle 이벤트 뒤 aria-pressed 가 false 가 아닙니다");
     assertEqual(app.errors.length, 0, "콘솔 오류: " + app.errors.join(" | "));
+  } finally {
+    close(app);
+  }
+});
+
+/* v57 — 장기 미접속 시간 표기(formatAgo) · 대기 적체/장기 끊김 경고 배지·상세 패널 */
+test("v57 — formatAgo 헬퍼가 분·시간·일 단위로 읽기 쉽게 표시한다", async () => {
+  const app = await makeApp();
+  try {
+    const formatAgo = app.window.aiOfficeFormatAgo;
+    assert(typeof formatAgo === "function", "formatAgo 헬퍼(window.aiOfficeFormatAgo)가 노출되지 않았습니다");
+    assertEqual(formatAgo(0), "방금", "0분은 '방금'이 아닙니다");
+    assertEqual(formatAgo(1), "1분 전", "1분 표기가 다릅니다");
+    assertEqual(formatAgo(59), "59분 전", "59분 표기가 다릅니다");
+    assertEqual(formatAgo(60), "1시간 전", "60분은 '1시간 전'이어야 합니다");
+    assertEqual(formatAgo(90), "1시간 30분 전", "90분 표기가 다릅니다");
+    assertEqual(formatAgo(420), "7시간 전", "420분은 '7시간 전'이어야 합니다");
+    assertEqual(formatAgo(1439), "23시간 59분 전", "1439분 표기가 다릅니다");
+    assertEqual(formatAgo(1440), "1일 전", "24시간은 '1일 전'이어야 합니다");
+    assertEqual(formatAgo(2880), "2일 전", "48시간은 '2일 전'이어야 합니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("v57 — 7시간 미접속 직원의 연결 태그·타이틀이 '7시간 전'으로 표시된다", async () => {
+  const app = await makeApp({
+    healthz: healthz({ source_last_seen: { creative: ago(7 * 3600) } }),
+  });
+  try {
+    const card = app.doc.querySelector('.person[data-room="creative"]');
+    assert(card, "최계장 카드(.person[data-room=creative])가 없습니다");
+    const dot = card.querySelector(".presence-dot");
+    assertEqual(dot.getAttribute("data-presence"), "stale", "7시간 전 확인인데 끊김(stale)이 아닙니다");
+    const tag = card.querySelector(".tag-presence");
+    assert(tag, "최계장 카드에 확인 시각 태그가 없습니다");
+    assertIncludes(tag.textContent, "끊김", "끊김 표시가 없습니다");
+    assertIncludes(tag.textContent, "7시간 전", "태그가 '7시간 전'으로 표시되지 않습니다: " + tag.textContent);
+    assertNotIncludes(tag.textContent, "420분", "태그에 분 단위(420분)가 남아 있습니다");
+    assertIncludes(card.title, "7시간 전", "카드 타이틀에 '7시간 전'이 없습니다: " + card.title);
+    assertNotIncludes(card.title, "420분", "카드 타이틀에 분 단위(420분)가 남아 있습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("v57 — 장기 끊김·대기 적체 요약 배지가 뜨고 클릭하면 상세 알림이 열린다", async () => {
+  const app = await makeApp({
+    healthz: healthz({
+      creative_pending: 1,
+      source_last_seen: { creative: ago(7 * 3600), pickle: ago(30) },
+    }),
+  });
+  try {
+    const badge = app.doc.getElementById("presence-alert");
+    assert(badge, "요약 경고 배지(#presence-alert)가 없습니다");
+    assertEqual(badge.hidden, false, "장기 끊김·대기 적체가 있는데 경고 배지가 숨겨져 있습니다");
+    assertIncludes(badge.textContent, "⚠️", "경고 배지에 경고 아이콘이 없습니다");
+    assertIncludes(badge.textContent, "끊김 1명", "경고 배지의 끊김 인원이 '1명'이 아닙니다: " + badge.textContent);
+    assertIncludes(badge.textContent, "대기 적체: 최계장 1건", "경고 배지의 대기 적체 요약이 다릅니다: " + badge.textContent);
+
+    const card = app.doc.querySelector('.person[data-room="creative"]');
+    const tag = card.querySelector(".tag-presence");
+    assertEqual(tag.textContent, "대기 1건 · 끊김", "개별 카드 태그가 '대기 1건 · 끊김'이 아닙니다: " + tag.textContent);
+    assertEqual(tag.getAttribute("data-stuck"), "true", "개별 카드 태그에 data-stuck=true 가 없습니다");
+    assert(card.classList.contains("is-stuck"), "적체 카드에 is-stuck 클래스가 없습니다");
+    assertIncludes(card.title, "대기 1건", "적체 카드 타이틀에 대기 건수가 없습니다: " + card.title);
+
+    const panel = app.doc.getElementById("presence-alert-panel");
+    assert(panel, "상세 알림 패널(#presence-alert-panel)이 없습니다");
+    assertEqual(panel.hidden, true, "상세 알림 패널이 처음부터 열려 있습니다");
+    badge.click();
+    await flush();
+    assertEqual(panel.hidden, false, "경고 배지를 눌렀는데 상세 알림 패널이 열리지 않습니다");
+    assertEqual(badge.getAttribute("aria-expanded"), "true", "패널을 연 뒤 aria-expanded 가 true 가 아닙니다");
+    assertIncludes(panel.textContent, "최계장", "상세 알림에 최계장이 없습니다");
+    const row = panel.querySelector('[data-alert-room="creative"]');
+    assert(row, "상세 알림에 최계장 항목([data-alert-room=creative])이 없습니다");
+    row.click();
+    await flush();
+    assert(card.classList.contains("is-alert-focus"), "알림 항목을 눌렀는데 해당 직원 카드가 강조되지 않습니다");
+    badge.click();
+    await flush();
+    assertEqual(panel.hidden, true, "배지를 다시 눌렀는데 상세 알림 패널이 닫히지 않습니다");
+    assertEqual(badge.getAttribute("aria-expanded"), "false", "패널을 닫은 뒤 aria-expanded 가 false 가 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("v57 — /healthz source_health(신규)의 last_seen_at·pending 으로 끊김·적체를 표시한다", async () => {
+  const app = await makeApp({
+    healthz: healthz({
+      source_last_seen: {},
+      source_health: {
+        creative: { status: "stale", last_seen_at: ago(2 * 3600), stale_seconds: 7200, pending: 2, oldest_pending_seconds: 3600 },
+        team1: { status: "live", last_seen_at: ago(30), stale_seconds: 0, pending: 0, oldest_pending_seconds: null },
+      },
+    }),
+  });
+  try {
+    const card = app.doc.querySelector('.person[data-room="creative"]');
+    assertEqual(card.querySelector(".presence-dot").getAttribute("data-presence"), "stale", "source_health 2시간 전 확인인데 끊김(stale)이 아닙니다");
+    const tag = card.querySelector(".tag-presence");
+    assertEqual(tag.textContent, "대기 2건 · 끊김", "source_health pending 2건 카드 태그가 다릅니다: " + tag.textContent);
+    assertIncludes(card.title, "2시간 전", "카드 타이틀에 '2시간 전'이 없습니다: " + card.title);
+
+    const badge = app.doc.getElementById("presence-alert");
+    assertEqual(badge.hidden, false, "source_health 기반 장기 끊김인데 경고 배지가 숨겨져 있습니다");
+    assertIncludes(badge.textContent, "끊김 1명", "끊김 인원이 '1명'이 아닙니다: " + badge.textContent);
+    assertIncludes(badge.textContent, "최계장 2건", "대기 적체에 최계장 2건이 없습니다: " + badge.textContent);
+    assertNotIncludes(badge.textContent, "박과장", "live 직원(박과장)이 경고 배지에 들어갔습니다");
+
+    const team1Card = app.doc.querySelector('.person[data-room="team1"]');
+    assertEqual(team1Card.querySelector(".presence-dot").getAttribute("data-presence"), "live", "source_health live 직원이 초록 점이 아닙니다");
+    assertEqual(team1Card.querySelector(".tag-presence").getAttribute("data-stuck"), "false", "live 직원에게 data-stuck=true 가 붙었습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("v57 — marketing·asset·system 의 *_pending 도 대기 적체 경고에 반영한다", async () => {
+  const app = await makeApp({
+    healthz: healthz({
+      marketing_pending: 2,
+      asset_pending: 1,
+      system_pending: 1,
+      source_last_seen: { marketing: ago(3 * 3600), system: ago(90 * 60) },
+    }),
+  });
+  try {
+    const badge = app.doc.getElementById("presence-alert");
+    assertEqual(badge.hidden, false, "대기 적체가 있는데 경고 배지가 숨겨져 있습니다");
+    assertIncludes(badge.textContent, "끊김 2명", "끊김 인원이 '2명'이 아닙니다: " + badge.textContent);
+    assertIncludes(badge.textContent, "이과장 2건", "대기 적체에 이과장 2건이 없습니다: " + badge.textContent);
+    assertIncludes(badge.textContent, "강이사 1건", "대기 적체에 강이사 1건이 없습니다: " + badge.textContent);
+    assertIncludes(badge.textContent, "심사원 1건", "대기 적체에 심사원 1건이 없습니다: " + badge.textContent);
+    assertEqual(
+      badge.textContent,
+      "⚠️ 끊김 2명 · 대기 적체: 이과장 2건, 강이사 1건, 심사원 1건",
+      "요약 경고 배지 문구가 다릅니다"
+    );
+
+    const mTag = app.doc.querySelector('.person[data-room="marketing"] .tag-presence');
+    assertEqual(mTag.textContent, "대기 2건 · 끊김", "이과장 카드 태그가 다릅니다: " + mTag.textContent);
+    const aTag = app.doc.querySelector('.person[data-room="asset"] .tag-presence');
+    assertEqual(aTag.textContent, "대기 1건 · 확인 기록 없음", "강이사 카드 태그가 다릅니다: " + aTag.textContent);
+    const sTag = app.doc.querySelector('.person[data-room="system"] .tag-presence');
+    assertEqual(sTag.textContent, "대기 1건 · 끊김", "심사원 카드 태그가 다릅니다: " + sTag.textContent);
+  } finally {
+    close(app);
+  }
+});
+
+test("v57 — 대기가 있어도 최근 확인(live/recent) 직원은 적체 경고로 몰지 않는다", async () => {
+  const app = await makeApp({
+    healthz: healthz({
+      creative_pending: 2,
+      team1_pending: 1,
+      source_last_seen: { creative: ago(30), team1: ago(12 * 60) },
+    }),
+  });
+  try {
+    const badge = app.doc.getElementById("presence-alert");
+    assertEqual(badge.hidden, true, "살아 있는 직원의 대기만 있는데 경고 배지가 떴습니다: " + badge.textContent);
+    const cTag = app.doc.querySelector('.person[data-room="creative"] .tag-presence');
+    assertIncludes(cTag.textContent, "확인", "live 직원 태그가 확인 표시가 아닙니다: " + cTag.textContent);
+    assertEqual(cTag.getAttribute("data-stuck"), "false", "live 직원 태그에 data-stuck=true 가 붙었습니다");
+    const tTag = app.doc.querySelector('.person[data-room="team1"] .tag-presence');
+    assertIncludes(tTag.textContent, "확인", "recent 직원 태그가 확인 표시가 아닙니다: " + tTag.textContent);
+    assertNotIncludes(tTag.textContent, "끊김", "recent 직원 태그에 끊김이 붙었습니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("v57 — 끊김이나 대기 적체가 없으면 요약 경고 배지가 숨겨진다", async () => {
+  const app = await makeApp({
+    healthz: healthz({
+      source_last_seen: { pickle: ago(30), creative: ago(60), team1: ago(90) },
+    }),
+  });
+  try {
+    const badge = app.doc.getElementById("presence-alert");
+    assertEqual(badge.hidden, true, "이상이 없는데 경고 배지가 떠 있습니다: " + badge.textContent);
+    const panel = app.doc.getElementById("presence-alert-panel");
+    assertEqual(panel.hidden, true, "이상이 없는데 상세 알림 패널이 열려 있습니다");
+    const tag = app.doc.querySelector('.person[data-room="creative"] .tag-presence');
+    assertEqual(tag.getAttribute("data-stuck"), "false", "정상 직원에게 data-stuck=true 가 붙었습니다");
   } finally {
     close(app);
   }

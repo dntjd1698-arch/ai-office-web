@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/younova-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=41">
+  <link rel="stylesheet" href="css/style.css?v=42">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -88,6 +88,9 @@
         </header>
 
         <div class="list-scroll">
+          <!-- v57: 장기 미접속·대기 적체 요약 경고 배지(renderPresence) — 클릭하면 상세 알림 패널 -->
+          <button type="button" class="presence-alert" id="presence-alert" data-level="ok" aria-expanded="false" aria-controls="presence-alert-panel" hidden></button>
+          <div class="presence-alert-panel" id="presence-alert-panel" role="region" aria-label="접속·적체 경고" hidden></div>
           <button type="button" class="me-card" id="me-card">
             <span class="avi avi-lg avi-photo avi-me" aria-hidden="true" data-fallback="🙋"><img src="assets/avatars/ceo.jpg?v=3" alt="" width="320" height="320" onerror="window.aiOfficeAvatarFallback&amp;&amp;window.aiOfficeAvatarFallback(this)"></span>
             <span class="me-main">
@@ -708,6 +711,6 @@
   </div>
 
   <script src="js/config.js?v=14"></script>
-  <script src="js/app.js?v=55"></script>
+  <script src="js/app.js?v=56"></script>
 </body>
 </html>

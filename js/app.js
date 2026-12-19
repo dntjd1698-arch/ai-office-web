@@ -495,6 +495,11 @@
     team1Pending: null,
     team1Via: "",
     salesRoomSources: [],
+    // v57: 장기 미접속·대기 적체 가시화 — /healthz source_health(신규)와 나머지 소스의 *_pending.
+    sourceHealth: {},
+    marketingPending: null,
+    assetPending: null,
+    systemPending: null,
   };
 
   /* ------------------------------------------------------------- 유틸리티 */
@@ -2026,6 +2031,18 @@
         if (body.source_last_seen && typeof body.source_last_seen === "object") {
           state.sourceLastSeen = body.source_last_seen;
         }
+        // v57: /healthz source_health(신규) — 소스별 status·last_seen_at·pending.
+        // last_seen_at 이 source_last_seen 에 없을 때만 보완한다(기존 값을 우선).
+        state.sourceHealth = {};
+        if (body.source_health && typeof body.source_health === "object") {
+          state.sourceHealth = body.source_health;
+          Object.keys(body.source_health).forEach(function (source) {
+            var entry = body.source_health[source];
+            if (entry && typeof entry.last_seen_at === "string" && entry.last_seen_at && !state.sourceLastSeen[source]) {
+              state.sourceLastSeen[source] = entry.last_seen_at;
+            }
+          });
+        }
         if (typeof body.presence_fresh_seconds === "number" && body.presence_fresh_seconds > 0) {
           state.presenceFreshMs = body.presence_fresh_seconds * 1000;
         }
@@ -2043,6 +2060,10 @@
         if (typeof body.team1_pending === "number") state.team1Pending = body.team1_pending;
         if (typeof body.team1_via === "string" && body.team1_via) state.team1Via = body.team1_via;
         if (body.rooms && Array.isArray(body.rooms.sales)) state.salesRoomSources = body.rooms.sales.slice();
+        // v57: 마케팅팀 이과장·자산운용실 강이사·시스템팀 심사원의 대기 건수.
+        if (typeof body.marketing_pending === "number") state.marketingPending = body.marketing_pending;
+        if (typeof body.asset_pending === "number") state.assetPending = body.asset_pending;
+        if (typeof body.system_pending === "number") state.systemPending = body.system_pending;
         renderStaffStatus();
         renderPresence();
         if (changed && state.roomKey) syncSheet();
@@ -2136,6 +2157,21 @@
     return (at.getHours() < 10 ? "0" : "") + at.getHours() + ":" + (at.getMinutes() < 10 ? "0" : "") + at.getMinutes();
   }
 
+  /* v57 — 경과 분(minutes)을 읽기 쉬운 단위로: 1분 미만 "방금", 60분 미만 "N분 전",
+     24시간 미만 "H시간 전" 또는 "H시간 M분 전", 24시간 이상 "D일 전". */
+  function formatAgo(minutes) {
+    var total = Math.floor(Number(minutes));
+    if (!isFinite(total) || total < 1) return "방금";
+    if (total < 60) return total + "분 전";
+    if (total < 1440) {
+      var hours = Math.floor(total / 60);
+      var rest = total % 60;
+      return rest ? hours + "시간 " + rest + "분 전" : hours + "시간 전";
+    }
+    return Math.floor(total / 1440) + "일 전";
+  }
+  window.aiOfficeFormatAgo = formatAgo;
+
   function presenceOf(roomKey) {
     var iso = lastSeenOf(roomKey);
     var at = iso ? Date.parse(iso) : NaN;
@@ -2144,16 +2180,65 @@
         level: "none",
         chip: "확인 기록 없음",
         title: "릴레이가 아직 이 직원의 확인을 받지 못했어요",
+        ago: "확인 기록 없음",
+        minutes: null,
       };
     }
     var gap = Math.max(0, Date.now() - at);
     var minutes = Math.floor(gap / 60000);
-    var ago = minutes < 1 ? "방금" : minutes + "분 전";
+    var ago = formatAgo(minutes);
     var stamp = clockLabel(iso);
     var detail = "마지막 확인 " + (stamp ? stamp + " · " : "") + ago;
-    if (gap <= state.presenceFreshMs) return { level: "live", chip: "확인 " + ago, title: detail + " (연결 정상)" };
-    if (gap <= state.presenceStaleMs) return { level: "recent", chip: "확인 " + ago, title: detail + " (조금 지연)" };
-    return { level: "stale", chip: "끊김 · " + ago, title: detail + " (폴링이 멈춘 것 같아요)" };
+    if (gap <= state.presenceFreshMs) return { level: "live", chip: "확인 " + ago, title: detail + " (연결 정상)", ago: ago, minutes: minutes };
+    if (gap <= state.presenceStaleMs) return { level: "recent", chip: "확인 " + ago, title: detail + " (조금 지연)", ago: ago, minutes: minutes };
+    return { level: "stale", chip: "끊김 · " + ago, title: detail + " (폴링이 멈춘 것 같아요)", ago: ago, minutes: minutes };
+  }
+
+  /* v57 — 소스별 대기 건수: /healthz source_health(신규)의 pending 과 기존 *_pending 중 큰 값. */
+  var PENDING_FIELDS = {
+    creative: "creativePending",
+    creative2: "creative2Pending",
+    team1: "team1Pending",
+    marketing: "marketingPending",
+    asset: "assetPending",
+    system: "systemPending",
+  };
+
+  function pendingOf(roomKey) {
+    var count = null;
+    var field = PENDING_FIELDS[roomKey];
+    if (field && typeof state[field] === "number") count = state[field];
+    presenceSourcesOf(roomKey).forEach(function (source) {
+      var entry = state.sourceHealth && state.sourceHealth[source];
+      if (entry && typeof entry.pending === "number") {
+        count = count == null ? entry.pending : Math.max(count, entry.pending);
+      }
+    });
+    return count == null ? 0 : count;
+  }
+
+  /* v57 — 경고·알림에 쓰는 직원 이름(방 이름이 아니라 말풍선 라벨: 크리에이티브팀 방 → 최계장). */
+  function presenceNameOf(roomKey) {
+    var sources = presenceSourcesOf(roomKey);
+    var speaker = SPEAKERS[sources[0]] || SPEAKERS[roomKey];
+    if (speaker && speaker.label) return speaker.label;
+    var room = ROOM_MAP[roomKey];
+    return room ? room.name : roomKey;
+  }
+
+  /* v57 — 장기 끊김(stale) 또는 대기 적체(pending > 0 && stale/none)일 때의 카드 태그 문구. */
+  function presenceTagText(status, pending) {
+    if (pending > 0 && status.level === "stale") return "대기 " + pending + "건 · 끊김";
+    if (pending > 0 && status.level === "none") return "대기 " + pending + "건 · 확인 기록 없음";
+    return status.chip;
+  }
+
+  /* v57 — 상세 알림 패널의 한 줄 문구. */
+  function presenceAlertLabel(item) {
+    var status = item.status;
+    if (item.pending > 0 && status.level === "stale") return "대기 " + item.pending + "건 · 끊김 · " + status.ago;
+    if (item.pending > 0 && status.level === "none") return "대기 " + item.pending + "건 · 확인 기록 없음";
+    return status.chip;
   }
 
   function presenceDotOf(card) {
@@ -2179,16 +2264,30 @@
     return tag;
   }
 
-  /* 직원 카드의 연결 점·‘확인 n분 전’ 태그와 ‘실시간 연결 n/n’ 배지를 함께 그립니다. */
+  /* 직원 카드의 연결 점·‘확인 n분 전’ 태그와 ‘실시간 연결 n/n’ 배지,
+     장기 끊김·대기 적체 경고(요약 배지·상세 패널)를 함께 그립니다. */
   function renderPresence() {
     var live = 0;
     var known = 0;
+    var staleCount = 0;
+    var alertRows = [];
+    var stuckNames = [];
     PRESENCE_ROOMS.forEach(function (roomKey) {
       var card = document.querySelector('.person[data-room="' + roomKey + '"]');
       if (!card) return;
       var status = presenceOf(roomKey);
+      var pending = pendingOf(roomKey);
+      var offline = status.level === "stale" || status.level === "none";
+      var isStuck = pending > 0 && offline;
+      var room = ROOM_MAP[roomKey];
+      var name = presenceNameOf(roomKey);
       if (status.level === "live") live += 1;
       if (status.level !== "none") known += 1;
+      if (status.level === "stale") staleCount += 1;
+      if (isStuck) stuckNames.push(name + " " + pending + "건");
+      if (status.level === "stale" || isStuck) {
+        alertRows.push({ roomKey: roomKey, name: name, status: status, pending: pending, stuck: isStuck });
+      }
       var dot = presenceDotOf(card);
       if (dot) {
         dot.setAttribute("data-presence", status.level);
@@ -2197,11 +2296,14 @@
       var tag = presenceTagOf(card);
       if (tag) {
         tag.setAttribute("data-presence", status.level);
-        tag.textContent = status.chip;
+        tag.setAttribute("data-stuck", isStuck ? "true" : "false");
+        tag.textContent = presenceTagText(status, pending);
       }
-      var room = ROOM_MAP[roomKey];
-      card.title = (room ? room.name + " · " : "") + status.title;
+      card.classList.toggle("is-stuck", isStuck);
+      card.title = (room ? room.name + " · " : "") + status.title + (pending > 0 ? " · 대기 " + pending + "건" : "");
     });
+
+    renderPresenceAlert(staleCount, alertRows, stuckNames);
 
     var pill = el("presence-pill");
     if (!pill) return;
@@ -2212,6 +2314,54 @@
     pill.title = known
       ? "폴링 직원 " + total + "명 중 " + live + "명이 10분 이내에 확인했어요. 초록 10분 이내 · 노랑 30분 이내 · 회색 그 밖."
       : "폴링 직원의 확인 기록을 아직 받지 못했어요.";
+  }
+
+  /* v57 — 요약 경고 배지(⚠️ 끊김 N명 · 대기 적체: 최계장 1건)와 클릭 시 상세 알림 패널. */
+  function renderPresenceAlert(staleCount, rows, stuckNames) {
+    var badge = el("presence-alert");
+    var panel = el("presence-alert-panel");
+    var hasIssue = staleCount > 0 || rows.length > 0;
+    if (badge) {
+      var parts = [];
+      if (staleCount > 0) parts.push("⚠️ 끊김 " + staleCount + "명");
+      if (stuckNames.length) parts.push((parts.length ? " · " : "⚠️ ") + "대기 적체: " + stuckNames.join(", "));
+      badge.hidden = !hasIssue;
+      badge.setAttribute("data-level", hasIssue ? "warn" : "ok");
+      badge.textContent = hasIssue ? parts.join("") : "";
+      badge.title = hasIssue
+        ? "장기 미접속 " + staleCount + "명 · 대기 적체 " + stuckNames.length + "명 — 누르면 해당 직원을 보여 줘요"
+        : "끊김이나 대기 적체가 없어요";
+      badge.setAttribute("aria-expanded", panel && !panel.hidden && hasIssue ? "true" : "false");
+    }
+    if (!panel) return;
+    if (!hasIssue) {
+      panel.hidden = true;
+      panel.innerHTML = "";
+      return;
+    }
+    panel.innerHTML =
+      '<p class="presence-alert-head">접속·대기 적체 알림</p>' +
+      '<div class="presence-alert-list">' +
+      rows.map(function (item) {
+        return (
+          '<button type="button" class="presence-alert-item" data-alert-room="' + esc(item.roomKey) + '">' +
+          "<b>" + esc(item.name) + "</b><span>" + esc(presenceAlertLabel(item)) + "</span></button>"
+        );
+      }).join("") +
+      "</div>";
+  }
+
+  /* v57 — 알림 항목을 누르면 해당 직원 카드로 이동해 잠깐 강조한다. */
+  function focusPersonCard(roomKey) {
+    var card = document.querySelector('.person[data-room="' + roomKey + '"]');
+    if (!card) return false;
+    if (typeof card.scrollIntoView === "function") card.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (typeof card.focus === "function") card.focus();
+    card.classList.add("is-alert-focus");
+    window.setTimeout(function () {
+      card.classList.remove("is-alert-focus");
+    }, 1600);
+    return true;
   }
 
   /* v55 — 직원 탭 운영규칙 '전체 펼치기 / 전체 접기' 토글(제1조~제10조 details.rule-fold 일괄 여닫기).
@@ -2649,6 +2799,27 @@
       renderPicker();
       showSheet("picker-sheet");
     });
+
+    /* v57: 장기 미접속·대기 적체 요약 경고 배지 ↔ 상세 알림 패널 */
+    var presenceAlert = el("presence-alert");
+    if (presenceAlert) {
+      presenceAlert.addEventListener("click", function () {
+        var panel = el("presence-alert-panel");
+        if (!panel) return;
+        var open = panel.hidden;
+        panel.hidden = !open;
+        presenceAlert.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open && typeof panel.scrollIntoView === "function") panel.scrollIntoView({ block: "nearest" });
+      });
+    }
+    var presenceAlertPanel = el("presence-alert-panel");
+    if (presenceAlertPanel) {
+      presenceAlertPanel.addEventListener("click", function (event) {
+        var row = event.target && event.target.closest ? event.target.closest("[data-alert-room]") : null;
+        if (!row) return;
+        focusPersonCard(row.getAttribute("data-alert-room"));
+      });
+    }
 
     /* 직원/사업부 */
     document.querySelectorAll("[data-room]").forEach(function (node) {

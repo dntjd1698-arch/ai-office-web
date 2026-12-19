@@ -42,6 +42,7 @@
      `presence_fresh_seconds`·`presence_recent_seconds` 에서 받아옵니다). 점·태그에 마우스를 올리면
      `마지막 확인 13:20 · 3분 전` 처럼 정확한 시각이 나옵니다. Gemini·Manus 자동 응답 직원(현대리·차주임·조계장·지사원)은
      폴링하지 않으므로 점을 달지 않습니다(가짜 ‘끊김’이 보이지 않도록).
+   - **장기 미접속·대기 적체 가시화(v57 · `js/app.js?v=56` · `css/style.css?v=42`)**: 직원 탭 맨 위에 요약 경고 배지(`#presence-alert`, 예: `⚠️ 끊김 1명 · 대기 적체: 최계장 1건`)가 뜹니다. 기준은 `/healthz`의 신규 `source_health`(`status`·`last_seen_at`·`pending`) 또는 기존 `source_last_seen` + `*_pending`(`creative_pending`·`creative2_pending`·`team1_pending`·`marketing_pending`·`asset_pending`·`system_pending`)입니다. 장기 끊김(`stale`) 직원이 있거나 `pending > 0`이면서 끊김(`stale` 또는 확인 기록 없음)인 직원이 있으면 표시되고, 누르면 상세 알림 패널(`#presence-alert-panel`)이 열려 해당 직원 이름을 눌러 카드로 이동할 수 있습니다. 개별 직원 카드 태그는 `대기 N건 · 끊김`(기록이 없으면 `대기 N건 · 확인 기록 없음`)으로 바뀌고 카드 타이틀에도 `· 대기 N건`이 붙습니다. 경과 시간은 `formatAgo`로 60분 미만 `N분 전`, 24시간 미만 `H시간 전`/`H시간 M분 전`, 24시간 이상 `D일 전`으로 표시합니다(예: `420분 전` → `7시간 전`). 기존 연결 점(`.presence-dot`)·`.tag-presence`·`실시간 연결 n/8` 배지는 그대로입니다.
 3. **⚙️ 설정** — 계정(로그아웃), 화면 테마, 숨긴 대화 되돌리기, 릴레이 주소.
 
 ## 채팅방
@@ -144,7 +145,7 @@ npm install        # jsdom (devDependency)
 npm test
 ```
 
-방 목록·부서 표시(제9조)·보내기 본문·협조(`--coop`) 알약·`/healthz` 대시보드 상태(연결 점 n/8, `creative_pending`·`creative_via`·`creative2_pending`·`creative2_via`·`rooms.creative`, `team1_pending`·`team1_via`·`rooms.sales`)·박과장(`team1`) 1:1 방·영업부 선택 참여자·**백부장 영업부 총괄/박과장 영업1팀 담당 표기·겸직 해제·1팀 루틴 5회차 앞단 전담**·**creative2(마사원) 1:1 방·조직도 산하 자리·단일 창구(최계장 하달형)·마케팅↔creative2 협업 노출**·**직원 탭 운영규칙 제1조~제10조(v55: 접이식 1~9조·기본 펼침 제10조·4개 카테고리 계정 아이디·비밀값 미포함·공개본 마스킹·비공개 미니앱 안내 1줄 · v56: 전체 펼치기/전체 접기 토글·개별 토글 라벨/aria-pressed 동기화)**을 검사하며, 콘솔 오류 0건도 함께 확인합니다.
+방 목록·부서 표시(제9조)·보내기 본문·협조(`--coop`) 알약·`/healthz` 대시보드 상태(연결 점 n/8, `creative_pending`·`creative_via`·`creative2_pending`·`creative2_via`·`rooms.creative`, `team1_pending`·`team1_via`·`rooms.sales`)·박과장(`team1`) 1:1 방·영업부 선택 참여자·**백부장 영업부 총괄/박과장 영업1팀 담당 표기·겸직 해제·1팀 루틴 5회차 앞단 전담**·**creative2(마사원) 1:1 방·조직도 산하 자리·단일 창구(최계장 하달형)·마케팅↔creative2 협업 노출**·**직원 탭 운영규칙 제1조~제10조(v55: 접이식 1~9조·기본 펼침 제10조·4개 카테고리 계정 아이디·비밀값 미포함·공개본 마스킹·비공개 미니앱 안내 1줄 · v56: 전체 펼치기/전체 접기 토글·개별 토글 라벨/aria-pressed 동기화)**·**장기 미접속·대기 적체 가시화(v57: `formatAgo` 분/시간/일 표기·요약 경고 배지·상세 알림 패널·`source_health`/`*_pending` 반영·개별 카드 `대기 N건 · 끊김`)**을 검사하며, 콘솔 오류 0건도 함께 확인합니다.
 
 ## GitHub Pages
 
