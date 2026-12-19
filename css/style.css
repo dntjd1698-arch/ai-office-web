@@ -1628,6 +1628,88 @@ body { min-height: 100dvh; }
 .rule-body li { font-size: 12px; color: var(--muted); line-height: 1.55; }
 .rule-body b { color: var(--text); font-weight: 700; }
 
+/* v55 — 직원 탭 하단 운영규칙 제1조~제10조 (제1~9조 접이식 · 제10조 기본 펼침) */
+.rule-lead { margin: 0 18px 10px; font-size: 11.5px; color: var(--muted-2); line-height: 1.55; }
+.rule-lead b { color: var(--muted); font-weight: 700; }
+.rule-list { margin: 0 16px 26px; display: flex; flex-direction: column; gap: 10px; }
+.rule-fold { margin-bottom: 0; padding: 0; overflow: hidden; }
+.rule-fold > summary.rule-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "no title arrow" "brief brief brief";
+  align-items: center;
+  gap: 3px 8px;
+  margin: 0;
+  padding: 11px 13px;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.rule-fold > summary.rule-head::-webkit-details-marker { display: none; }
+.rule-fold > summary.rule-head > .rule-no { grid-area: no; }
+.rule-fold > summary.rule-head > b { grid-area: title; font-size: 13.5px; letter-spacing: -0.02em; }
+.rule-fold > summary.rule-head > .rule-brief {
+  grid-area: brief;
+  font-size: 11px;
+  color: var(--muted-2);
+  line-height: 1.45;
+}
+.rule-fold > summary.rule-head::after {
+  content: "▾";
+  grid-area: arrow;
+  font-size: 11px;
+  color: var(--muted-2);
+  transition: transform 0.15s ease;
+}
+.rule-fold[open] > summary.rule-head::after { transform: rotate(180deg); }
+.rule-fold > .rule-body { padding: 0 14px 12px 22px; }
+.rule-account > summary.rule-head > b { color: var(--teal); }
+.rule-note {
+  margin: 0 14px 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(20, 184, 166, 0.08);
+  border: 1px solid rgba(20, 184, 166, 0.22);
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.rule-note b { color: var(--text); font-weight: 700; }
+.rule-cat { margin: 0 14px 12px; }
+.rule-cat:last-child { margin-bottom: 14px; }
+.rule-cat-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.rule-acct { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rule-acct li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(148, 163, 184, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.rule-acct .acct-name { color: var(--text); font-weight: 600; }
+.rule-acct .acct-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: #99f6e4;
+  word-break: break-all;
+}
+.rule-acct .acct-sub { font-size: 10.5px; color: var(--muted-2); font-weight: 400; }
+.rule-acct .acct-method { flex-basis: 100%; font-size: 11px; font-weight: 700; color: var(--muted); }
+.rule-acct .acct-svcs { flex-basis: 100%; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+.rule-fold .mono,
+.rule-body .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #99f6e4; }
+
 @media (max-width: 380px) {
   .team-list li { grid-template-columns: 78px 44px 1fr; font-size: 11px; }
   .brand-slogan { display: none; }
