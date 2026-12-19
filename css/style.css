@@ -1450,6 +1450,64 @@ body { min-height: 100dvh; }
 .presence-pill[data-presence="live"] { color: #bbf7d0; border-color: rgba(34, 197, 94, 0.36); }
 .presence-pill[data-presence="recent"] { color: #fde68a; border-color: rgba(250, 204, 21, 0.36); }
 
+/* ==================================== 장기 미접속·대기 적체 경고(v57)
+   /healthz source_last_seen·source_health + *_pending 기준. 직원 탭 맨 위 요약 배지와 상세 패널. */
+.presence-alert {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  background: rgba(245, 158, 11, 0.12);
+  color: #fde68a;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+}
+.presence-alert[hidden] { display: none; }
+.presence-alert:active { background: rgba(245, 158, 11, 0.2); }
+.presence-alert-panel {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: rgba(15, 23, 42, 0.72);
+}
+.presence-alert-panel[hidden] { display: none; }
+.presence-alert-head {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fcd9b6;
+  letter-spacing: 0.01em;
+}
+.presence-alert-list { display: flex; flex-direction: column; gap: 4px; }
+.presence-alert-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(100, 116, 139, 0.32);
+  background: rgba(30, 41, 59, 0.6);
+  color: var(--text);
+  font-size: 12px;
+  text-align: left;
+}
+.presence-alert-item b { font-weight: 700; }
+.presence-alert-item span { color: #fde68a; font-size: 11.5px; }
+.person.is-stuck { box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.34); }
+.person.is-stuck .avi > .presence-dot { background: #f59e0b; }
+.person.is-alert-focus { box-shadow: inset 0 0 0 2px #fbbf24, 0 0 0 2px rgba(251, 191, 36, 0.28); }
+.tag-presence[data-stuck="true"] { color: #fde68a; border-color: rgba(245, 158, 11, 0.45); }
+.tag-presence[data-stuck="true"]::before { background: #f59e0b; }
+
 /* ======================================================== 시스템팀(강계장)
    새 피클 계정 연결 전 좌석 — 사진 아바타 대신 코드 글리프, 액션 없이 '준비 중' */
 .avi-ke {

@@ -9,7 +9,9 @@ npm install     # jsdom 24 (devDependency)
 npm test        # node app.test.js
 ```
 
-## 검사 항목 (88건)
+## 검사 항목 (96건)
+
+- 장기 미접속·대기 적체 가시화(v57): `formatAgo` 헬퍼 단위 테스트(방금·N분 전·H시간 전/H시간 M분 전·D일 전), 7시간 미접속 직원 태그·타이틀 `7시간 전` 표시(`420분` 잔존 0), `creative_pending`+7시간 stale 시 요약 배지 `⚠️ 끊김 1명 · 대기 적체: 최계장 1건`·상세 패널 표시·배지 클릭 토글(`aria-expanded`)·알림 항목 클릭 시 직원 카드 강조(`is-alert-focus`)·개별 카드 `대기 1건 · 끊김`/`data-stuck`/`is-stuck`/타이틀, `/healthz source_health`(신규)의 `last_seen_at`·`pending` 반영과 live 직원 제외, `marketing_pending`·`asset_pending`·`system_pending` 반영(기록 없는 pending 은 `확인 기록 없음`), live/recent 직원의 대기는 적체 경고로 몰지 않음, 이상 없을 때 배지·패널 숨김, 구조(배지·패널·CSS·`formatAgo`)와 캐시 버전(`app.js?v=56`·`style.css?v=42`).
 
 - 직원 탭 운영규칙 전체 펼치기/접기 토글(v56): 운영규칙 헤더 행(`rule-head-row`)에 `#org-rules-toggle` 토글 버튼(`type="button"`·`aria-controls="org-rules"`·초기 '전체 펼치기'·`aria-pressed="false"`), 클릭 시 제1조~제10조 `details.rule-fold` 일괄 펼침('전체 접기'·`aria-pressed="true"`)·일괄 접힘('전체 펼치기'·`aria-pressed="false"`)·재펼침, 개별 조항 `summary` 클릭 및 `toggle` 이벤트 시 버튼 라벨·`aria-pressed` 동기화, 콘솔 오류 0건, `style.css` 의 `.rule-head-row`/`.rule-toggle` 스타일과 캐시 버전(`app.js?v=55`·`style.css?v=41`).
 
