@@ -9,11 +9,12 @@ npm install     # jsdom 24 (devDependency)
 npm test        # node app.test.js
 ```
 
-## 검사 항목 (78건)
+## 검사 항목 (84건)
 
+- 직원 탭 운영규칙 제1조~제10조(v55): 조직도 아래 `#org-rules` 섹션, 제1~9조 접이식(`details.rule-card.rule-fold`, 9개 모두 `open` 없음)과 핵심 요약 1줄, 제10조만 기본 펼침(`open` · `rule-account`), 업무현황판 `RULES` 최신 원문(제1~9조 제목·문구·2본부 9팀 12인·심사원 전사 시스템 접근 예외), 제10조 4개 카테고리(① 핵심 메일·클라우드·개발/인프라 ② 수익·콘텐츠·SNS·간편인증 ③ 설문 패널(조회 전용 · 8곳) ④ 공모전·이벤트·공공기관)와 서비스·주소·계정 아이디, 비밀번호·API 키·토큰 등 민감값 미포함(패턴 검사), 직원 탭 렌더링 시 10개 조항·카테고리 4개·콘솔 오류 0건.
 - 직원 탭 문구 축약(v54): `YOUNOVA ORGANIZATION` 카드 본문(org-desc)·부서별 안내문(dept-note)·직원 카드 12인 소개(person-sub)가 한 줄 소개로 축약됐는지(문구·글자 수), 옛 장문(루틴 시각·피클 핸들·ffmpeg·기프티콘 등)이 남지 않았는지.
 - 전직원 방(`all` · 전직원 방 13인, v53): 목록 맨 위 고정·인원 13명·전직원 방 아바타(`.avi-team.avi-all`), 열면 제목·인원·1회 지시 기본 대상(백부장)·전 직원 12인 안내, 대상·참여자 옵션 12인 전원(강이사 `data-target/data-member="asset" data-dept="all"` 포함), 1회 지시 `{source, room: "all"}`, 회의 기본 12인 참여(`room: "all"`, `2회씩 (24턴)`)·참여자 선택, `room: "all"` 항목만 전직원 방에 모이고 부서 방 전용 항목은 섞이지 않음, 협조(`room=all`) 항목은 전직원 방에 모이되 부서 방 노출 범위(PR #4) 유지, 전직원 방 대기 배지·배너·•••(v52 `reply_required:false` 방어 유지), 제9조 — 강이사 옵션은 전직원 방에서만 보임.
-- 구조: 캐시 버전(`app.js?v=54`·`style.css?v=39`), 최계장 카드(`data-room="creative"`)·마사원(creative2) 카드(`data-room="creative2"`, `#creative2-via`·`#creative2-pending`),
+- 구조: 캐시 버전(`app.js?v=54`·`style.css?v=40`), 최계장 카드(`data-room="creative"`)·마사원(creative2) 카드(`data-room="creative2"`, `#creative2-via`·`#creative2-pending`),
   보내기 설정의 최계장·creative2·심사원 옵션(`data-dept`), 조직도 크리에이티브팀 산하 편집·후가공 전담(`team-subrow`)·단일 창구 표시, 크리에이티브팀 방 안내(최계장 카드·README `source: creative`), 협조 알약, 인원 표기 `2본부 9팀 12인`.
 - 아바타: `assets/avatars/creative2.jpg` 가 기존 직원과 같은 1024×1024 JPEG 인지, 새 확정본 v3(502,488 bytes · sha256 `bb309fd5…`)와 동일한지, 캐시 버스터가 `creative2.jpg?v=3`(`CREATIVE2_AVATAR_VER` · `?v=2` 잔존 0, 다른 직원 버스터 유지)인지, 마사원 카드·말풍선이 기존 사진 아바타(`avi avi-lg avi-photo avi-choi`) 방식인지, 별도 스타일(`.avi-creative2`·`.chip-creative2`)을 새로 만들지 않았는지.
 - 방 목록·방 열기: `크리에이티브팀 방`이 경영지원부 방 뒤에 3인 방으로 보이고, 열면 제목·인원·1회 지시 칩이 최계장, 안내에 creative2·단일 창구. `마사원`(creative2) 1:1 방도 열린다.

@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/younova-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=39">
+  <link rel="stylesheet" href="css/style.css?v=40">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -305,6 +305,165 @@
                 <li><span class="team-name">자산운용실</span><span class="team-who team-who-live">강이사</span><span class="team-task">주식 투자 전담 · 종목·수급 분석·포트폴리오·매수 트리거 (전용 뮤즈 계정 source asset 연결 완료 · 10분 폴링)</span></li>
               </ul>
             </div>
+          </div>
+
+          <!-- v55 — 운영규칙 제1조~제10조 (2026-12-19). PR #2(66f6177)에서 업무현황판으로 옮겼던 직원 탭 운영규칙을
+               복원(제1조~제9조는 업무현황판 RULES 원문 그대로 · 접이식)하고, 제10조(업무용 서비스·계정 아이디 기준)를 신설했다.
+               비밀번호·API 키·토큰 등 민감값은 적지 않는다(제3조·제10조). -->
+          <h2 class="section-title" id="org-rules-title">운영규칙 <span class="h2-hint">제1조~제10조 · 2026-12-19 기준</span></h2>
+          <p class="rule-lead">제1조~제9조는 접어 두었어요(누르면 펼쳐짐). 새 <b>제10조 업무용 서비스·계정 아이디 기준</b>은 펼쳐서 보여요. 규칙 관리·갱신은 인사팀 지사원 담당.</p>
+          <div class="rule-list" id="org-rules">
+            <details class="rule-card rule-fold" data-rule="제1조">
+              <summary class="rule-head">
+                <span class="rule-no">제1조</span>
+                <b>조사·승인 후 실행</b>
+                <span class="rule-brief">대외 실행·발행은 사전 조사 후 사장님 승인</span>
+              </summary>
+              <ul class="rule-body">
+                <li>모든 대외 실행과 발행은 <b>사전 조사 후 사장님 승인</b>을 받아 진행합니다.</li>
+                <li>블로그는 <b>원고·썸네일만 전달</b>하며, 무단 로그인·임시저장·발행은 하지 않습니다.</li>
+              </ul>
+            </details>
+
+            <details class="rule-card rule-fold" data-rule="제2조">
+              <summary class="rule-head">
+                <span class="rule-no">제2조</span>
+                <b>대리 설문·자동 가입 금지</b>
+                <span class="rule-brief">본인인증·캡차·임의 가입·대리 응답 금지 (조회 전용)</span>
+              </summary>
+              <ul class="rule-body">
+                <li><b>본인인증·캡차 통과·임의 계정 가입·설문 패널 대리 응답</b>은 하지 않습니다(<b>조회 전용</b>).</li>
+              </ul>
+            </details>
+
+            <details class="rule-card rule-fold" data-rule="제3조">
+              <summary class="rule-head">
+                <span class="rule-no">제3조</span>
+                <b>내부·개인정보 비공개</b>
+                <span class="rule-brief">사생활·민감정보·비밀키·계정 인증정보 외부 노출 금지</span>
+              </summary>
+              <ul class="rule-body">
+                <li>사장님과 가족의 사생활·민감정보·<b>비밀키</b>·계정 인증정보는 외부 공개 및 대화·문서 노출을 금지합니다.</li>
+              </ul>
+            </details>
+
+            <details class="rule-card rule-fold" data-rule="제4조">
+              <summary class="rule-head">
+                <span class="rule-no">제4조</span>
+                <b>정기 루틴 준수</b>
+                <span class="rule-brief">06:50·07:00 브리핑 시작 · 09:00·13:00·19:00 체크 · 23:00·23:50 마감</span>
+              </summary>
+              <ul class="rule-body">
+                <li>매일 <b>06:50 버드 브리핑 메일</b> 확인 → <b>07:00 아침 통합 브리핑</b>으로 하루를 열고, 정기 발표 체크는 <b>09:00·13:00·19:00</b> 하루 세 번 돌립니다.</li>
+                <li>매일 <b>23:00 일일 업무 회고</b>, <b>23:50 일일 결론 정리 및 요약 이미지화</b>로 하루를 마감합니다.</li>
+              </ul>
+            </details>
+
+            <details class="rule-card rule-fold" data-rule="제5조">
+              <summary class="rule-head">
+                <span class="rule-no">제5조</span>
+                <b>단일 주제·간결 보고</b>
+                <span class="rule-brief">단일 주제 · 판정 | 근거 | 다음 액션</span>
+              </summary>
+              <ul class="rule-body">
+                <li>회의와 보고는 <b>단일 주제</b>로 <span class="mono">판정 | 근거 | 다음 액션</span> 순서로 명확·간결하게 정리합니다.</li>
+              </ul>
+            </details>
+
+            <details class="rule-card rule-fold" data-rule="제6조">
+              <summary class="rule-head">
+                <span class="rule-no">제6조</span>
+                <b>검증·정산 기준</b>
+                <span class="rule-brief">교차검증 6항목 · 재무 정산 6필드(일자·팀·구분·항목·금액·증빙)</span>
+              </summary>
+              <ul class="rule-body">
+                <li><b>교차검증 6항목</b>과 <b>재무 정산 6필드</b>(일자·팀·구분·항목·금액·증빙) 기준을 준수합니다.</li>
+              </ul>
+            </details>
+
+            <details class="rule-card rule-fold" data-rule="제7조">
+              <summary class="rule-head">
+                <span class="rule-no">제7조</span>
+                <b>브랜드·톤 통일</b>
+                <span class="rule-brief">유노바(YOUNOVA) · 슬로건 · 네이비 #0B192C · 청록 #2EC4B6</span>
+              </summary>
+              <ul class="rule-body">
+                <li>회사명 <b>유노바(YOUNOVA)</b>, 슬로건 <b>&ldquo;매일의 기회를 당신의 궤도로&rdquo;</b>, 브랜드 컬러 네이비 <span class="mono">#0B192C</span>·청록 <span class="mono">#2EC4B6</span>를 따릅니다.</li>
+              </ul>
+            </details>
+
+            <details class="rule-card rule-fold" data-rule="제8조">
+              <summary class="rule-head">
+                <span class="rule-no">제8조</span>
+                <b>최종 결정·시스템 이관</b>
+                <span class="rule-brief">결정 사장님 · 영업부 총괄 백부장 · 시스템 개발·유지보수 심사원</span>
+              </summary>
+              <ul class="rule-body">
+                <li>최종 결정권은 <b>사장님</b>, 영업부 총괄은 <b>백부장</b>, 시스템 개발·유지보수·장애 대응은 <b>심사원</b> 전담입니다(백부장에게 시스템 업무가 오면 심사원에게 즉시 이관).</li>
+              </ul>
+            </details>
+
+            <details class="rule-card rule-fold" data-rule="제9조">
+              <summary class="rule-head">
+                <span class="rule-no">제9조</span>
+                <b>부서 회의 분리 원칙</b>
+                <span class="rule-brief">2본부 9팀 12인 · 부서 회의 분리 · 심사원 전사 시스템 접근 예외</span>
+              </summary>
+              <ul class="rule-body">
+                <li>2본부 9팀 12인 조직에서 경영지원부(조계장·지사원·최계장)는 별도 지시 없이 <b>영업부 회의에 불참</b>하며, 영업부 회의는 기본 <b>4인</b>(백부장·현대리·김대리·차주임, 선택 시 이과장·박과장)이 참여합니다.</li>
+                <li>단, 시스템팀 심사원(<span class="mono">@parkmiog28</span> · <span class="mono">system</span>)은 <b>전사 시스템 접근</b> 권한으로 예외 적용되어 모든 방·회의에 참여할 수 있습니다.</li>
+              </ul>
+            </details>
+
+            <details class="rule-card rule-fold rule-account" data-rule="제10조" open>
+              <summary class="rule-head">
+                <span class="rule-no">제10조</span>
+                <b>업무용 서비스·계정 아이디 기준</b>
+                <span class="rule-brief">서비스별 로그인 아이디 정리 · 비밀번호·키·토큰은 적지 않아요</span>
+              </summary>
+              <p class="rule-note">2026-12-19 기준 · <b>비밀번호·API 키·토큰 등 민감값은 포함하지 않고</b> 서비스명·주소·아이디(로그인 방식)만 정리합니다.</p>
+
+              <section class="rule-cat">
+                <h4 class="rule-cat-title">① 핵심 메일·클라우드·개발/인프라</h4>
+                <ul class="rule-acct">
+                  <li><span class="acct-name">Google / Gmail / Drive / AI Studio</span><span class="acct-id">dntjd1698@gmail.com</span></li>
+                  <li><span class="acct-name">네이버 <span class="acct-sub">개인 메일 · 꼬롱또롱 블로그 ttorong216</span></span><span class="acct-id">dntjd1698</span><span class="acct-sub">dntjd1698@naver.com</span></li>
+                  <li><span class="acct-name">네이버 <span class="acct-sub">매일의 기회 노트 블로그 younova-co</span></span><span class="acct-id">younova1111</span></li>
+                  <li><span class="acct-name">GitHub <span class="acct-sub">ai-office-web·ai-office-relay 등</span></span><span class="acct-id">dntjd1698-arch</span><span class="acct-sub">Google 연동</span></li>
+                  <li><span class="acct-name">Cloudflare <span class="acct-sub">R2 버킷 younova-relay-files</span></span><span class="acct-id">dntjd1698@gmail.com</span></li>
+                  <li><span class="acct-name">Render <span class="acct-sub">ai-office-relay 호스팅</span></span><span class="acct-id">dntjd1698-arch</span><span class="acct-sub">GitHub 연동</span></li>
+                  <li><span class="acct-name">iCloud</span><span class="acct-id">dntjd1698@gmail.com</span></li>
+                </ul>
+              </section>
+
+              <section class="rule-cat">
+                <h4 class="rule-cat-title">② 수익·콘텐츠·SNS·간편인증</h4>
+                <ul class="rule-acct">
+                  <li><span class="acct-name">카카오 <span class="acct-sub">kakao.com</span></span><span class="acct-id">yws-4@hanmail.net</span></li>
+                  <li><span class="acct-name">LINE 크리에이터스 마켓 <span class="acct-sub">line.me</span></span><span class="acct-id">dntjd1698@naver.com</span><span class="acct-sub">정산 PayPal 연동</span></li>
+                  <li><span class="acct-name">유튜브 쇼츠 <span class="acct-sub">살림한끗</span></span><span class="acct-id">dntjd1698@gmail.com</span></li>
+                </ul>
+              </section>
+
+              <section class="rule-cat">
+                <h4 class="rule-cat-title">③ 설문 패널 (조회 전용 · 8곳)</h4>
+                <ul class="rule-acct is-group">
+                  <li><span class="acct-method">아이디 <span class="acct-id">dntjd1698</span></span><span class="acct-svcs">나우앤서베이 <span class="acct-sub">nownsurvey.com</span> · 패널파워 <span class="acct-sub">panel.co.kr</span> · 라임 <span class="acct-sub">lime-in.co.kr</span> · 티패널 <span class="acct-sub">tpanel.kr · AI 조회 중단</span></span></li>
+                  <li><span class="acct-method">이메일 <span class="acct-id">dntjd1698@naver.com</span></span><span class="acct-svcs">입소스아이세이 <span class="acct-sub">ipsosisay.com</span> · 키위서베이 <span class="acct-sub">kiwisurvey.kr</span></span></li>
+                  <li><span class="acct-method">휴대폰 <span class="acct-id">010-5378-1698</span></span><span class="acct-svcs">패널나우 <span class="acct-sub">panelnow.co.kr</span></span></li>
+                  <li><span class="acct-method">카카오 연동</span><span class="acct-svcs">한국리서치 <span class="acct-sub">hrc-ms.com</span></span></li>
+                </ul>
+              </section>
+
+              <section class="rule-cat">
+                <h4 class="rule-cat-title">④ 공모전·이벤트·공공기관</h4>
+                <ul class="rule-acct is-group">
+                  <li><span class="acct-method">아이디 <span class="acct-id">dntjd1698</span></span><span class="acct-svcs">커리어넷 <span class="acct-sub">career.go.kr</span> · 그린대로 <span class="acct-sub">greendaero.go.kr</span> · 아산시 <span class="acct-sub">asan.go.kr</span> · 꿈마루 <span class="acct-sub">dreammaru.or.kr</span></span></li>
+                  <li><span class="acct-method">카카오 / 간편인증</span><span class="acct-svcs">EBS·EBS AI <span class="acct-sub">ebs.co.kr·ebsai.co.kr</span> · 코레일 <span class="acct-sub">korail.com</span> · 엘포인트 <span class="acct-sub">lpoint.com</span> · 국민신문고·모두의소통·국민생각함·입법예고 <span class="acct-sub">epeople.go.kr·modu.go.kr·withpeople.go.kr·ips.go.kr</span></span></li>
+                  <li><span class="acct-method">휴대폰 본인인증 (KT)</span><span class="acct-svcs">부산시·하남시 등 지자체 비회원 인증</span></li>
+                </ul>
+              </section>
+            </details>
           </div>
         </div>
       </section>

@@ -204,11 +204,12 @@ function assertNotIncludes(haystack, needle, message) {
 /* v48 — 영업부 직원 목록 순서(백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임)와 박과장 배지 '영업1팀' */
 /* v53 — 전직원 채팅방(all · 전직원 방) UI 추가 — app.js·style.css 캐시 버전 +1 */
 /* v54 — 직원 탭 긴 설명 축약(ORGANIZATION 카드·부서 안내·직원 카드 소개) — app.js 캐시 버전 +1 */
-test("index.html 캐시 버전이 올라간다 (app.js v54 · style.css v39)", () => {
+/* v55 — 직원 탭 운영규칙 제1조~제10조 복원·신설 — style.css 캐시 버전 +1 (v39 → v40) */
+test("index.html 캐시 버전이 올라간다 (app.js v54 · style.css v40)", () => {
   assertIncludes(INDEX, 'js/app.js?v=54"', "app.js 캐시 버전이 v54 가 아닙니다");
   assertNotIncludes(INDEX, "js/app.js?v=53", "옛 app.js v53 캐시 버전이 남아 있습니다");
-  assertIncludes(INDEX, 'css/style.css?v=39"', "style.css 캐시 버전이 v39 가 아닙니다");
-  assertNotIncludes(INDEX, 'css/style.css?v=38"', "옛 style.css v38 캐시 버전이 남아 있습니다");
+  assertIncludes(INDEX, 'css/style.css?v=40"', "style.css 캐시 버전이 v40 이 아닙니다");
+  assertNotIncludes(INDEX, 'css/style.css?v=39"', "옛 style.css v39 캐시 버전이 남아 있습니다");
 });
 
 /* v54 — 직원 탭 긴 설명 축약: ORGANIZATION 카드 본문·부서별 안내·직원 카드 소개를 한 줄 소개로 정리 */
@@ -1984,6 +1985,235 @@ test("제9조 확장 — 강이사(asset) 옵션은 전직원 방에서만 보�
     app.doc.querySelector('#room-list [data-room="all"]').click();
     await flush();
     assertEqual(app.doc.querySelector('#target-row .opt[data-target="asset"]').hidden, false, "전직원 방에서 강이사 대상 옵션이 숨겨져 있습니다");
+  } finally {
+    close(app);
+  }
+});
+
+/* ------------------------------------------------------------------ v55 운영규칙 제10조 */
+/* v55 — 직원 탭 하단에 운영규칙 섹션(제1조~제10조) 복원·신설. 제1~9조는 업무현황판 RULES 원문을 접이식(details)으로,
+ * 제10조(업무용 서비스·계정 아이디 기준)는 기본 펼침(open)으로 4개 카테고리 표·리스트를 바로 보여 준다. */
+function rulesHtml() {
+  const view = orgViewHtml();
+  const start = view.indexOf('id="org-rules"');
+  assert(start !== -1, "직원 탭(view-org)에 운영규칙 섹션(#org-rules)이 없습니다");
+  return view.slice(start);
+}
+
+test("v55 — 직원 탭 하단(조직도 아래)에 운영규칙 섹션(제1조~제10조)이 있다", () => {
+  const view = orgViewHtml();
+  const rulesAt = view.indexOf('id="org-rules"');
+  const chartAt = view.indexOf('class="org-chart"');
+  assert(chartAt !== -1, "조직도(org-chart)를 찾지 못했습니다");
+  assert(rulesAt > chartAt, "운영규칙 섹션이 조직도 아래에 있지 않습니다");
+  assertIncludes(view, '<h2 class="section-title" id="org-rules-title">운영규칙', "운영규칙 섹션 제목이 없습니다");
+  assertIncludes(view, "제1조~제10조", "운영규칙 섹션에 제1조~제10조 표기가 없습니다");
+  const html = rulesHtml();
+  const nos = [];
+  const re = /<details class="rule-card[^"]*" data-rule="(제\d+조)"/g;
+  let hit = re.exec(html);
+  while (hit) {
+    nos.push(hit[1]);
+    hit = re.exec(html);
+  }
+  const expected = [];
+  for (let n = 1; n <= 10; n += 1) expected.push("제" + n + "조");
+  assertEqual(nos.join(","), expected.join(","), "운영규칙 접이식 카드가 제1조~제10조 순서가 아닙니다");
+  expected.forEach((no) => {
+    assertIncludes(html, '<span class="rule-no">' + no + "</span>", no + " 번호 배지가 없습니다");
+  });
+});
+
+test("v55 — 제1조~제9조는 접이식(details)으로 접혀 있고 제10조만 기본 펼침(open)이다", () => {
+  const html = rulesHtml();
+  const re = /<details class="rule-card([^"]*)" data-rule="(제\d+조)"([^>]*)>/g;
+  const folds = [];
+  let hit = re.exec(html);
+  while (hit) {
+    folds.push({ cls: hit[1], no: hit[2], attrs: hit[3] });
+    hit = re.exec(html);
+  }
+  assertEqual(folds.length, 10, "운영규칙 details 카드가 10개가 아닙니다");
+  folds.forEach((f, i) => {
+    const isOpen = /\sopen(?:\s|=|$)/.test(f.attrs);
+    if (f.no === "제10조") {
+      assert(isOpen, "제10조가 기본 펼침(open)이 아닙니다");
+      assertIncludes(f.cls, "rule-account", "제10조 카드에 rule-account 클래스가 없습니다");
+    } else {
+      assert(!isOpen, f.no + " 가 기본 펼침 상태입니다(접이식이어야 함)");
+    }
+    if (i === 9) assertEqual(f.no, "제10조", "마지막 조항이 제10조가 아닙니다");
+  });
+  const summaries = html.match(/<summary class="rule-head">/g) || [];
+  assertEqual(summaries.length, 10, "접이식 머리말(summary.rule-head)이 10개가 아닙니다");
+  const briefs = html.match(/<span class="rule-brief">/g) || [];
+  assertEqual(briefs.length, 10, "조항별 핵심 요약 1줄(rule-brief)이 10개가 아닙니다");
+});
+
+test("v55 — 제1조~제9조는 업무현황판 RULES 최신 원문을 그대로 수록한다", () => {
+  const html = rulesHtml();
+  const titles = [
+    ["제1조", "조사·승인 후 실행"],
+    ["제2조", "대리 설문·자동 가입 금지"],
+    ["제3조", "내부·개인정보 비공개"],
+    ["제4조", "정기 루틴 준수"],
+    ["제5조", "단일 주제·간결 보고"],
+    ["제6조", "검증·정산 기준"],
+    ["제7조", "브랜드·톤 통일"],
+    ["제8조", "최종 결정·시스템 이관"],
+    ["제9조", "부서 회의 분리 원칙"],
+  ];
+  titles.forEach(([no, title]) => {
+    const re = new RegExp('<span class="rule-no">' + no + '</span>\\s*<b>' + title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "</b>");
+    assert(re.test(html), no + " 제목이 업무현황판 원문과 다릅니다: " + title);
+  });
+  [
+    "사전 조사 후 사장님 승인",
+    "원고·썸네일만 전달",
+    "본인인증·캡차 통과·임의 계정 가입·설문 패널 대리 응답",
+    "조회 전용",
+    "비밀키",
+    "06:50 버드 브리핑 메일",
+    "07:00 아침 통합 브리핑",
+    "09:00·13:00·19:00",
+    "23:00 일일 업무 회고",
+    "23:50 일일 결론 정리 및 요약 이미지화",
+    "판정 | 근거 | 다음 액션",
+    "교차검증 6항목",
+    "재무 정산 6필드",
+    "매일의 기회를 당신의 궤도로",
+    "#0B192C",
+    "#2EC4B6",
+    "백부장",
+    "심사원",
+    "전사 시스템 접근",
+    "@parkmiog28",
+    "2본부 9팀 12인",
+  ].forEach((phrase) => assertIncludes(html, phrase, "제1조~제9조 원문 문구가 빠졌습니다: " + phrase));
+});
+
+test("v55 — 제10조는 4개 카테고리와 계정 아이디·로그인 방식을 빠짐없이 수록한다", () => {
+  const html = rulesHtml();
+  [
+    "① 핵심 메일·클라우드·개발/인프라",
+    "② 수익·콘텐츠·SNS·간편인증",
+    "③ 설문 패널 (조회 전용 · 8곳)",
+    "④ 공모전·이벤트·공공기관",
+  ].forEach((cat) => assertIncludes(html, cat, "제10조 카테고리 제목이 없습니다: " + cat));
+  [
+    "업무용 서비스·계정 아이디 기준",
+    "dntjd1698@gmail.com",
+    "dntjd1698@naver.com",
+    "dntjd1698",
+    "younova1111",
+    "dntjd1698-arch",
+    "yws-4@hanmail.net",
+    "010-5378-1698",
+    "ttorong216",
+    "younova-co",
+    "younova-relay-files",
+    "살림한끗",
+    "Google / Gmail / Drive / AI Studio",
+    "네이버",
+    "GitHub",
+    "Cloudflare",
+    "Render",
+    "iCloud",
+    "카카오",
+    "LINE 크리에이터스 마켓",
+    "유튜브 쇼츠",
+    "PayPal",
+    "나우앤서베이",
+    "패널파워",
+    "라임",
+    "티패널",
+    "입소스아이세이",
+    "키위서베이",
+    "패널나우",
+    "한국리서치",
+    "커리어넷",
+    "그린대로",
+    "아산시",
+    "꿈마루",
+    "EBS",
+    "코레일",
+    "엘포인트",
+    "국민신문고",
+    "모두의소통",
+    "국민생각함",
+    "입법예고",
+    "부산시",
+    "하남시",
+    "AI 조회 중단",
+  ].forEach((token) => assertIncludes(html, token, "제10조 수록 내용이 빠졌습니다: " + token));
+  [
+    "nownsurvey.com",
+    "panel.co.kr",
+    "lime-in.co.kr",
+    "tpanel.kr",
+    "ipsosisay.com",
+    "kiwisurvey.kr",
+    "panelnow.co.kr",
+    "hrc-ms.com",
+    "career.go.kr",
+    "greendaero.go.kr",
+    "asan.go.kr",
+    "dreammaru.or.kr",
+    "ebs.co.kr",
+    "ebsai.co.kr",
+    "korail.com",
+    "lpoint.com",
+    "epeople.go.kr",
+    "modu.go.kr",
+    "withpeople.go.kr",
+    "ips.go.kr",
+    "kakao.com",
+    "line.me",
+  ].forEach((domain) => assertIncludes(html, domain, "제10조 서비스 주소가 빠졌습니다: " + domain));
+  assertIncludes(README, "제10조", "README 에 운영규칙 제10조 반영 설명이 없습니다");
+});
+
+test("v55 — 운영규칙 섹션에 비밀번호·API 키·토큰 등 민감값이 포함되지 않는다", () => {
+  const html = rulesHtml();
+  assertIncludes(html, "비밀번호·API 키·토큰 등 민감값은 포함하지 않고", "제10조에 민감값 미수록 원칙 문구가 없습니다");
+  assertNotIncludes(html, 'type="password"', "운영규칙 섹션에 비밀번호 입력란이 있습니다");
+  const forbidden = [
+    [/(?:password|passwd|pwd|pw)\s*[:=]/i, "비밀번호 할당 형식"],
+    [/(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|secret[_-]?key)\s*[:=]/i, "키·토큰 할당 형식"],
+    [/ghp_[A-Za-z0-9]{10,}/, "GitHub 토큰 패턴"],
+    [/github_pat_[A-Za-z0-9_]{10,}/, "GitHub PAT 패턴"],
+    [/sk-[A-Za-z0-9]{10,}/, "API 시크릿 키 패턴"],
+    [/AIza[0-9A-Za-z_\-]{10,}/, "Google API 키 패턴"],
+    [/Bearer\s+[A-Za-z0-9._-]{8,}/, "Bearer 토큰 패턴"],
+    [/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/, "JWT 패턴"],
+    [/[A-Za-z0-9+\/]{40,}={0,2}/, "긴 토큰·해시 형태 문자열"],
+  ];
+  forbidden.forEach(([re, label]) => {
+    const hit = re.exec(html);
+    assert(!hit, "운영규칙 섹션에 " + label + " 로 보이는 값이 있습니다: " + (hit && hit[0].slice(0, 24)));
+  });
+});
+
+test("v55 — 직원 탭을 열면 운영규칙 10개 조항이 렌더링되고 콘솔 오류가 없다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#tabbar [data-tab="org"]').click();
+    await flush();
+    assertEqual(app.doc.getElementById("view-org").hidden, false, "직원 탭이 열리지 않았습니다");
+    const box = app.doc.getElementById("org-rules");
+    assert(box, "직원 탭에 운영규칙 섹션(#org-rules)이 렌더링되지 않았습니다");
+    const folds = box.querySelectorAll("details.rule-card");
+    assertEqual(folds.length, 10, "직원 탭 운영규칙 조항이 10개가 아닙니다");
+    assertEqual(folds[0].getAttribute("data-rule"), "제1조", "첫 조항이 제1조가 아닙니다");
+    assertEqual(folds[9].getAttribute("data-rule"), "제10조", "마지막 조항이 제10조가 아닙니다");
+    assertEqual(folds[9].hasAttribute("open"), true, "제10조가 기본 펼침이 아닙니다");
+    for (let i = 0; i < 9; i += 1) {
+      assertEqual(folds[i].hasAttribute("open"), false, folds[i].getAttribute("data-rule") + " 가 기본 펼침입니다");
+    }
+    assert(folds[9].textContent.indexOf("dntjd1698@gmail.com") !== -1, "제10조 본문에 계정 아이디가 렌더링되지 않았습니다");
+    const cats = folds[9].querySelectorAll(".rule-cat-title");
+    assertEqual(cats.length, 4, "제10조 카테고리 제목이 4개가 아닙니다");
+    assertEqual(app.errors.length, 0, "콘솔 오류: " + app.errors.join(" | "));
   } finally {
     close(app);
   }
