@@ -205,11 +205,12 @@ function assertNotIncludes(haystack, needle, message) {
 /* v53 — 전직원 채팅방(all · 전직원 방) UI 추가 — app.js·style.css 캐시 버전 +1 */
 /* v54 — 직원 탭 긴 설명 축약(ORGANIZATION 카드·부서 안내·직원 카드 소개) — app.js 캐시 버전 +1 */
 /* v55 — 직원 탭 운영규칙 제1조~제10조 복원·신설 — style.css 캐시 버전 +1 (v39 → v40) */
-test("index.html 캐시 버전이 올라간다 (app.js v54 · style.css v40)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=54"', "app.js 캐시 버전이 v54 가 아닙니다");
-  assertNotIncludes(INDEX, "js/app.js?v=53", "옛 app.js v53 캐시 버전이 남아 있습니다");
-  assertIncludes(INDEX, 'css/style.css?v=40"', "style.css 캐시 버전이 v40 이 아닙니다");
-  assertNotIncludes(INDEX, 'css/style.css?v=39"', "옛 style.css v39 캐시 버전이 남아 있습니다");
+/* v56 — 운영규칙 상단 '전체 펼치기 / 전체 접기' 토글 — app.js v55 · style.css v41 */
+test("index.html 캐시 버전이 올라간다 (app.js v55 · style.css v41)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=55"', "app.js 캐시 버전이 v55 가 아닙니다");
+  assertNotIncludes(INDEX, "js/app.js?v=54", "옛 app.js v54 캐시 버전이 남아 있습니다");
+  assertIncludes(INDEX, 'css/style.css?v=41"', "style.css 캐시 버전이 v41 이 아닙니다");
+  assertNotIncludes(INDEX, 'css/style.css?v=40"', "옛 style.css v40 캐시 버전이 남아 있습니다");
 });
 
 /* v54 — 직원 탭 긴 설명 축약: ORGANIZATION 카드 본문·부서별 안내·직원 카드 소개를 한 줄 소개로 정리 */
@@ -2258,6 +2259,119 @@ test("v55 — 공개 앱 코드에 원본 휴대폰 번호·이메일 주소가 
   masked.forEach((token) => assertIncludes(html, token, "제10조에 마스킹 값이 없습니다: " + token));
   // 일반 아이디는 마스킹하지 않고 그대로 둔다.
   ["dntjd1698", "younova1111", "dntjd1698-arch"].forEach((token) => assertIncludes(html, token, "일반 아이디가 누락됐습니다: " + token));
+});
+
+/* ------------------------------------------------------------------ v56 운영규칙 전체 펼치기/접기 */
+/* v56 — 직원 탭 운영규칙 상단에 '전체 펼치기 / 전체 접기' 토글 버튼을 두고,
+ * 제1조~제10조 details.rule-fold 를 일괄 여닫는다. 모두 펼쳐져 있으면 '전체 접기'(aria-pressed="true"),
+ * 하나라도 접혀 있으면 '전체 펼치기'(aria-pressed="false")로 라벨과 상태를 맞춘다. */
+test("v56 — 운영규칙 헤더에 '전체 펼치기 / 전체 접기' 토글 버튼이 있다", () => {
+  const view = orgViewHtml();
+  const headAt = view.indexOf('class="rule-head-row"');
+  const rulesAt = view.indexOf('id="org-rules"');
+  assert(headAt !== -1, "운영규칙 헤더 행(rule-head-row)이 없습니다");
+  assert(rulesAt > headAt, "운영규칙 헤더 행이 운영규칙 목록(#org-rules) 위에 있지 않습니다");
+  const head = view.slice(headAt, rulesAt);
+  assertIncludes(head, 'id="org-rules-title"', "운영규칙 제목이 헤더 행에 없습니다");
+  assertIncludes(head, "운영규칙", "운영규칙 제목 문구가 헤더 행에 없습니다");
+  const hit = /<button[^>]*id="org-rules-toggle"[^>]*>([^<]*)<\/button>/.exec(head);
+  assert(hit, "전체 펼치기/접기 토글 버튼(#org-rules-toggle)이 운영규칙 헤더에 없습니다");
+  const btn = hit[0];
+  assertIncludes(btn, 'type="button"', "토글 버튼에 type=\"button\" 이 없습니다");
+  assertIncludes(btn, 'class="rule-toggle"', "토글 버튼에 rule-toggle 클래스가 없습니다");
+  assertIncludes(btn, 'aria-controls="org-rules"', "토글 버튼에 aria-controls=\"org-rules\" 가 없습니다");
+  assertIncludes(btn, 'aria-pressed="false"', "토글 버튼 초기 aria-pressed 가 false 가 아닙니다");
+  assertEqual(hit[1].trim(), "전체 펼치기", "토글 버튼 초기 라벨이 '전체 펼치기'가 아닙니다");
+  assertIncludes(CSS, ".rule-head-row", "style.css 에 .rule-head-row 스타일이 없습니다");
+  assertIncludes(CSS, ".rule-toggle", "style.css 에 .rule-toggle 스타일이 없습니다");
+  assertIncludes(APP, "initRuleToggle", "js/app.js 에 토글 초기화(initRuleToggle)가 없습니다");
+  assertIncludes(README, "전체 펼치기", "README 에 운영규칙 전체 펼치기/접기 설명이 없습니다");
+});
+
+test("v56 — 토글 버튼을 누르면 제1조~제10조가 일괄 펼쳐지고 일괄 접힌다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#tabbar [data-tab="org"]').click();
+    await flush();
+    const btn = app.doc.getElementById("org-rules-toggle");
+    assert(btn, "토글 버튼이 렌더링되지 않았습니다");
+    const folds = Array.from(app.doc.querySelectorAll("#org-rules details.rule-fold"));
+    assertEqual(folds.length, 10, "운영규칙 details 카드가 10개가 아닙니다");
+    assertEqual(btn.textContent.trim(), "전체 펼치기", "초기 버튼 라벨이 '전체 펼치기'가 아닙니다");
+    assertEqual(btn.getAttribute("aria-pressed"), "false", "초기 aria-pressed 가 false 가 아닙니다");
+    assertEqual(btn.getAttribute("data-state"), "collapsed", "초기 data-state 가 collapsed 가 아닙니다");
+
+    btn.click();
+    await flush();
+    assert(folds.every((d) => d.open), "토글 클릭 후 펼쳐지지 않은 조항이 있습니다");
+    assertEqual(btn.textContent.trim(), "전체 접기", "모두 펼친 뒤 버튼 라벨이 '전체 접기'가 아닙니다");
+    assertEqual(btn.getAttribute("aria-pressed"), "true", "모두 펼친 뒤 aria-pressed 가 true 가 아닙니다");
+    assertEqual(btn.getAttribute("data-state"), "expanded", "모두 펼친 뒤 data-state 가 expanded 가 아닙니다");
+    assertEqual(btn.getAttribute("aria-label"), "운영규칙 제1조~제10조 전체 접기", "모두 펼친 뒤 aria-label 이 다릅니다");
+
+    btn.click();
+    await flush();
+    assert(folds.every((d) => !d.open), "토글 클릭 후 접히지 않은 조항이 있습니다");
+    assertEqual(btn.textContent.trim(), "전체 펼치기", "모두 접은 뒤 버튼 라벨이 '전체 펼치기'가 아닙니다");
+    assertEqual(btn.getAttribute("aria-pressed"), "false", "모두 접은 뒤 aria-pressed 가 false 가 아닙니다");
+    assertEqual(btn.getAttribute("data-state"), "collapsed", "모두 접은 뒤 data-state 가 collapsed 가 아닙니다");
+
+    btn.click();
+    await flush();
+    assert(folds.every((d) => d.open), "다시 토글 클릭 후 펼쳐지지 않은 조항이 있습니다");
+    assertEqual(btn.textContent.trim(), "전체 접기", "다시 모두 펼친 뒤 버튼 라벨이 '전체 접기'가 아닙니다");
+    assertEqual(btn.getAttribute("aria-pressed"), "true", "다시 모두 펼친 뒤 aria-pressed 가 true 가 아닙니다");
+    assertEqual(app.errors.length, 0, "콘솔 오류: " + app.errors.join(" | "));
+  } finally {
+    close(app);
+  }
+});
+
+test("v56 — 개별 조항을 열고 닫으면 토글 버튼 라벨·aria-pressed 가 동기화된다", async () => {
+  const app = await makeApp();
+  try {
+    app.doc.querySelector('#tabbar [data-tab="org"]').click();
+    await flush();
+    const btn = app.doc.getElementById("org-rules-toggle");
+    const folds = Array.from(app.doc.querySelectorAll("#org-rules details.rule-fold"));
+    // 제1조를 직접 펼쳐도 제2~9조는 접혀 있으므로 '전체 펼치기' · aria-pressed=false 유지.
+    folds[0].querySelector("summary.rule-head").click();
+    await flush();
+    assertEqual(folds[0].open, true, "제1조가 클릭으로 펼쳐지지 않았습니다");
+    assertEqual(btn.textContent.trim(), "전체 펼치기", "개별 펼침 뒤 버튼 라벨이 '전체 펼치기'가 아닙니다");
+    assertEqual(btn.getAttribute("aria-pressed"), "false", "개별 펼침 뒤 aria-pressed 가 false 가 아닙니다");
+
+    // 전체 펼치기 → 10개 모두 펼쳐짐 → '전체 접기'.
+    btn.click();
+    await flush();
+    assert(folds.every((d) => d.open), "전체 펼치기 후 펼쳐지지 않은 조항이 있습니다");
+    assertEqual(btn.textContent.trim(), "전체 접기", "모두 펼친 뒤 버튼 라벨이 '전체 접기'가 아닙니다");
+    assertEqual(btn.getAttribute("aria-pressed"), "true", "모두 펼친 뒤 aria-pressed 가 true 가 아닙니다");
+
+    // 제3조를 직접 접으면 하나라도 접혀 있으므로 '전체 펼치기' · aria-pressed=false.
+    folds[2].querySelector("summary.rule-head").click();
+    await flush();
+    assertEqual(folds[2].open, false, "제3조가 클릭으로 접히지 않았습니다");
+    assertEqual(btn.textContent.trim(), "전체 펼치기", "개별 접기 뒤 버튼 라벨이 '전체 펼치기'가 아닙니다");
+    assertEqual(btn.getAttribute("aria-pressed"), "false", "개별 접기 뒤 aria-pressed 가 false 가 아닙니다");
+
+    // 다시 제3조를 펼치면 모두 펼쳐진 상태 → '전체 접기'.
+    folds[2].querySelector("summary.rule-head").click();
+    await flush();
+    assertEqual(folds[2].open, true, "제3조가 다시 펼쳐지지 않았습니다");
+    assertEqual(btn.textContent.trim(), "전체 접기", "다시 모두 펼친 뒤 버튼 라벨이 '전체 접기'가 아닙니다");
+    assertEqual(btn.getAttribute("aria-pressed"), "true", "다시 모두 펼친 뒤 aria-pressed 가 true 가 아닙니다");
+
+    // 브라우저의 toggle 이벤트(제10조를 직접 접음)로도 상태가 동기화된다.
+    folds[9].open = false;
+    folds[9].dispatchEvent(new app.window.Event("toggle"));
+    await flush();
+    assertEqual(btn.textContent.trim(), "전체 펼치기", "toggle 이벤트 뒤 버튼 라벨이 '전체 펼치기'가 아닙니다");
+    assertEqual(btn.getAttribute("aria-pressed"), "false", "toggle 이벤트 뒤 aria-pressed 가 false 가 아닙니다");
+    assertEqual(app.errors.length, 0, "콘솔 오류: " + app.errors.join(" | "));
+  } finally {
+    close(app);
+  }
 });
 
 /* ------------------------------------------------------------------ 실행기 */

@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/younova-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=40">
+  <link rel="stylesheet" href="css/style.css?v=41">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -310,8 +310,13 @@
           <!-- v55 — 운영규칙 제1조~제10조 (2026-12-19). PR #2(66f6177)에서 업무현황판으로 옮겼던 직원 탭 운영규칙을
                복원(제1조~제9조는 업무현황판 RULES 원문 그대로 · 접이식)하고, 제10조(업무용 서비스·계정 아이디 기준)를 신설했다.
                비밀번호·API 키·토큰 등 민감값은 적지 않는다(제3조·제10조). -->
-          <h2 class="section-title" id="org-rules-title">운영규칙 <span class="h2-hint">제1조~제10조 · 2026-12-19 기준</span></h2>
-          <p class="rule-lead">제1조~제9조는 접어 두었어요(누르면 펼쳐짐). 새 <b>제10조 업무용 서비스·계정 아이디 기준</b>은 펼쳐서 보여요. 규칙 관리·갱신은 인사팀 지사원 담당.</p>
+          <!-- v56 — 운영규칙 상단 '전체 펼치기 / 전체 접기' 토글(js/app.js v55 · css/style.css v41).
+               모두 펼쳐져 있으면 '전체 접기'(aria-pressed="true"), 하나라도 접혀 있으면 '전체 펼치기'(aria-pressed="false"). -->
+          <div class="rule-head-row">
+            <h2 class="section-title" id="org-rules-title">운영규칙 <span class="h2-hint">제1조~제10조 · 2026-12-19 기준</span></h2>
+            <button type="button" class="rule-toggle" id="org-rules-toggle" aria-pressed="false" aria-controls="org-rules" data-state="collapsed">전체 펼치기</button>
+          </div>
+          <p class="rule-lead">제1조~제9조는 접어 두었어요(누르면 펼쳐짐). 새 <b>제10조 업무용 서비스·계정 아이디 기준</b>은 펼쳐서 보여요. 위 <b>전체 펼치기·전체 접기</b> 버튼으로 제1조~제10조를 한 번에 여닫을 수 있어요. 규칙 관리·갱신은 인사팀 지사원 담당.</p>
           <div class="rule-list" id="org-rules">
             <details class="rule-card rule-fold" data-rule="제1조">
               <summary class="rule-head">
@@ -703,6 +708,6 @@
   </div>
 
   <script src="js/config.js?v=14"></script>
-  <script src="js/app.js?v=54"></script>
+  <script src="js/app.js?v=55"></script>
 </body>
 </html>

@@ -2214,6 +2214,41 @@
       : "폴링 직원의 확인 기록을 아직 받지 못했어요.";
   }
 
+  /* v55 — 직원 탭 운영규칙 '전체 펼치기 / 전체 접기' 토글(제1조~제10조 details.rule-fold 일괄 여닫기).
+     모두 펼쳐져 있으면 라벨 '전체 접기' · aria-pressed="true", 하나라도 접혀 있으면 '전체 펼치기' · aria-pressed="false".
+     개별 조항을 열고 닫아도 toggle 이벤트(또는 summary 클릭)로 버튼 라벨·상태를 맞춘다. */
+  function initRuleToggle() {
+    var button = el("org-rules-toggle");
+    var box = el("org-rules");
+    if (!button || !box) return;
+    var folds = Array.prototype.slice.call(box.querySelectorAll("details.rule-fold"));
+    function allOpen() {
+      return folds.length > 0 && folds.every(function (detail) { return detail.open; });
+    }
+    function sync() {
+      var open = allOpen();
+      button.textContent = open ? "전체 접기" : "전체 펼치기";
+      button.setAttribute("aria-pressed", open ? "true" : "false");
+      button.setAttribute("data-state", open ? "expanded" : "collapsed");
+      button.setAttribute("aria-label", open ? "운영규칙 제1조~제10조 전체 접기" : "운영규칙 제1조~제10조 전체 펼치기");
+    }
+    button.addEventListener("click", function () {
+      var open = !allOpen();
+      folds.forEach(function (detail) { detail.open = open; });
+      sync();
+    });
+    folds.forEach(function (detail) {
+      detail.addEventListener("toggle", sync);
+    });
+    // jsdom 처럼 summary 클릭에 toggle 이벤트를 보내지 않는 환경도 클릭 직후 상태를 맞춘다.
+    box.addEventListener("click", function (event) {
+      if (event.target && event.target.closest && event.target.closest("summary.rule-head")) {
+        window.setTimeout(sync, 0);
+      }
+    });
+    sync();
+  }
+
   function setMembers(list, dept) {
     dept = dept || currentDept();
     var wanted = Array.isArray(list) ? list : [];
@@ -2599,6 +2634,7 @@
     el("org-chat-btn").addEventListener("click", function () {
       setView("chat");
     });
+    initRuleToggle();
 
     Array.prototype.forEach.call(document.querySelectorAll("#list-chips .chip[data-filter]"), function (chip) {
       chip.addEventListener("click", function () {
