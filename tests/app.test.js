@@ -2102,13 +2102,14 @@ test("v55 — 제10조는 4개 카테고리와 계정 아이디·로그인 방�
   ].forEach((cat) => assertIncludes(html, cat, "제10조 카테고리 제목이 없습니다: " + cat));
   [
     "업무용 서비스·계정 아이디 기준",
-    "dntjd1698@gmail.com",
-    "dntjd1698@naver.com",
+    "dnt***@gmail.com",
+    "dnt***@naver.com",
     "dntjd1698",
     "younova1111",
     "dntjd1698-arch",
-    "yws-4@hanmail.net",
-    "010-5378-1698",
+    "yws***@hanmail.net",
+    "010-****-1698",
+    "전체 이메일·연락처 원문은 비공개 'YOUNOVA 업무현황판' 미니앱 제10조에서 확인할 수 있습니다.",
     "ttorong216",
     "younova-co",
     "younova-relay-files",
@@ -2210,13 +2211,53 @@ test("v55 — 직원 탭을 열면 운영규칙 10개 조항이 렌더링되고 
     for (let i = 0; i < 9; i += 1) {
       assertEqual(folds[i].hasAttribute("open"), false, folds[i].getAttribute("data-rule") + " 가 기본 펼침입니다");
     }
-    assert(folds[9].textContent.indexOf("dntjd1698@gmail.com") !== -1, "제10조 본문에 계정 아이디가 렌더링되지 않았습니다");
+    assert(folds[9].textContent.indexOf("dnt***@gmail.com") !== -1, "제10조 본문에 마스킹된 계정 아이디가 렌더링되지 않았습니다");
+    assert(folds[9].textContent.indexOf("전체 이메일·연락처 원문은 비공개 'YOUNOVA 업무현황판' 미니앱 제10조에서 확인할 수 있습니다.") !== -1, "제10조 안내 문구에 비공개 미니앱 안내 1줄이 렌더링되지 않았습니다");
     const cats = folds[9].querySelectorAll(".rule-cat-title");
     assertEqual(cats.length, 4, "제10조 카테고리 제목이 4개가 아닙니다");
     assertEqual(app.errors.length, 0, "콘솔 오류: " + app.errors.join(" | "));
   } finally {
     close(app);
   }
+});
+
+test("v55 — 공개 앱 코드에 원본 휴대폰 번호·이메일 주소가 노출되지 않는다(마스킹 패치)", () => {
+  const skipDirs = new Set([".git", "node_modules", "tests", "assets", "browser"]);
+  const textExt = /\.(html|js|css|md|json|webmanifest|txt)$/i;
+  const files = [];
+  (function walk(dir) {
+    fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
+      if (entry.isDirectory()) {
+        if (!skipDirs.has(entry.name)) walk(path.join(dir, entry.name));
+      } else if (textExt.test(entry.name) || entry.name === ".nojekyll") {
+        files.push(path.join(dir, entry.name));
+      }
+    });
+  })(ROOT);
+  assert(files.indexOf(path.join(ROOT, "index.html")) !== -1, "검사 대상에 index.html 이 없습니다");
+  // 원본 값은 공개 저장소 테스트 파일에도 문자열로 남기지 않는다(스캔 대상 패턴은 base64 로만 둔다).
+  const decode = (b64) => Buffer.from(b64, "base64").toString("utf8");
+  const rawPhone = decode("MDEwLTUzNzgtMTY5OA==");
+  const rawEmails = [decode("ZG50amQxNjk4QGdtYWlsLmNvbQ=="), decode("ZG50amQxNjk4QG5hdmVyLmNvbQ=="), decode("eXdzLTRAaGFubWFpbC5uZXQ=")];
+  const phoneTail = rawPhone.split("-").slice(1).join("-");
+  const forbidden = [
+    [rawPhone, "원본 휴대폰 번호"],
+    [phoneTail, "원본 휴대폰 번호 뒷자리"],
+    [rawEmails[0], "원본 이메일 주소(gmail)"],
+    [rawEmails[1], "원본 이메일 주소(naver)"],
+    [rawEmails[2], "원본 이메일 주소(hanmail)"],
+  ];
+  files.forEach((file) => {
+    const text = fs.readFileSync(file, "utf8");
+    forbidden.forEach(([needle, label]) => {
+      assertNotIncludes(text, needle, path.relative(ROOT, file) + " 에 " + label + " 가 노출되어 있습니다");
+    });
+  });
+  const html = rulesHtml();
+  const masked = ["010-****-1698", "dnt***@gmail.com", "dnt***@naver.com", "yws***@hanmail.net"];
+  masked.forEach((token) => assertIncludes(html, token, "제10조에 마스킹 값이 없습니다: " + token));
+  // 일반 아이디는 마스킹하지 않고 그대로 둔다.
+  ["dntjd1698", "younova1111", "dntjd1698-arch"].forEach((token) => assertIncludes(html, token, "일반 아이디가 누락됐습니다: " + token));
 });
 
 /* ------------------------------------------------------------------ 실행기 */
