@@ -1629,6 +1629,38 @@ body { min-height: 100dvh; }
 .rule-body b { color: var(--text); font-weight: 700; }
 
 /* v55 — 직원 탭 하단 운영규칙 제1조~제10조 (제1~9조 접이식 · 제10조 기본 펼침) */
+.rule-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 18px 18px 8px;
+}
+.rule-head-row .section-title { margin: 0; flex: 1; min-width: 0; }
+/* v56 — 운영규칙 상단 '전체 펼치기 / 전체 접기' 토글 버튼 */
+.rule-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 184, 166, 0.32);
+  background: rgba(20, 184, 166, 0.12);
+  color: #99f6e4;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.rule-toggle::before { content: "▾"; font-size: 11px; line-height: 1; }
+.rule-toggle[aria-pressed="true"] {
+  background: rgba(20, 184, 166, 0.2);
+  border-color: rgba(20, 184, 166, 0.48);
+}
+.rule-toggle[aria-pressed="true"]::before { content: "▴"; }
+.rule-toggle:active { background: rgba(20, 184, 166, 0.26); }
 .rule-lead { margin: 0 18px 10px; font-size: 11.5px; color: var(--muted-2); line-height: 1.55; }
 .rule-lead b { color: var(--muted); font-weight: 700; }
 .rule-list { margin: 0 16px 26px; display: flex; flex-direction: column; gap: 10px; }
@@ -1713,4 +1745,6 @@ body { min-height: 100dvh; }
 @media (max-width: 380px) {
   .team-list li { grid-template-columns: 78px 44px 1fr; font-size: 11px; }
   .brand-slogan { display: none; }
+  .rule-head-row { flex-wrap: wrap; }
+  .rule-toggle { margin-left: auto; }
 }
