@@ -30,6 +30,9 @@
     allTarget: "aiOffice.sendTargetAll",
   };
   var CHAT_POLL_MS = 25000;
+  // v58: 요청 타임아웃 — 네트워크 단절·Render 콜드스타트로 fetch 가 영원히 대기하지 않게 한다.
+  var API_TIMEOUT_MS = 20000;
+  var SEND_TIMEOUT_MS = 60000;
 
   /* ------------------------------------------------------- 첨부(파일·사진) v2.1 */
   // 서버(v1.4.0)와 같은 상한: 최대 3개, 파일당 원본 4MB. 큰 사진은 보내기 전에 줄인다.
@@ -46,9 +49,11 @@
   var CREATIVE2_LABEL = "마사원";
   var TARGETS = {
     pickle: { source: "pickle", label: "백부장" },
-    muse: { source: "web", label: "김대리" },
-    // v53: 대상 AI 옵션(data-target="web")과 같은 키. 김대리 source 는 web 이다.
-    web: { source: "web", label: "김대리" },
+    // v58: 김대리의 실제 폴링 소스는 agent-room 이다. 예전 source "web" 으로 보내면
+    // 아무도 폴링하지 않는 레거시 web 대기열에 쌓여 답이 오지 않는다.
+    muse: { source: "agent-room", label: "김대리" },
+    // v53: 대상 AI 옵션(data-target="web")과 같은 키. 화면 옵션 키는 web 을 유지하고 source 는 agent-room 이다.
+    web: { source: "agent-room", label: "김대리" },
     manus: { source: "manus", label: "차주임" },
     gemini: { source: "gemini", label: "현대리" },
     finance: { source: "finance", label: "조계장" },
@@ -338,7 +343,7 @@
       emoji: "🎵",
       photo: PHOTOS.muse,
       cls: "avi-lilac",
-      source: "web",
+      source: "agent-room",
       role: "메타 뮤즈 · 전략/기획 · 매일의 기회 노트",
       desc: "김대리에게 1회 지시를 보내는 1:1 방이에요. 60초 안에 답해요.",
       empty: "김대리와의 1:1 대화가 아직 없어요.\n아래에 1회 지시를 적어 보세요.",
@@ -477,6 +482,10 @@
     signature: "",
     chatNeedsBottom: true,
     polling: null,
+    // v58: 중복 동기화·중복 전송 방지(요청 지연 시 요청이 겹쳐 쌓이지 않게).
+    syncingChat: null,
+    syncQueued: false,
+    sending: false,
     // 서버 /healthz 기준 직원 활성 여부(null = 아직 확인 전).
     geminiActive: null,
     staffActive: { finance: null, hr: null },
@@ -1000,15 +1009,38 @@
       return Promise.reject(new ApiError(0, "config.js에 RELAY_URL을 먼저 넣어 주세요."));
     }
 
-    return fetch(RELAY + path, {
+    // v58: AbortController 타임아웃 — 응답이 오지 않아도 무한 대기하지 않는다.
+    var timeoutMs = typeof options.timeoutMs === "number" ? options.timeoutMs : API_TIMEOUT_MS;
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = null;
+    function stopTimer() {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    }
+    var request = {
       method: options.method || "GET",
       headers: headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
-    })
-      .catch(function () {
+    };
+    if (controller) {
+      request.signal = controller.signal;
+      timer = setTimeout(function () {
+        controller.abort();
+      }, timeoutMs);
+    }
+
+    return fetch(RELAY + path, request)
+      .catch(function (error) {
+        stopTimer();
+        if (error && error.name === "AbortError") {
+          throw new ApiError(0, "서버 응답이 없어요. 잠시 뒤 다시 시도해 주세요.");
+        }
         throw new ApiError(0, "서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
       })
       .then(function (response) {
+        stopTimer();
         if (response.status === 401 && options.auth !== false) {
           signOut("세션이 만료됐어요. 다시 로그인해 주세요.");
           throw new ApiError(401, "세션이 만료됐어요.");
@@ -1222,7 +1254,8 @@
     if (room.kind === "division") return divisionOf(item) === key;
     if (room.kind === "dm") {
       if (!isOnceItem(item)) return false;
-      if (room.source === "web") return item.source === "web" || item.source === "agent-room";
+      // v58: 김대리 방(muse)은 현재 source(agent-room)와 예전 기록(source web) 둘 다 보여 준다.
+      if (room.key === "muse") return item.source === "agent-room" || item.source === "web";
       return item.source === room.source;
     }
     // 전직원 방(all · v53): room === "all" 항목(전사 공통 지시·회의, 타 부서 협조, 예전 전사 공지)이 모인다.
@@ -2009,10 +2042,8 @@
 
   function loadStaffStatus() {
     if (!RELAY) return;
-    fetch(RELAY + "/healthz", { headers: { Accept: "application/json" } })
-      .then(function (response) {
-        return response.ok ? response.json() : null;
-      })
+    // v58: api() 경유로 타임아웃 적용 — healthz 가 멈춰도 무한 대기하지 않는다.
+    api("/healthz", { auth: false })
       .then(function (body) {
         if (!body) return;
         var changed = false;
@@ -2509,9 +2540,12 @@
       input.focus();
       return;
     }
+    // v58: 전송 중 Enter 연타·중복 클릭으로 같은 메시지가 두 번 나가지 않게 막는다.
+    if (state.sending) return;
     // 사진만 보낼 때는 무엇을 해 달라는지 한 줄로 붙여 보낸다(서버는 빈 메시지를 받지 않는다).
     var outgoingText = text || ATTACH_ONLY_TEXT;
     var button = el("chat-send");
+    state.sending = true;
     button.disabled = true;
     el("attach-btn").disabled = true;
     el("room-error").hidden = true;
@@ -2532,7 +2566,9 @@
         };
         if (isUnlimited(state.rounds)) body.unlimited = true;
       } else {
-        body = { message: outgoing, meeting_turns: 1, source: currentTargetKey(), room: dept };
+        // v58: 옵션 키(data-target="web")가 아니라 실제 소스(TARGETS[key].source)를 보낸다 — 김대리는 agent-room.
+        var target = TARGETS[currentTargetKey()] || TARGETS.web;
+        body = { message: outgoing, meeting_turns: 1, source: target.source, room: dept };
       }
     }
     if (attachments.length) {
@@ -2545,7 +2581,7 @@
       });
     }
 
-    api("/api/muse-chat/send", { method: "POST", body: body })
+    api("/api/muse-chat/send", { method: "POST", body: body, timeoutMs: SEND_TIMEOUT_MS })
       .then(function (response) {
         rememberThumbs(response, attachments);
         input.value = "";
@@ -2563,6 +2599,7 @@
         showRoomError(error.message);
       })
       .then(function () {
+        state.sending = false;
         button.disabled = false;
         el("attach-btn").disabled = false;
       });
@@ -2579,7 +2616,12 @@
 
   function syncChat() {
     if (!state.session) return Promise.resolve();
-    return api("/api/agent-chat/feed?limit=100")
+    // v58: 요청이 겹치지 않게 한다 — 진행 중이면 완료 후 한 번 더 동기화한다.
+    if (state.syncingChat) {
+      state.syncQueued = true;
+      return state.syncingChat;
+    }
+    state.syncingChat = api("/api/agent-chat/feed?limit=100")
       .then(function (data) {
         var items = (data.items || []).slice().sort(function (a, b) {
           return new Date(a.created_at) - new Date(b.created_at);
@@ -2613,7 +2655,15 @@
       .catch(function (error) {
         if (error.status === 401) return;
         if (state.roomKey) showRoomError(error.message);
+      })
+      .then(function () {
+        state.syncingChat = null;
+        if (state.syncQueued) {
+          state.syncQueued = false;
+          return syncChat();
+        }
       });
+    return state.syncingChat;
   }
 
   function startPolling() {
@@ -2955,7 +3005,9 @@
     el("restore-all-btn").addEventListener("click", restoreHidden);
 
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) syncChat();
+      if (document.hidden) return;
+      syncChat();
+      loadStaffStatus();
     });
     document.addEventListener("keydown", function (event) {
       if (event.key !== "Escape") return;
