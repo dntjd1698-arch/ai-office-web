@@ -17,7 +17,7 @@ const APP = fs.readFileSync(path.join(ROOT, "js", "app.js"), "utf8");
 const CSS = fs.readFileSync(path.join(ROOT, "css", "style.css"), "utf8");
 const README = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
 
-const BASE = "https://ai-office-relay-n8ek.onrender.com";
+const BASE = "https://ai-office-relay-mu.vercel.app";
 // 상대 시각 기준은 실행 시각(Date.now)이다 — 연결 점(live/stale) 검사가 실행 날짜와 무관하게 맞도록.
 const AT = Date.now();
 
