@@ -2135,7 +2135,7 @@ test("v55 — 제10조는 4개 카테고리와 계정 아이디·로그인 방�
     "네이버",
     "GitHub",
     "Cloudflare",
-    "Render",
+    "Vercel",
     "iCloud",
     "카카오",
     "LINE 크리에이터스 마켓",
