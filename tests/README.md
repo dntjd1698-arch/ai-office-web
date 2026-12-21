@@ -9,7 +9,9 @@ npm install     # jsdom 24 (devDependency)
 npm test        # node app.test.js
 ```
 
-## 검사 항목 (96건)
+## 검사 항목 (104건)
+
+- 아바타 경량 썸네일(v59): `assets/avatars/thumb/*.jpg` 13장이 모두 256×256 JPEG·각 30KB 미만·총 150KB 이하(원본 합계 2.4MB+ 대비 10% 이하)인지, 원본 1024×1024 13장이 그대로 보존됐는지, `index.html` 의 사진 아바타 `<img>` 15개가 모두 `src="assets/avatars/thumb/…` + `data-full="assets/avatars/…`(같은 파일명·같은 `?v=` 버전) · `width="256" height="256"` · `onerror` 폴백인지(원본 직링크 잔존 0), `js/app.js` 의 `AVATAR_THUMB_DIR`·`PHOTOS`(14키 모두 썸네일 경로)·`avatarFullURL` 이 썸네일→원본 경로를 잇는지, 채팅 말풍선 아바타도 썸네일 `src` + `data-full` 원본인지, `aiOfficeAvatarFallback` 이 썸네일 실패 시 원본을 한 번 시도한 뒤 이모지로 되돌아가는지를 검사합니다. 캐시 버전(`js/app.js?v=58`·`css/style.css?v=42`)도 함께 확인합니다.
 
 - 장기 미접속·대기 적체 가시화(v57): `formatAgo` 헬퍼 단위 테스트(방금·N분 전·H시간 전/H시간 M분 전·D일 전), 7시간 미접속 직원 태그·타이틀 `7시간 전` 표시(`420분` 잔존 0), `creative_pending`+7시간 stale 시 요약 배지 `⚠️ 끊김 1명 · 대기 적체: 최계장 1건`·상세 패널 표시·배지 클릭 토글(`aria-expanded`)·알림 항목 클릭 시 직원 카드 강조(`is-alert-focus`)·개별 카드 `대기 1건 · 끊김`/`data-stuck`/`is-stuck`/타이틀, `/healthz source_health`(신규)의 `last_seen_at`·`pending` 반영과 live 직원 제외, `marketing_pending`·`asset_pending`·`system_pending` 반영(기록 없는 pending 은 `확인 기록 없음`), live/recent 직원의 대기는 적체 경고로 몰지 않음, 이상 없을 때 배지·패널 숨김, 구조(배지·패널·CSS·`formatAgo`)와 캐시 버전(`app.js?v=56`·`style.css?v=42`).
 

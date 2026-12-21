@@ -209,9 +209,10 @@ function assertNotIncludes(haystack, needle, message) {
 /* v56 — 운영규칙 상단 '전체 펼치기 / 전체 접기' 토글 — app.js v55 · style.css v41 */
 /* v57 — 장기 미접속·대기 적체 가시화(요약 경고 배지·상세 알림·formatAgo) — app.js v56 · style.css v42 */
 /* v58 — 김대리 전송 소스(agent-room)·요청 타임아웃·중복 동기화 방지 — app.js v57 · style.css v42 */
-test("index.html 캐시 버전이 올라간다 (app.js v57 · style.css v42)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=57"', "app.js 캐시 버전이 v57 이 아닙니다");
-  assertNotIncludes(INDEX, "js/app.js?v=56", "옛 app.js v56 캐시 버전이 남아 있습니다");
+/* v59 — 아바타 256×256 경량 썸네일 우선 사용(직원 탭 목록·카드·말풍선) — app.js v58 · style.css v42 */
+test("index.html 캐시 버전이 올라간다 (app.js v58 · style.css v42)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=58"', "app.js 캐시 버전이 v58 이 아닙니다");
+  assertNotIncludes(INDEX, "js/app.js?v=57", "옛 app.js v57 캐시 버전이 남아 있습니다");
   assertIncludes(INDEX, 'css/style.css?v=42"', "style.css 캐시 버전이 v42 가 아닙니다");
   assertNotIncludes(INDEX, 'css/style.css?v=41"', "옛 style.css v41 캐시 버전이 남아 있습니다");
 });
@@ -1387,7 +1388,7 @@ test("마사원 프로필 사진 캐시 버스터가 올라간다 (creative2.jpg
 test("마사원 아바타가 기존 직원 사진 아바타와 같은 방식(avi-photo · avi-choi)으로 렌더되고 별도 스타일을 만들지 않는다", () => {
   const card = personCard("creative2");
   assertIncludes(card, 'class="avi avi-lg avi-photo avi-choi"', "마사원 카드 아바타 클래스가 기존 사진 아바타 방식이 아닙니다");
-  assertIncludes(card, '<img src="assets/avatars/creative2.jpg?v=3" alt="" width="320" height="320" loading="lazy">', "마사원 카드 사진 아바타 마크업이 기존 직원과 다릅니다");
+  assertIncludes(card, '<img src="assets/avatars/thumb/creative2.jpg?v=3" data-full="assets/avatars/creative2.jpg?v=3" alt="" width="256" height="256" loading="lazy" onerror="window.aiOfficeAvatarFallback&amp;&amp;window.aiOfficeAvatarFallback(this)">', "마사원 카드 사진 아바타 마크업이 썸네일 우선·원본 폴백 방식이 아닙니다");
   assertIncludes(APP, 'var CREATIVE2_AVATAR_VER = "?v=3"', "app.js 의 creative2.jpg 캐시 버스터가 ?v=3 이 아닙니다");
   assertIncludes(APP, '"creative2.jpg" + CREATIVE2_AVATAR_VER', "app.js 가 creative2.jpg 를 PHOTOS 규칙으로 붙이지 않습니다");
   assertIncludes(APP, 'photo: PHOTOS.creative2, cls: "avi-choi"', "app.js creative2 발화자 아바타가 기존 사진 아바타 방식이 아닙니다");
@@ -1452,7 +1453,8 @@ test("creative2 답변은 마사원 말풍선·사진 아바타로 보이고 크
     assertIncludes(log, "마사원", "크리에이티브팀 방에 마사원 이름이 없습니다");
     const aviImg = app.doc.querySelector("#chat-log .msg.them .avi.avi-photo.avi-choi img");
     assert(aviImg, "마사원 사진 아바타가 없습니다");
-    assertIncludes(aviImg.getAttribute("src"), "assets/avatars/creative2.jpg", "마사원 말풍선 아바타가 creative2.jpg 가 아닙니다");
+    assertIncludes(aviImg.getAttribute("src"), "assets/avatars/thumb/creative2.jpg", "마사원 말풍선 아바타가 creative2.jpg 썸네일이 아닙니다");
+    assertIncludes(aviImg.getAttribute("data-full") || "", "assets/avatars/creative2.jpg", "마사원 말풍선 아바타 data-full 이 creative2.jpg 원본이 아닙니다");
 
     app.doc.getElementById("room-back").click();
     await flush();
@@ -2622,6 +2624,119 @@ test("v58 — API 요청(feed·healthz)에 AbortSignal 타임아웃이 걸린다
       app.calls.signals.every((signal) => signal && typeof signal.aborted === "boolean"),
       "AbortSignal 이 붙지 않은 요청이 있습니다"
     );
+  } finally {
+    close(app);
+  }
+});
+
+/* ------------------------------------------------------------------ v59 아바타 256×256 경량 썸네일 */
+const AVATAR_NAMES = ["ceo", "choi", "claude", "creative2", "finance", "gemini", "hr", "manus", "marketing", "muse", "pickle", "system", "team1"];
+
+test("v59 — 13명 아바타의 256×256 썸네일이 모두 있고 원본(1024×1024)은 그대로 보존된다", () => {
+  let origTotal = 0;
+  let thumbTotal = 0;
+  AVATAR_NAMES.forEach((name) => {
+    const origPath = path.join(ROOT, "assets", "avatars", name + ".jpg");
+    const thumbPath = path.join(ROOT, "assets", "avatars", "thumb", name + ".jpg");
+    assert(fs.existsSync(origPath), "원본 아바타가 없습니다: " + name + ".jpg");
+    assert(fs.existsSync(thumbPath), "썸네일이 없습니다: thumb/" + name + ".jpg");
+    const origBuf = fs.readFileSync(origPath);
+    const thumbBuf = fs.readFileSync(thumbPath);
+    assert(origBuf[0] === 0xff && origBuf[1] === 0xd8, name + ".jpg 원본이 JPEG 이 아닙니다");
+    assert(thumbBuf[0] === 0xff && thumbBuf[1] === 0xd8, "thumb/" + name + ".jpg 가 JPEG 이 아닙니다");
+    const origSize = jpegSize(origBuf);
+    const thumbSize = jpegSize(thumbBuf);
+    assert(origSize && origSize.width === 1024 && origSize.height === 1024, name + ".jpg 원본이 1024×1024 가 아닙니다");
+    assert(thumbSize && thumbSize.width === 256 && thumbSize.height === 256, "thumb/" + name + ".jpg 가 256×256 이 아닙니다");
+    assert(thumbBuf.length < 30 * 1024, "thumb/" + name + ".jpg 가 30KB 를 넘습니다: " + thumbBuf.length);
+    origTotal += origBuf.length;
+    thumbTotal += thumbBuf.length;
+  });
+  assert(origTotal >= 2400000, "원본 아바타 총 용량이 예상(2.4MB+)보다 작아졌습니다: " + origTotal);
+  assert(thumbTotal <= 150000, "썸네일 총 용량이 150KB 를 넘습니다: " + thumbTotal);
+  assert(thumbTotal * 10 <= origTotal, "썸네일 총 용량이 원본의 10% 를 넘습니다: " + thumbTotal + " / " + origTotal);
+  const thumbFiles = fs.readdirSync(path.join(ROOT, "assets", "avatars", "thumb")).sort();
+  assertEqual(
+    thumbFiles.join(","),
+    AVATAR_NAMES.map((n) => n + ".jpg").sort().join(","),
+    "thumb/ 폴더 파일 목록이 원본 13개와 다릅니다"
+  );
+  assertIncludes(README, "v59", "README 에 v59 썸네일 최적화 설명이 없습니다");
+});
+
+test("v59 — index.html 의 모든 사진 아바타는 썸네일(src)을 먼저 쓰고 원본은 data-full 로 둔다", () => {
+  const imgTags = INDEX.match(/<img[^>]*assets\/avatars[^>]*>/g) || [];
+  assert(imgTags.length >= 15, "index.html 에 아바타 img 가 15개 미만입니다: " + imgTags.length);
+  imgTags.forEach((tag) => {
+    const thumbMatch = tag.match(/src="(assets\/avatars\/thumb\/([a-z0-9]+)\.jpg)\?v=(\d+)"/);
+    assert(thumbMatch, "아바타 img src 가 썸네일이 아닙니다: " + tag.slice(0, 140));
+    const fullMatch = tag.match(/data-full="(assets\/avatars\/([a-z0-9]+)\.jpg)\?v=(\d+)"/);
+    assert(fullMatch, "아바타 img 에 data-full 원본이 없습니다: " + tag.slice(0, 140));
+    assertEqual(fullMatch[2], thumbMatch[2], "썸네일과 원본 파일명이 다릅니다: " + tag.slice(0, 140));
+    assertEqual(fullMatch[3], thumbMatch[3], "썸네일과 원본 캐시 버전이 다릅니다: " + tag.slice(0, 140));
+    assertIncludes(tag, 'width="256" height="256"', "아바타 img 크기 표시가 256×256 이 아닙니다");
+    assertIncludes(tag, "window.aiOfficeAvatarFallback", "아바타 img 에 폴백 onerror 가 없습니다");
+  });
+  assert(
+    !/<img[^>]*src="assets\/avatars\/(?!thumb\/)[a-z0-9]+\.jpg/.test(INDEX),
+    "index.html 에 1024×1024 원본을 바로 받는 아바타 img 가 남아 있습니다"
+  );
+});
+
+test("v59 — js/app.js 의 PHOTOS 도 썸네일 경로를 쓰고 avatarFullURL 로 원본을 찾는다", () => {
+  assertIncludes(APP, 'var AVATAR_THUMB_DIR = AVATAR_DIR + "thumb/"', "app.js 에 AVATAR_THUMB_DIR 가 정의되지 않았습니다");
+  const start = APP.indexOf("var PHOTOS = {");
+  const end = APP.indexOf("};", start);
+  assert(start !== -1 && end > start, "app.js 에서 PHOTOS 정의를 찾지 못했습니다");
+  const block = APP.slice(start, end);
+  const keys = ["ceo", "pickle", "muse", "manus", "gemini", "finance", "marketing", "asset", "system", "hr", "choi", "creative2", "claude", "team1"];
+  keys.forEach((key) => {
+    const line = block.split("\n").find((l) => l.trim().indexOf(key + ":") === 0);
+    assert(line, "PHOTOS." + key + " 항목이 없습니다");
+    assertIncludes(line, "AVATAR_THUMB_DIR", "PHOTOS." + key + " 가 썸네일 경로가 아닙니다");
+  });
+  assertNotIncludes(block, 'AVATAR_DIR + "', "PHOTOS 에 원본(1024) 경로가 남아 있습니다");
+  assertIncludes(APP, "function avatarFullURL(photo)", "app.js 에 avatarFullURL 헬퍼가 없습니다");
+  assertIncludes(APP, "replace(AVATAR_THUMB_DIR, AVATAR_DIR)", "avatarFullURL 이 썸네일→원본 경로를 치환하지 않습니다");
+});
+
+test("v59 — 채팅 말풍선 아바타도 썸네일을 먼저 쓰고 data-full 원본을 붙인다", async () => {
+  const app = await makeApp({
+    feed: [item({ id: "msg_v59_pickle", message: "회의 공지", reply: "확인했습니다", source: "pickle", room: "sales" })],
+  });
+  try {
+    app.doc.querySelector('#room-list [data-room="sales"]').click();
+    await flush();
+    const imgs = Array.from(app.doc.querySelectorAll("#chat-log .msg.them .avi.avi-photo img"));
+    assert(imgs.length > 0, "채팅 말풍선 사진 아바타가 없습니다");
+    imgs.forEach((img) => {
+      assertIncludes(img.getAttribute("src"), "assets/avatars/thumb/pickle.jpg", "말풍선 아바타 src 가 썸네일이 아닙니다");
+      assertIncludes(img.getAttribute("data-full") || "", "assets/avatars/pickle.jpg", "말풍선 아바타 data-full 이 원본이 아닙니다");
+      assertEqual(img.getAttribute("width"), "256", "말풍선 아바타 width 가 256 이 아닙니다");
+      assertEqual(img.getAttribute("height"), "256", "말풍선 아바타 height 가 256 이 아닙니다");
+    });
+  } finally {
+    close(app);
+  }
+});
+
+test("v59 — 썸네일 로드 실패 시 원본을 한 번 시도하고, 그것도 실패하면 이모지로 되돌아간다", async () => {
+  const app = await makeApp();
+  try {
+    const box = app.doc.createElement("span");
+    box.className = "avi avi-photo avi-choi";
+    box.setAttribute("data-fallback", "🎬");
+    const img = app.doc.createElement("img");
+    img.setAttribute("src", "assets/avatars/thumb/creative2.jpg?v=3");
+    img.setAttribute("data-full", "assets/avatars/creative2.jpg?v=3");
+    box.appendChild(img);
+    app.doc.body.appendChild(box);
+    app.window.aiOfficeAvatarFallback(img);
+    assertEqual(img.getAttribute("src"), "assets/avatars/creative2.jpg?v=3", "첫 실패에서 원본으로 되돌아가지 않습니다");
+    assert(box.classList.contains("avi-photo"), "원본 재시도 때 사진 아바타 클래스가 사라졌습니다");
+    app.window.aiOfficeAvatarFallback(img);
+    assert(!box.classList.contains("avi-photo"), "원본도 실패했을 때 avi-photo 가 남아 있습니다");
+    assertEqual(box.textContent, "🎬", "원본도 실패했을 때 이모지 폴백이 아닙니다");
   } finally {
     close(app);
   }

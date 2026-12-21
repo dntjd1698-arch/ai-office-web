@@ -72,27 +72,33 @@
   };
   /* 직원 프로필 사진(실사풍 아바타). 파일이 없으면 예전 이모지로 되돌아간다. */
   var AVATAR_DIR = "assets/avatars/";
+  // v59: 직원 탭 목록·카드·말풍선에는 256×256 경량 썸네일을 먼저 쓴다(1024×1024 원본은 그대로 보존).
+  var AVATAR_THUMB_DIR = AVATAR_DIR + "thumb/";
   var AVATAR_VER = "?v=4"; // 프로필 사진을 바꾸면 이 값을 올린다(브라우저 캐시 무효화)
   // v1.4.27: 박과장 프로필 확정본(1024×1024 JPEG) 교체 — team1.jpg 만 따로 무효화한다.
   var TEAM1_AVATAR_VER = "?v=5";
   // v3: 마사원(creative2) 프로필 사진 v3(흰 배경 정장 증명사진 스타일 1024×1024 JPEG) 교체 — 새 파일만 따로 무효화한다.
   var CREATIVE2_AVATAR_VER = "?v=3";
   var PHOTOS = {
-    ceo: AVATAR_DIR + "ceo.jpg" + AVATAR_VER,
-    pickle: AVATAR_DIR + "pickle.jpg" + AVATAR_VER,
-    muse: AVATAR_DIR + "muse.jpg" + AVATAR_VER,
-    manus: AVATAR_DIR + "manus.jpg" + AVATAR_VER,
-    gemini: AVATAR_DIR + "gemini.jpg" + AVATAR_VER,
-    finance: AVATAR_DIR + "finance.jpg" + AVATAR_VER,
-    marketing: AVATAR_DIR + "marketing.jpg" + AVATAR_VER,
-    asset: AVATAR_DIR + "claude.jpg" + AVATAR_VER,
-    system: AVATAR_DIR + "system.jpg?" + "v=2",
-    hr: AVATAR_DIR + "hr.jpg" + AVATAR_VER,
-    choi: AVATAR_DIR + "choi.jpg" + AVATAR_VER,
-    creative2: AVATAR_DIR + "creative2.jpg" + CREATIVE2_AVATAR_VER,
-    claude: AVATAR_DIR + "claude.jpg" + AVATAR_VER,
-    team1: AVATAR_DIR + "team1.jpg" + TEAM1_AVATAR_VER,
+    ceo: AVATAR_THUMB_DIR + "ceo.jpg" + AVATAR_VER,
+    pickle: AVATAR_THUMB_DIR + "pickle.jpg" + AVATAR_VER,
+    muse: AVATAR_THUMB_DIR + "muse.jpg" + AVATAR_VER,
+    manus: AVATAR_THUMB_DIR + "manus.jpg" + AVATAR_VER,
+    gemini: AVATAR_THUMB_DIR + "gemini.jpg" + AVATAR_VER,
+    finance: AVATAR_THUMB_DIR + "finance.jpg" + AVATAR_VER,
+    marketing: AVATAR_THUMB_DIR + "marketing.jpg" + AVATAR_VER,
+    asset: AVATAR_THUMB_DIR + "claude.jpg" + AVATAR_VER,
+    system: AVATAR_THUMB_DIR + "system.jpg?" + "v=2",
+    hr: AVATAR_THUMB_DIR + "hr.jpg" + AVATAR_VER,
+    choi: AVATAR_THUMB_DIR + "choi.jpg" + AVATAR_VER,
+    creative2: AVATAR_THUMB_DIR + "creative2.jpg" + CREATIVE2_AVATAR_VER,
+    claude: AVATAR_THUMB_DIR + "claude.jpg" + AVATAR_VER,
+    team1: AVATAR_THUMB_DIR + "team1.jpg" + TEAM1_AVATAR_VER,
   };
+  // 썸네일 경로에서 같은 이름의 1024×1024 원본 경로를 만든다(썸네일 실패 시 폴백).
+  function avatarFullURL(photo) {
+    return String(photo || "").replace(AVATAR_THUMB_DIR, AVATAR_DIR);
+  }
   var SPEAKERS = {
     "agent-room": { key: "muse", label: "김대리", avatar: "🎵", photo: PHOTOS.muse, cls: "avi-lilac" },
     web: { key: "muse", label: "김대리", avatar: "🎵", photo: PHOTOS.muse, cls: "avi-lilac" },
@@ -1321,10 +1327,17 @@
   }
 
   /* ------------------------------------------------------------- 목록 그리기 */
-  // 사진을 못 불러오면(오프라인·파일 누락) 예전 이모지 아바타로 되돌린다.
+  // 사진을 못 불러오면(오프라인·파일 누락) 원본(1024×1024)을 한 번 시도한 뒤
+  // 그래도 실패하면 예전 이모지 아바타로 되돌린다.
   function avatarFallback(img) {
     var box = img && img.parentNode;
     if (!box) return;
+    var full = img.getAttribute && img.getAttribute("data-full");
+    if (full && img.getAttribute("data-full-tried") !== "1") {
+      img.setAttribute("data-full-tried", "1");
+      img.src = full;
+      return;
+    }
     var emoji = box.getAttribute("data-fallback") || "💬";
     box.classList.remove("avi-photo");
     box.textContent = emoji;
@@ -1332,9 +1345,10 @@
   window.aiOfficeAvatarFallback = avatarFallback;
 
   function photoAviHTML(photo, cls, sizeCls, emoji) {
+    var full = avatarFullURL(photo);
     return (
       '<span class="avi ' + sizeCls + ' avi-photo ' + esc(cls || "") + '" aria-hidden="true" data-fallback="' +
-      esc(emoji || "💬") + '"><img src="' + esc(photo) + '" alt="" width="320" height="320"' +
+      esc(emoji || "💬") + '"><img src="' + esc(photo) + '" data-full="' + esc(full) + '" alt="" width="256" height="256"' +
       ' onerror="window.aiOfficeAvatarFallback(this)"></span>'
     );
   }
