@@ -103,7 +103,7 @@ async function flush(rounds) {
 
 async function makeApp(options) {
   const opts = options || {};
-  const calls = { send: [], feed: [], healthz: [], sendUrls: [] };
+  const calls = { send: [], feed: [], healthz: [], sendUrls: [], signals: [] };
   const errors = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on("jsdomError", (error) => errors.push(String((error && error.message) || error)));
@@ -121,6 +121,7 @@ async function makeApp(options) {
   window.fetch = (url, init) => {
     const target = String(url);
     const req = init || {};
+    if (req.signal) calls.signals.push(req.signal);
     let body = null;
     if (req.body) {
       try {
@@ -207,9 +208,10 @@ function assertNotIncludes(haystack, needle, message) {
 /* v55 — 직원 탭 운영규칙 제1조~제10조 복원·신설 — style.css 캐시 버전 +1 (v39 → v40) */
 /* v56 — 운영규칙 상단 '전체 펼치기 / 전체 접기' 토글 — app.js v55 · style.css v41 */
 /* v57 — 장기 미접속·대기 적체 가시화(요약 경고 배지·상세 알림·formatAgo) — app.js v56 · style.css v42 */
-test("index.html 캐시 버전이 올라간다 (app.js v56 · style.css v42)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=56"', "app.js 캐시 버전이 v56 이 아닙니다");
-  assertNotIncludes(INDEX, "js/app.js?v=55", "옛 app.js v55 캐시 버전이 남아 있습니다");
+/* v58 — 김대리 전송 소스(agent-room)·요청 타임아웃·중복 동기화 방지 — app.js v57 · style.css v42 */
+test("index.html 캐시 버전이 올라간다 (app.js v57 · style.css v42)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=57"', "app.js 캐시 버전이 v57 이 아닙니다");
+  assertNotIncludes(INDEX, "js/app.js?v=56", "옛 app.js v56 캐시 버전이 남아 있습니다");
   assertIncludes(INDEX, 'css/style.css?v=42"', "style.css 캐시 버전이 v42 가 아닙니다");
   assertNotIncludes(INDEX, 'css/style.css?v=41"', "옛 style.css v41 캐시 버전이 남아 있습니다");
 });
@@ -1241,7 +1243,7 @@ test("기존 방 동작 회귀 — 영업부·경영지원부·1:1 보내기가 
     app.doc.getElementById("chat-input").value = "공모전 정리 부탁";
     app.doc.getElementById("chat-send").click();
     await flush();
-    assertEqual(app.calls.send[0].source, "web", "영업부 기본 대상(김대리)의 source 가 web 이 아닙니다");
+    assertEqual(app.calls.send[0].source, "agent-room", "영업부 기본 대상(김대리)의 source 가 agent-room 이 아닙니다");
     assertEqual(app.calls.send[0].room, "sales", "영업부 1회 지시 room 이 sales 가 아닙니다");
 
     app.doc.getElementById("mode-meeting").click();
@@ -2570,6 +2572,56 @@ test("v57 — 끊김이나 대기 적체가 없으면 요약 경고 배지가 �
     assertEqual(panel.hidden, true, "이상이 없는데 상세 알림 패널이 열려 있습니다");
     const tag = app.doc.querySelector('.person[data-room="creative"] .tag-presence');
     assertEqual(tag.getAttribute("data-stuck"), "false", "정상 직원에게 data-stuck=true 가 붙었습니다");
+  } finally {
+    close(app);
+  }
+});
+
+/* ------------------------------------ v58 김대리 소스(agent-room) · 요청 타임아웃 */
+test("v58 — 김대리 1:1 방(muse) 전송은 레거시 web 이 아니라 agent-room 으로 가고, 예전 web 기록도 보인다", async () => {
+  const legacy = item({
+    id: "msg_legacy_web",
+    message: "예전 김대리 보고",
+    source: "web",
+    status: "done",
+    reply: "예전 김대리 답변",
+    room: "sales",
+  });
+  const app = await makeApp({ feed: [legacy] });
+  try {
+    app.doc.querySelector('#room-list [data-room="muse"]').click();
+    await flush();
+    assertIncludes(
+      app.doc.getElementById("chat-log").textContent,
+      "예전 김대리 보고",
+      "예전 source web 기록이 김대리 방에 보이지 않습니다"
+    );
+    app.doc.getElementById("chat-input").value = "김대리님 확인 부탁드립니다";
+    app.doc.getElementById("chat-send").click();
+    await flush();
+    const sent = app.calls.send[0];
+    assert(sent, "김대리 1:1 전송 요청이 나가지 않았습니다");
+    assertEqual(sent.source, "agent-room", "김대리 1:1 source 가 agent-room 이 아닙니다");
+    assertEqual(sent.room, "sales", "김대리 1:1 room 이 sales 가 아닙니다");
+  } finally {
+    close(app);
+  }
+});
+
+test("v58 — 영업부 방 1회 지시 기본 대상(김대리)은 agent-room 으로 보낸다", () => {
+  const block = APP.slice(APP.indexOf("var TARGETS = {"), APP.indexOf("/* 직원 프로필 사진"));
+  assertIncludes(block, 'web: { source: "agent-room", label: "김대리" }', "TARGETS.web.source 가 agent-room 이 아닙니다");
+  assertIncludes(block, 'muse: { source: "agent-room", label: "김대리" }', "TARGETS.muse.source 가 agent-room 이 아닙니다");
+});
+
+test("v58 — API 요청(feed·healthz)에 AbortSignal 타임아웃이 걸린다", async () => {
+  const app = await makeApp();
+  try {
+    assert(app.calls.signals.length > 0, "요청에 AbortSignal 이 하나도 없습니다");
+    assert(
+      app.calls.signals.every((signal) => signal && typeof signal.aborted === "boolean"),
+      "AbortSignal 이 붙지 않은 요청이 있습니다"
+    );
   } finally {
     close(app);
   }
