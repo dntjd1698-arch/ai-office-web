@@ -210,11 +210,12 @@ function assertNotIncludes(haystack, needle, message) {
 /* v57 — 장기 미접속·대기 적체 가시화(요약 경고 배지·상세 알림·formatAgo) — app.js v56 · style.css v42 */
 /* v58 — 김대리 전송 소스(agent-room)·요청 타임아웃·중복 동기화 방지 — app.js v57 · style.css v42 */
 /* v59 — 아바타 256×256 경량 썸네일 우선 사용(직원 탭 목록·카드·말풍선) — app.js v58 · style.css v42 */
-test("index.html 캐시 버전이 올라간다 (app.js v58 · style.css v42)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=58"', "app.js 캐시 버전이 v58 이 아닙니다");
-  assertNotIncludes(INDEX, "js/app.js?v=57", "옛 app.js v57 캐시 버전이 남아 있습니다");
-  assertIncludes(INDEX, 'css/style.css?v=42"', "style.css 캐시 버전이 v42 가 아닙니다");
-  assertNotIncludes(INDEX, 'css/style.css?v=41"', "옛 style.css v41 캐시 버전이 남아 있습니다");
+/* v60 — 2026-12-27 역할 맞교대(심계장=크리에이티브 creative ↔ 최계장=시스템 system) — app.js v59 · style.css v43 */
+test("index.html 캐시 버전이 올라간다 (app.js v59 · style.css v43)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=59"', "app.js 캐시 버전이 v59 가 아닙니다");
+  assertNotIncludes(INDEX, "js/app.js?v=58", "옛 app.js v58 캐시 버전이 남아 있습니다");
+  assertIncludes(INDEX, 'css/style.css?v=43"', "style.css 캐시 버전이 v43 이 아닙니다");
+  assertNotIncludes(INDEX, 'css/style.css?v=42"', "옛 style.css v42 캐시 버전이 남아 있습니다");
 });
 
 test("v57 — 직원 탭에 접속·적체 경고 배지·상세 패널과 CSS 스타일이 있다", () => {
@@ -251,7 +252,7 @@ test("직원 탭 ORGANIZATION 카드 본문이 한 줄 소개로 축약돼 있�
     "ORGANIZATION 카드 본문이 한 줄 소개로 축약되지 않았습니다"
   );
   assert(text.length <= 60, "ORGANIZATION 카드 본문이 한 줄 소개로 보기엔 깁니다(" + text.length + "자)");
-  ["07:30", "@parkmiog28", "하달형", "최종 의사결정은"].forEach((old) => {
+  ["07:30", "@choigyeonghui99", "하달형", "최종 의사결정은"].forEach((old) => {
     assertNotIncludes(text, old, "ORGANIZATION 카드 본문에 옛 장문이 남아 있습니다: " + old);
   });
 });
@@ -282,7 +283,7 @@ test("부서별 섹션 안내(dept-note)가 역할 중심 한 줄로 축약돼 �
     assert(note.length <= 45, "부서 안내문이 한 줄 소개로 보기엔 깁니다(" + note.length + "자): " + note);
     assert(note.indexOf("\n") === -1, "부서 안내문에 줄바꿈이 있습니다");
   });
-  ["총괄 백부장(2026-12-15 23:00부 진급)", "릴레이 `source: creative`", "규칙 제9조). 크리에이티브팀 최계장은"].forEach((old) => {
+  ["총괄 백부장(2026-12-15 23:00부 진급)", "릴레이 `source: creative`", "규칙 제9조). 크리에이티브팀 심계장은"].forEach((old) => {
     assertNotIncludes(view, old, "부서 안내문에 옛 장문이 남아 있습니다: " + old);
   });
 });
@@ -303,9 +304,9 @@ test("직원 카드 12인 소개(person-sub)가 모두 한 줄 이내로 축약�
   });
   assertIncludes(view, '<span class="person-sub">영업부 총괄 · 실행·배포·승인</span>', "백부장 카드 소개가 축약본이 아닙니다");
   assertIncludes(view, '<span class="person-sub">영업1팀 담당 · 공모전·이벤트·경품</span>', "박과장 카드 소개가 축약본이 아닙니다");
-  assertIncludes(view, '<span class="person-sub">사원 심자윤 · 시스템 개발·유지보수</span>', "심사원 카드 소개가 축약본이 아닙니다");
-  assertIncludes(view, '<span class="person-sub">원화·AI 영상 컷 전담 · 단일 창구(하달형)</span>', "최계장 카드 소개가 축약본이 아닙니다");
-  assertIncludes(view, '<span class="person-sub">최계장 팀장 직속 · 편집·후가공·TTS</span>', "마사원 카드 소개가 축약본이 아닙니다");
+  assertIncludes(view, '<span class="person-sub">시스템 개발·유지보수 · 장애 대응</span>', "최계장 카드 소개가 축약본이 아닙니다");
+  assertIncludes(view, '<span class="person-sub">원화·AI 영상 컷 전담 · 단일 창구(하달형)</span>', "심계장 카드 소개가 축약본이 아닙니다");
+  assertIncludes(view, '<span class="person-sub">심계장 팀장 직속 · 편집·후가공·TTS</span>', "마사원 카드 소개가 축약본이 아닙니다");
   const joined = subs.join(" | ");
   ["1팀 루틴 탐색", "ffmpeg", "전사 시스템 접근", "기프티콘", "신사업 제안", "6항목 교차검증", "매수 트리거"].forEach((old) => {
     assertNotIncludes(joined, old, "직원 카드 소개에 옛 장문이 남아 있습니다: " + old);
@@ -531,27 +532,27 @@ test("CSS 에 박과장 아바타·조직도 직책 배지 규칙이 있다", ()
   assertIncludes(CSS, ".team-post", "조직도 팀장·팀원 배지 CSS(.team-post)가 없습니다");
 });
 
-test("직원 화면 최계장 카드가 크리에이티브팀 방을 여는 버튼이다", () => {
+test("직원 화면 심계장 카드가 크리에이티브팀 방을 여는 버튼이다", () => {
   const app_html = INDEX;
   const card = /<button[^>]*class="person[^"]*"[^>]*data-room="creative"/.exec(app_html);
-  assert(card, '최계장 카드가 data-room="creative" 버튼이 아닙니다');
-  assertIncludes(app_html, 'id="creative-via"', "최계장 카드에 폴링 방식 태그(#creative-via)가 없습니다");
-  assertIncludes(app_html, 'id="creative-pending"', "최계장 카드에 대기 건수 태그(#creative-pending)가 없습니다");
+  assert(card, '심계장 카드가 data-room="creative" 버튼이 아닙니다');
+  assertIncludes(app_html, 'id="creative-via"', "심계장 카드에 폴링 방식 태그(#creative-via)가 없습니다");
+  assertIncludes(app_html, 'id="creative-pending"', "심계장 카드에 대기 건수 태그(#creative-pending)가 없습니다");
 });
 
-test("보내기 설정에 최계장 대상·참여자와 심사원의 크리에이티브팀 자격이 있다", () => {
-  assertIncludes(INDEX, 'data-target="creative" data-dept="creative"', "대상 AI 에 최계장(creative) 옵션이 없습니다");
-  assertIncludes(INDEX, 'data-member="creative" data-dept="creative"', "회의 참여자에 최계장(creative) 옵션이 없습니다");
+test("보내기 설정에 심계장 대상·참여자와 최계장의 크리에이티브팀 자격이 있다", () => {
+  assertIncludes(INDEX, 'data-target="creative" data-dept="creative"', "대상 AI 에 심계장(creative) 옵션이 없습니다");
+  assertIncludes(INDEX, 'data-member="creative" data-dept="creative"', "회의 참여자에 심계장(creative) 옵션이 없습니다");
   assertIncludes(
     INDEX,
     'data-member="system" data-dept="sales mgmt creative"',
-    "심사원 참여자 옵션에 영업부·경영지원부·크리에이티브팀 자격(data-dept)이 없습니다"
+    "최계장 참여자 옵션에 영업부·경영지원부·크리에이티브팀 자격(data-dept)이 없습니다"
   );
 });
 
 test("크리에이티브팀 전용 방 안내가 직원 카드·README에 남아 있다", () => {
   assertNotIncludes(INDEX, "백부장 경유", "옛 '백부장 경유' 문구가 남아 있습니다");
-  assertIncludes(INDEX, "크리에이티브팀 방", "최계장 카드에 '크리에이티브팀 방' 안내가 없습니다");
+  assertIncludes(INDEX, "크리에이티브팀 방", "심계장 카드에 '크리에이티브팀 방' 안내가 없습니다");
   assertIncludes(README, "source: creative", "README 에 릴레이 소스(creative) 표기가 없습니다");
 });
 
@@ -576,29 +577,29 @@ test("방 목록에 '크리에이티브팀 방'이 경영지원부 방 뒤에 �
     await flush();
     assertIncludes(
       app.doc.getElementById("room-notice-text").textContent,
-      "최계장",
-      "방 안내(공지)에 최계장이 없습니다"
+      "심계장",
+      "방 안내(공지)에 심계장이 없습니다"
     );
   } finally {
     close(app);
   }
 });
 
-test("크리에이티브팀 방을 열면 제목·인원(3)·1회 지시 칩이 최계장으로 보인다", async () => {
+test("크리에이티브팀 방을 열면 제목·인원(3)·1회 지시 칩이 심계장으로 보인다", async () => {
   const app = await makeApp();
   try {
     app.doc.querySelector('#room-list [data-room="creative"]').click();
     await flush();
     assertEqual(app.doc.getElementById("room-title").textContent, "크리에이티브팀 방", "방 제목이 다릅니다");
-    assertEqual(app.doc.getElementById("room-members").textContent, "3", "방 인원이 3명(최계장·편집담당·심사원)이 아닙니다");
+    assertEqual(app.doc.getElementById("room-members").textContent, "3", "방 인원이 3명(심계장·편집담당·최계장)이 아닙니다");
     assertIncludes(
       app.doc.getElementById("composer-chips").textContent,
-      "최계장",
-      "1회 지시 칩이 최계장을 가리키지 않습니다"
+      "심계장",
+      "1회 지시 칩이 심계장을 가리키지 않습니다"
     );
     const notice = app.doc.getElementById("room-notice-text").textContent;
     assertIncludes(notice, "마사원", "방 안내에 creative2(마사원)가 없습니다");
-    assertIncludes(notice, "단일 창구", "방 안내에 단일 창구(최계장 하달형) 표시가 없습니다");
+    assertIncludes(notice, "단일 창구", "방 안내에 단일 창구(심계장 하달형) 표시가 없습니다");
   } finally {
     close(app);
   }
@@ -623,7 +624,7 @@ test("크리에이티브팀 방에서 1회 지시를 보내면 source·room 이 
   }
 });
 
-test("크리에이티브팀 방 회의는 최계장·편집담당·심사원 3인으로 room creative 에 간다", async () => {
+test("크리에이티브팀 방 회의는 심계장·편집담당·최계장 3인으로 room creative 에 간다", async () => {
   const app = await makeApp();
   try {
     app.doc.querySelector('#room-list [data-room="creative"]').click();
@@ -642,7 +643,7 @@ test("크리에이티브팀 방 회의는 최계장·편집담당·심사원 3�
     assertEqual(
       JSON.stringify(sent.participants),
       JSON.stringify(["creative", "creative2", "system"]),
-      "참여자가 최계장·마사원·심사원이 아닙니다"
+      "참여자가 심계장·마사원·최계장이 아닙니다"
     );
     assertEqual(sent.room, "creative", "회의 room 이 creative 가 아닙니다");
     assertEqual(sent.meeting_turns, 6, "기본 2회씩 × 3명 = 6턴이 아닙니다");
@@ -681,7 +682,7 @@ test("릴레이 항목의 room 으로 방을 가른다 — creative 항목은 �
     await flush();
     const log = app.doc.getElementById("chat-log").textContent;
     assertIncludes(log, "블로그 썸네일 부탁드립니다", "크리에이티브팀 방에 사장님 지시가 없습니다");
-    assertIncludes(log, "썸네일 시안 3종", "크리에이티브팀 방에 최계장 답변이 없습니다");
+    assertIncludes(log, "썸네일 시안 3종", "크리에이티브팀 방에 심계장 답변이 없습니다");
     assertNotIncludes(log, "로얄캐닌 매장", "크리에이티브팀 방에 영업부 항목이 보입니다");
   } finally {
     close(app);
@@ -692,7 +693,7 @@ test("--coop 협조 항목은 🤝 알약과 발신자 알약으로 보이고 �
   const coop = item({
     id: "msg_coop_1",
     message:
-      "[직원 직접 발신] 이과장(marketing) → 최계장(creative)\n[타 부서 협조: 썸네일 제작]\n블로그 썸네일 부탁드립니다",
+      "[직원 직접 발신] 이과장(marketing) → 심계장(creative)\n[타 부서 협조: 썸네일 제작]\n블로그 썸네일 부탁드립니다",
     topic: "[타 부서 협조: 썸네일 제작] 블로그 썸네일",
     source: "creative",
     room: "all",
@@ -710,7 +711,7 @@ test("--coop 협조 항목은 🤝 알약과 발신자 알약으로 보이고 �
     await flush();
     const log = app.doc.getElementById("chat-log").textContent;
     assertIncludes(log, "🤝 타 부서 협조: 썸네일 제작", "협조 알약이 없습니다");
-    assertIncludes(log, "이과장 → 최계장", "직접 발신 알약(이과장 → 최계장)이 없습니다");
+    assertIncludes(log, "이과장 → 심계장", "직접 발신 알약(이과장 → 심계장)이 없습니다");
     assertIncludes(log, "블로그 썸네일 부탁드립니다", "협조 요청 본문이 없습니다");
     assertNotIncludes(log, "[직원 직접 발신]", "직원 머리말이 말풍선에 그대로 보입니다");
     assertNotIncludes(log, "[타 부서 협조:", "협조 표시가 본문에 그대로 보입니다");
@@ -728,7 +729,7 @@ test("협조(room=all) 항목은 발신자·수신자 부서 방에만 보인다
   const coop = item({
     id: "msg_coop_scope_1",
     message:
-      "[직원 직접 발신] 이과장(marketing) → 최계장(creative)\n[타 부서 협조: 썸네일 제작]\n블로그 썸네일 부탁드립니다",
+      "[직원 직접 발신] 이과장(marketing) → 심계장(creative)\n[타 부서 협조: 썸네일 제작]\n블로그 썸네일 부탁드립니다",
     topic: "[타 부서 협조: 썸네일 제작] 블로그 썸네일",
     source: "creative",
     room: "all",
@@ -744,7 +745,7 @@ test("협조(room=all) 항목은 발신자·수신자 부서 방에만 보인다
   try {
     const rowText = (key) => app.doc.querySelector('#room-list [data-room="' + key + '"]').textContent;
     assertIncludes(rowText("sales"), "시안 두 컷", "발신자(이과장)의 영업부 방 미리보기에 협조 항목이 없습니다");
-    assertIncludes(rowText("creative"), "시안 두 컷", "수신자(최계장)의 크리에이티브팀 방 미리보기에 협조 항목이 없습니다");
+    assertIncludes(rowText("creative"), "시안 두 컷", "수신자(심계장)의 크리에이티브팀 방 미리보기에 협조 항목이 없습니다");
     assertNotIncludes(rowText("mgmt"), "시안 두 컷", "무관한 경영지원부 방 미리보기에 협조 항목이 보입니다");
 
     app.doc.querySelector('#room-list [data-room="mgmt"]').click();
@@ -794,18 +795,18 @@ test("협조(room=all) 항목이 영업부·경영지원부 사이면 크리에�
   }
 });
 
-test("심사원(system)이 낀 협조(room=all) 항목은 전사 접근으로 모든 부서 방에 보인다", async () => {
+test("최계장(system)이 낀 협조(room=all) 항목은 전사 접근으로 모든 부서 방에 보인다", async () => {
   const coop = item({
     id: "msg_coop_scope_system",
     message:
-      "[직원 직접 발신] 심사원(system) → 최계장(creative)\n[타 부서 협조: 배너 점검]\n배너 파일 점검 부탁드립니다",
+      "[직원 직접 발신] 최계장(system) → 심계장(creative)\n[타 부서 협조: 배너 점검]\n배너 파일 점검 부탁드립니다",
     topic: "[타 부서 협조: 배너 점검] 배너 파일",
     source: "creative",
     room: "all",
     reply: "배너 파일 점검 결과 올렸습니다",
     direct_send: true,
     from_source: "system",
-    from_label: "심사원",
+    from_label: "최계장",
     to_sources: ["creative"],
     cooperation: true,
     cooperation_reason: "배너 점검",
@@ -813,9 +814,9 @@ test("심사원(system)이 낀 협조(room=all) 항목은 전사 접근으로 �
   const app = await makeApp({ feed: [coop] });
   try {
     const rowText = (key) => app.doc.querySelector('#room-list [data-room="' + key + '"]').textContent;
-    assertIncludes(rowText("sales"), "점검 결과", "전사 접근 심사원이 낀 협조 항목이 영업부 방 미리보기에 없습니다");
-    assertIncludes(rowText("mgmt"), "점검 결과", "전사 접근 심사원이 낀 협조 항목이 경영지원부 방 미리보기에 없습니다");
-    assertIncludes(rowText("creative"), "점검 결과", "전사 접근 심사원이 낀 협조 항목이 크리에이티브팀 방 미리보기에 없습니다");
+    assertIncludes(rowText("sales"), "점검 결과", "전사 접근 최계장이 낀 협조 항목이 영업부 방 미리보기에 없습니다");
+    assertIncludes(rowText("mgmt"), "점검 결과", "전사 접근 최계장이 낀 협조 항목이 경영지원부 방 미리보기에 없습니다");
+    assertIncludes(rowText("creative"), "점검 결과", "전사 접근 최계장이 낀 협조 항목이 크리에이티브팀 방 미리보기에 없습니다");
   } finally {
     close(app);
   }
@@ -892,18 +893,18 @@ test("rooms.creative 가 1명이면 방 인원도 1명으로 따라간다", asyn
   }
 });
 
-test("최계장도 연결 점·실시간 연결 배지에 들어간다 (n/8)", async () => {
+test("심계장도 연결 점·실시간 연결 배지에 들어간다 (n/8)", async () => {
   const app = await makeApp({
     healthz: healthz({ source_last_seen: { creative: ago(45), pickle: ago(3600) } }),
   });
   try {
     const card = app.doc.querySelector('.person[data-room="creative"]');
-    assert(card, "최계장 카드(.person[data-room=creative])가 없습니다");
+    assert(card, "심계장 카드(.person[data-room=creative])가 없습니다");
     const dot = card.querySelector(".presence-dot");
-    assert(dot, "최계장 카드에 연결 점이 없습니다");
+    assert(dot, "심계장 카드에 연결 점이 없습니다");
     assertEqual(dot.getAttribute("data-presence"), "live", "45초 전 확인인데 초록(live)이 아닙니다");
     const tag = card.querySelector(".tag-presence");
-    assert(tag, "최계장 카드에 확인 시각 태그가 없습니다");
+    assert(tag, "심계장 카드에 확인 시각 태그가 없습니다");
     assertIncludes(tag.textContent, "확인", "확인 시각 태그 문구가 다릅니다");
     assertEqual(app.doc.getElementById("presence-pill-text").textContent, "실시간 연결 1/8", "실시간 연결 배지가 n/8 이 아닙니다");
   } finally {
@@ -1042,11 +1043,11 @@ test("team1 답변은 박과장 말풍선·아바타로 보인다", async () => 
   }
 });
 
-test("박과장(team1)이 최계장(creative)에게 보낸 협조는 영업부·크리에이티브팀 방에만 보인다", async () => {
+test("박과장(team1)이 심계장(creative)에게 보낸 협조는 영업부·크리에이티브팀 방에만 보인다", async () => {
   const coop = item({
     id: "msg_coop_team1",
     message:
-      "[직원 직접 발신] 박과장(team1) → 최계장(creative)\n[타 부서 협조: 영업1팀 이벤트 배너]\n공모전 배너 부탁드립니다",
+      "[직원 직접 발신] 박과장(team1) → 심계장(creative)\n[타 부서 협조: 영업1팀 이벤트 배너]\n공모전 배너 부탁드립니다",
     topic: "[타 부서 협조: 영업1팀 이벤트 배너] 공모전 배너",
     source: "creative",
     room: "all",
@@ -1067,7 +1068,7 @@ test("박과장(team1)이 최계장(creative)에게 보낸 협조는 영업부·
     app.doc.querySelector('#room-list [data-room="creative"]').click();
     await flush();
     const log = app.doc.getElementById("chat-log").textContent;
-    assertIncludes(log, "박과장 → 최계장", "박과장 → 최계장 직접 발신 알약이 없습니다");
+    assertIncludes(log, "박과장 → 심계장", "박과장 → 심계장 직접 발신 알약이 없습니다");
     assertIncludes(log, "🤝 타 부서 협조: 영업1팀 이벤트 배너", "협조 알약이 없습니다");
   } finally {
     close(app);
@@ -1197,26 +1198,26 @@ test("제9조 — 박과장(team1)은 영업부 방에서만 고를 수 있다",
   }
 });
 
-test("제9조 — 영업부·경영지원부 방에서는 최계장을 고를 수 없다", async () => {
+test("제9조 — 영업부·경영지원부 방에서는 심계장을 고를 수 없다", async () => {
   const app = await makeApp();
   try {
     app.doc.querySelector('#room-list [data-room="sales"]').click();
     await flush();
-    assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative"]').hidden, true, "영업부 1회 지시 대상에 최계장이 보입니다");
-    assertEqual(app.doc.querySelector('#member-row .opt[data-member="creative"]').hidden, true, "영업부 회의 참여자에 최계장이 보입니다");
-    assertEqual(app.doc.querySelector('#target-row .opt[data-target="system"]').hidden, false, "영업부에서 심사원(전사 접근)이 숨겨졌습니다");
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative"]').hidden, true, "영업부 1회 지시 대상에 심계장이 보입니다");
+    assertEqual(app.doc.querySelector('#member-row .opt[data-member="creative"]').hidden, true, "영업부 회의 참여자에 심계장이 보입니다");
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="system"]').hidden, false, "영업부에서 최계장(전사 접근)이 숨겨졌습니다");
 
     app.doc.querySelector('#room-list [data-room="mgmt"]').click();
     await flush();
-    assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative"]').hidden, true, "경영지원부 1회 지시 대상에 최계장이 보입니다");
-    assertEqual(app.doc.querySelector('#member-row .opt[data-member="creative"]').hidden, true, "경영지원부 회의 참여자에 최계장이 보입니다");
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative"]').hidden, true, "경영지원부 1회 지시 대상에 심계장이 보입니다");
+    assertEqual(app.doc.querySelector('#member-row .opt[data-member="creative"]').hidden, true, "경영지원부 회의 참여자에 심계장이 보입니다");
     assertEqual(app.doc.querySelector('#target-row .opt[data-target="finance"]').hidden, false, "경영지원부에서 조계장이 숨겨졌습니다");
 
     app.doc.querySelector('#room-list [data-room="creative"]').click();
     await flush();
-    assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative"]').hidden, false, "크리에이티브팀 방에서 최계장이 숨겨졌습니다");
-    assertEqual(app.doc.querySelector('#member-row .opt[data-member="creative"]').hidden, false, "크리에이티브팀 방에서 최계장 참여자가 숨겨졌습니다");
-    assertEqual(app.doc.querySelector('#member-row .opt[data-member="system"]').hidden, false, "크리에이티브팀 방에서 심사원이 숨겨졌습니다");
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative"]').hidden, false, "크리에이티브팀 방에서 심계장이 숨겨졌습니다");
+    assertEqual(app.doc.querySelector('#member-row .opt[data-member="creative"]').hidden, false, "크리에이티브팀 방에서 심계장 참여자가 숨겨졌습니다");
+    assertEqual(app.doc.querySelector('#member-row .opt[data-member="system"]').hidden, false, "크리에이티브팀 방에서 최계장이 숨겨졌습니다");
     assertEqual(app.doc.querySelector('#member-row .opt[data-member="pickle"]').hidden, true, "크리에이티브팀 방에 영업부 백부장이 보입니다");
   } finally {
     close(app);
@@ -1285,28 +1286,28 @@ test("기존 방 동작 회귀 — 영업부·경영지원부·1:1 보내기가 
   }
 });
 
-/* ------------------------------------------- creative2(편집·후가공 전담 · 최계장 하달형) */
+/* ------------------------------------------- creative2(편집·후가공 전담 · 심계장 하달형) */
 test("직원 화면 마사원(creative2) 카드가 1:1 방을 여는 버튼이다", () => {
   const card = personCard("creative2");
   assertIncludes(card, "마사원", "creative2 카드 이름이 '마사원'이 아닙니다");
   assertNotIncludes(card, "가칭", "creative2 카드에 옛 가칭 표기가 남아 있습니다");
   assertNotIncludes(card, "크리에이티브 편집담당", "creative2 카드에 옛 가칭이 남아 있습니다");
-  assertIncludes(card, "팀장 직속", "creative2 카드에 최계장 팀장 직속 표기가 없습니다");
+  assertIncludes(card, "팀장 직속", "creative2 카드에 심계장 팀장 직속 표기가 없습니다");
   assertIncludes(card, "편집·후가공", "creative2 카드에 편집·후가공 전담 표기가 없습니다");
-  assertIncludes(card, "최계장", "creative2 카드에 최계장 하달(단일 창구) 표기가 없습니다");
+  assertIncludes(card, "심계장", "creative2 카드에 심계장 하달(단일 창구) 표기가 없습니다");
   assertIncludes(card, "TTS", "creative2 카드에 TTS·자막 등 담당 업무가 없습니다");
   assertIncludes(INDEX, 'id="creative2-via"', "creative2 카드에 폴링 방식 태그(#creative2-via)가 없습니다");
   assertIncludes(INDEX, 'id="creative2-pending"', "creative2 카드에 대기 건수 태그(#creative2-pending)가 없습니다");
 });
 
-test("조직도에 크리에이티브팀(최계장 단일 창구) 산하 편집·후가공 전담(creative2) 자리가 보인다", () => {
+test("조직도에 크리에이티브팀(심계장 단일 창구) 산하 편집·후가공 전담(creative2) 자리가 보인다", () => {
   const start = INDEX.indexOf('class="org-chart"');
   const org = INDEX.slice(start, INDEX.indexOf('id="view-settings"'));
   assertIncludes(org, "크리에이티브팀", "조직도에 크리에이티브팀이 없습니다");
-  assertIncludes(org, "최계장", "조직도에 최계장이 없습니다");
+  assertIncludes(org, "심계장", "조직도에 심계장이 없습니다");
   assertIncludes(org, "원화", "조직도 크리에이티브팀 설명에 원화 전담이 없습니다");
   assertIncludes(org, "AI 영상 컷", "조직도 크리에이티브팀 설명에 AI 영상 컷 전담이 없습니다");
-  assertIncludes(org, "단일 창구", "조직도 크리에이티브팀에 단일 창구(최계장 하달형) 표시가 없습니다");
+  assertIncludes(org, "단일 창구", "조직도 크리에이티브팀에 단일 창구(심계장 하달형) 표시가 없습니다");
   assertIncludes(org, "team-subrow", "조직도에 크리에이티브팀 산하 전담 자리(team-subrow)가 없습니다");
   assertIncludes(org, "편집·후가공", "조직도 creative2 자리에 편집·후가공 전담이 없습니다");
   assertIncludes(org, "creative2", "조직도에 source creative2 표기가 없습니다");
@@ -1315,17 +1316,17 @@ test("조직도에 크리에이티브팀(최계장 단일 창구) 산하 편집�
   assert(org.indexOf("team-subrow") > org.indexOf("크리에이티브팀"), "creative2 전담 자리가 크리에이티브팀 줄보다 위에 있습니다");
 });
 
-test("안내문이 creative2 공식 호칭 마사원·편집·후가공 전담과 최계장 단일 창구(하달형)를 설명한다", () => {
+test("안내문이 creative2 공식 호칭 마사원·편집·후가공 전담과 심계장 단일 창구(하달형)를 설명한다", () => {
   assertIncludes(INDEX, "단일 창구", "index.html 에 단일 창구 표시가 없습니다");
-  assertIncludes(INDEX, "최계장 하달", "index.html 에 최계장 하달형 표시가 없습니다");
+  assertIncludes(INDEX, "심계장 하달", "index.html 에 심계장 하달형 표시가 없습니다");
   assertIncludes(INDEX, "마사원", "index.html 에 creative2 공식 호칭(마사원)이 없습니다");
   assertIncludes(APP, "단일 창구", "app.js 에 단일 창구 표시가 없습니다");
-  assertIncludes(APP, "최계장 하달", "app.js 에 최계장 하달형 표시가 없습니다");
+  assertIncludes(APP, "심계장 하달", "app.js 에 심계장 하달형 표시가 없습니다");
   assertIncludes(APP, "마사원", "app.js 에 creative2 공식 호칭(마사원)이 없습니다");
   assertIncludes(README, "마사원", "README 에 creative2 공식 호칭(마사원)이 없습니다");
   assertIncludes(README, "단일 창구", "README 에 단일 창구 표시가 없습니다");
-  assertIncludes(INDEX, "최계장 팀장 직속", "index.html 에 최계장 팀장 직속 표기가 없습니다");
-  assertIncludes(README, "최계장 팀장 직속", "README 에 최계장 팀장 직속 표기가 없습니다");
+  assertIncludes(INDEX, "심계장 팀장 직속", "index.html 에 심계장 팀장 직속 표기가 없습니다");
+  assertIncludes(README, "심계장 팀장 직속", "README 에 심계장 팀장 직속 표기가 없습니다");
   [INDEX, APP, README].forEach((text) => {
     assertNotIncludes(text, "가칭", "옛 가칭 표기가 남아 있습니다");
     assertNotIncludes(text, "크리에이티브 편집담당", "옛 가칭(크리에이티브 편집담당)이 남아 있습니다");
@@ -1414,7 +1415,7 @@ test("방 목록에 마사원(creative2) 1:1 방이 있고 열면 제목·1회 �
     await flush();
     const info = app.doc.getElementById("menu-room-info").textContent;
     assertIncludes(info, "편집·후가공", "방 메뉴 역할에 편집·후가공 전담이 없습니다");
-    assertIncludes(info, "최계장", "방 메뉴 역할에 최계장 하달이 없습니다");
+    assertIncludes(info, "심계장", "방 메뉴 역할에 심계장 하달이 없습니다");
     app.doc.querySelector("#menu-sheet [data-close-sheet]").click();
     await flush();
     app.doc.getElementById("chat-input").value = "자막 합성본 확인 부탁드립니다";
@@ -1545,7 +1546,7 @@ test("creative2 도 연결 점·실시간 연결 배지(n/8)에 들어간다", a
   }
 });
 
-test("creative2 합류 전 저장된 크리에이티브팀 참여자(최계장·심사원)는 3인 기본값으로 올린다", async () => {
+test("creative2 합류 전 저장된 크리에이티브팀 참여자(심계장·최계장)는 3인 기본값으로 올린다", async () => {
   const app = await makeApp({
     session: { "aiOffice.meetingMembersCreative": JSON.stringify(["creative", "system"]) },
   });
@@ -1586,7 +1587,7 @@ test("제9조 — creative2 는 크리에이티브팀 방에서만 고를 수 �
     await flush();
     assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative2"]').hidden, false, "크리에이티브팀 방에서 creative2 대상이 숨겨졌습니다");
     assertEqual(app.doc.querySelector('#member-row .opt[data-member="creative2"]').hidden, false, "크리에이티브팀 방에서 creative2 참여자가 숨겨졌습니다");
-    assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative"]').classList.contains("is-on"), true, "크리에이티브팀 방 기본 1회 지시 대상이 최계장이 아닙니다");
+    assertEqual(app.doc.querySelector('#target-row .opt[data-target="creative"]').classList.contains("is-on"), true, "크리에이티브팀 방 기본 1회 지시 대상이 심계장이 아닙니다");
   } finally {
     close(app);
   }
@@ -1661,7 +1662,7 @@ test("발신 전용 pending 이 섞여도 실제 답변 대기만 배지·배너
     await flush();
     assertEqual(app.doc.getElementById("room-back-count").textContent, "1", "뒤로 버튼 대기 건수가 1이 아닙니다");
     const notice = app.doc.getElementById("room-notice-text").textContent;
-    assertEqual(notice, "⏳ 최계장 답변을 기다리는 중", "공지 배너가 실제 대기 1건만 세지 않았습니다");
+    assertEqual(notice, "⏳ 심계장 답변을 기다리는 중", "공지 배너가 실제 대기 1건만 세지 않았습니다");
     assertNotIncludes(notice, "2건", "발신 전용 항목까지 대기 건수에 세었습니다");
     assertEqual(app.doc.querySelectorAll("#chat-log .bubble.typing").length, 1, "응답중(•••) 말풍선이 1개가 아닙니다");
   } finally {
@@ -1763,7 +1764,7 @@ test("전직원 방을 열면 제목·인원(13)·1회 지시 기본 대상(백�
     assertIncludes(notice, "전 직원 12인", "방 안내에 '전 직원 12인'이 없습니다");
     [
       "백부장", "박과장", "이과장", "김대리", "현대리", "차주임",
-      "조계장", "지사원", "심사원", "최계장", "마사원", "강이사",
+      "조계장", "지사원", "최계장", "심계장", "마사원", "강이사",
     ].forEach((name) => {
       assertIncludes(notice, name, "전직원 방 안내에 " + name + " 이 없습니다");
     });
@@ -1911,7 +1912,7 @@ test("협조(room=all) 항목은 전직원 방에도 모이고, 부서 방 노�
   const coop = item({
     id: "msg_all_coop",
     message:
-      "[직원 직접 발신] 이과장(marketing) → 최계장(creative)\n[타 부서 협조: 썸네일 제작]\n블로그 썸네일 부탁드립니다",
+      "[직원 직접 발신] 이과장(marketing) → 심계장(creative)\n[타 부서 협조: 썸네일 제작]\n블로그 썸네일 부탁드립니다",
     topic: "[타 부서 협조: 썸네일 제작] 블로그 썸네일",
     source: "creative",
     room: "all",
@@ -1928,14 +1929,14 @@ test("협조(room=all) 항목은 전직원 방에도 모이고, 부서 방 노�
     const rowText = (key) => app.doc.querySelector('#room-list [data-room="' + key + '"]').textContent;
     assertIncludes(rowText("all"), "시안 두 컷", "전직원 방 미리보기에 room=all 협조 항목이 없습니다");
     assertIncludes(rowText("sales"), "시안 두 컷", "발신자(이과장)의 영업부 방 미리보기에 협조 항목이 없습니다");
-    assertIncludes(rowText("creative"), "시안 두 컷", "수신자(최계장)의 크리에이티브팀 방 미리보기에 협조 항목이 없습니다");
+    assertIncludes(rowText("creative"), "시안 두 컷", "수신자(심계장)의 크리에이티브팀 방 미리보기에 협조 항목이 없습니다");
     assertNotIncludes(rowText("mgmt"), "시안 두 컷", "무관한 경영지원부 방 미리보기에 협조 항목이 보입니다");
 
     app.doc.querySelector('#room-list [data-room="all"]').click();
     await flush();
     const log = app.doc.getElementById("chat-log").textContent;
     assertIncludes(log, "🤝 타 부서 협조: 썸네일 제작", "전직원 방에 협조 알약이 없습니다");
-    assertIncludes(log, "이과장 → 최계장", "전직원 방에 직접 발신 알약이 없습니다");
+    assertIncludes(log, "이과장 → 심계장", "전직원 방에 직접 발신 알약이 없습니다");
     assertIncludes(log, "블로그 썸네일 부탁드립니다", "전직원 방에 협조 요청 본문이 없습니다");
   } finally {
     close(app);
@@ -2102,9 +2103,9 @@ test("v55 — 제1조~제9조는 업무현황판 RULES 최신 원문을 그대�
     "#0B192C",
     "#2EC4B6",
     "백부장",
-    "심사원",
+    "최계장",
     "전사 시스템 접근",
-    "@parkmiog28",
+    "@choigyeonghui99",
     "2본부 9팀 12인",
   ].forEach((phrase) => assertIncludes(html, phrase, "제1조~제9조 원문 문구가 빠졌습니다: " + phrase));
 });
@@ -2416,11 +2417,11 @@ test("v57 — 7시간 미접속 직원의 연결 태그·타이틀이 '7시간 �
   });
   try {
     const card = app.doc.querySelector('.person[data-room="creative"]');
-    assert(card, "최계장 카드(.person[data-room=creative])가 없습니다");
+    assert(card, "심계장 카드(.person[data-room=creative])가 없습니다");
     const dot = card.querySelector(".presence-dot");
     assertEqual(dot.getAttribute("data-presence"), "stale", "7시간 전 확인인데 끊김(stale)이 아닙니다");
     const tag = card.querySelector(".tag-presence");
-    assert(tag, "최계장 카드에 확인 시각 태그가 없습니다");
+    assert(tag, "심계장 카드에 확인 시각 태그가 없습니다");
     assertIncludes(tag.textContent, "끊김", "끊김 표시가 없습니다");
     assertIncludes(tag.textContent, "7시간 전", "태그가 '7시간 전'으로 표시되지 않습니다: " + tag.textContent);
     assertNotIncludes(tag.textContent, "420분", "태그에 분 단위(420분)가 남아 있습니다");
@@ -2444,7 +2445,7 @@ test("v57 — 장기 끊김·대기 적체 요약 배지가 뜨고 클릭하면 
     assertEqual(badge.hidden, false, "장기 끊김·대기 적체가 있는데 경고 배지가 숨겨져 있습니다");
     assertIncludes(badge.textContent, "⚠️", "경고 배지에 경고 아이콘이 없습니다");
     assertIncludes(badge.textContent, "끊김 1명", "경고 배지의 끊김 인원이 '1명'이 아닙니다: " + badge.textContent);
-    assertIncludes(badge.textContent, "대기 적체: 최계장 1건", "경고 배지의 대기 적체 요약이 다릅니다: " + badge.textContent);
+    assertIncludes(badge.textContent, "대기 적체: 심계장 1건", "경고 배지의 대기 적체 요약이 다릅니다: " + badge.textContent);
 
     const card = app.doc.querySelector('.person[data-room="creative"]');
     const tag = card.querySelector(".tag-presence");
@@ -2460,9 +2461,9 @@ test("v57 — 장기 끊김·대기 적체 요약 배지가 뜨고 클릭하면 
     await flush();
     assertEqual(panel.hidden, false, "경고 배지를 눌렀는데 상세 알림 패널이 열리지 않습니다");
     assertEqual(badge.getAttribute("aria-expanded"), "true", "패널을 연 뒤 aria-expanded 가 true 가 아닙니다");
-    assertIncludes(panel.textContent, "최계장", "상세 알림에 최계장이 없습니다");
+    assertIncludes(panel.textContent, "심계장", "상세 알림에 심계장이 없습니다");
     const row = panel.querySelector('[data-alert-room="creative"]');
-    assert(row, "상세 알림에 최계장 항목([data-alert-room=creative])이 없습니다");
+    assert(row, "상세 알림에 심계장 항목([data-alert-room=creative])이 없습니다");
     row.click();
     await flush();
     assert(card.classList.contains("is-alert-focus"), "알림 항목을 눌렀는데 해당 직원 카드가 강조되지 않습니다");
@@ -2495,7 +2496,7 @@ test("v57 — /healthz source_health(신규)의 last_seen_at·pending 으로 끊
     const badge = app.doc.getElementById("presence-alert");
     assertEqual(badge.hidden, false, "source_health 기반 장기 끊김인데 경고 배지가 숨겨져 있습니다");
     assertIncludes(badge.textContent, "끊김 1명", "끊김 인원이 '1명'이 아닙니다: " + badge.textContent);
-    assertIncludes(badge.textContent, "최계장 2건", "대기 적체에 최계장 2건이 없습니다: " + badge.textContent);
+    assertIncludes(badge.textContent, "심계장 2건", "대기 적체에 심계장 2건이 없습니다: " + badge.textContent);
     assertNotIncludes(badge.textContent, "박과장", "live 직원(박과장)이 경고 배지에 들어갔습니다");
 
     const team1Card = app.doc.querySelector('.person[data-room="team1"]');
@@ -2521,10 +2522,10 @@ test("v57 — marketing·asset·system 의 *_pending 도 대기 적체 경고에
     assertIncludes(badge.textContent, "끊김 2명", "끊김 인원이 '2명'이 아닙니다: " + badge.textContent);
     assertIncludes(badge.textContent, "이과장 2건", "대기 적체에 이과장 2건이 없습니다: " + badge.textContent);
     assertIncludes(badge.textContent, "강이사 1건", "대기 적체에 강이사 1건이 없습니다: " + badge.textContent);
-    assertIncludes(badge.textContent, "심사원 1건", "대기 적체에 심사원 1건이 없습니다: " + badge.textContent);
+    assertIncludes(badge.textContent, "최계장 1건", "대기 적체에 최계장 1건이 없습니다: " + badge.textContent);
     assertEqual(
       badge.textContent,
-      "⚠️ 끊김 2명 · 대기 적체: 이과장 2건, 강이사 1건, 심사원 1건",
+      "⚠️ 끊김 2명 · 대기 적체: 이과장 2건, 강이사 1건, 최계장 1건",
       "요약 경고 배지 문구가 다릅니다"
     );
 
@@ -2533,7 +2534,7 @@ test("v57 — marketing·asset·system 의 *_pending 도 대기 적체 경고에
     const aTag = app.doc.querySelector('.person[data-room="asset"] .tag-presence');
     assertEqual(aTag.textContent, "대기 1건 · 확인 기록 없음", "강이사 카드 태그가 다릅니다: " + aTag.textContent);
     const sTag = app.doc.querySelector('.person[data-room="system"] .tag-presence');
-    assertEqual(sTag.textContent, "대기 1건 · 끊김", "심사원 카드 태그가 다릅니다: " + sTag.textContent);
+    assertEqual(sTag.textContent, "대기 1건 · 끊김", "최계장 카드 태그가 다릅니다: " + sTag.textContent);
   } finally {
     close(app);
   }

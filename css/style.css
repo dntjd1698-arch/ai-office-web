@@ -1524,7 +1524,7 @@ body { min-height: 100dvh; }
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 .avi-ke .ke-glyph { transform: translateY(-1px); }
-/* 시스템팀 심사원(사원 심자윤) — 2026-12-16 입사 확정 · 증명사진 아바타 */
+/* 시스템팀 최계장(최경희 님) — 2026-12-27 역할 맞교대 · 증명사진 아바타 */
 .avi-system {
   background: linear-gradient(150deg, #94a3b8, #334155);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
@@ -1540,7 +1540,7 @@ body { min-height: 100dvh; }
 }
 .team-chip.t7 { color: #c7d2fe; background: rgba(129, 140, 248, 0.16); border-color: rgba(129, 140, 248, 0.32); }
 
-/* ================================================ 크리에이티브팀(최계장)
+/* ================================================ 크리에이티브팀(심계장)
    새 피클 계정 연결 전 좌석 — 따뜻한 팔레트 글리프, 액션 없이 '준비 중' */
 .avi-choi {
   background: linear-gradient(150deg, #f6b47a 0%, #c9631b 100%);
@@ -1553,7 +1553,7 @@ body { min-height: 100dvh; }
 .team-chip.t9 { color: #fde68a; background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.34); }
 .team-chip.t10 { color: #fff7d6; background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.34); }
 .team-list li .team-who-live { color: #5eead4; }
-/* 최계장 실전 가동 — @choigyeonghui99 피클 폴링, 별도 부서 방(`creative`)에서 답한다 */
+/* 심계장 실전 가동 — @parkmiog28 피클 폴링, 별도 부서 방(`creative`)에서 답한다 */
 .tag-live { color: #99f6e4; background: rgba(20, 184, 166, 0.14); border-color: rgba(20, 184, 166, 0.32); }
 .person.is-live { cursor: default; }
 .person.is-live:active { background: none; }
@@ -1565,7 +1565,7 @@ body { min-height: 100dvh; }
 }
 
 /* ============================================ 크리에이티브팀 방(v1.4.24)
-   최계장(`source: creative`)의 별도 부서 방 — 방 아바타는 따뜻한 주황 그라데이션 🎨 */
+   심계장(`source: creative`)의 별도 부서 방 — 방 아바타는 따뜻한 주황 그라데이션 🎨 */
 /* 영업1팀 박과장(team1) — 민트/틸 계열(영업1팀 팀칩과 같은 계열) */
 .avi-team1 {
   background: linear-gradient(150deg, #5eead4, #0f766e);
