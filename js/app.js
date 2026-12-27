@@ -425,7 +425,7 @@
       empty: "지사원과의 1:1 대화가 아직 없어요.\n아래에 규칙·점검 지시를 적어 보세요.",
     },
     {
-      // 시스템팀 — 최계장(최경희 님 · `@choigyeonghui99`), 2026-12-27 역할 맞교대 후 pending?source=system 폴링으로 답한다. 전사 시스템 접근.
+      // 시스템팀 — 최계장(`@choigyeonghui99`), 2026-12-27 역할 맞교대 후 pending?source=system 폴링으로 답한다. 전사 시스템 접근.
       key: "system",
       kind: "dm",
       dept: "mgmt",
