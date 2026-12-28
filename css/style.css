@@ -67,22 +67,23 @@ svg { display: block; }
   text-align: center;
   box-shadow: 0 24px 60px rgba(3, 7, 18, 0.7);
 }
+/* 로그인 카드 상단 YOUNOVA 가로형 워드마크(200×86) — 가로 비율 그대로, 잘림 0px */
 .logo {
-  width: 68px;
-  height: 68px;
-  margin: 0 auto;
-  border-radius: 22px;
+  width: 100%;
+  max-width: 200px;
+  margin: 0 auto 8px;
   background: transparent;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
+  display: block;
+  overflow: visible;
 }
-.logo img { width: 100%; height: 100%; display: block; }
+.logo img { width: 100%; height: auto; display: block; object-fit: contain; }
 .login-card h1 { font-size: 22px; margin: 16px 0 4px; letter-spacing: -0.02em; }
 .login-card .brand-en { font-size: 12px; letter-spacing: 0.24em; color: var(--teal); font-weight: 700; display: block; margin-top: 4px; }
 .login-card .slogan { margin: 6px 0 4px; color: #5EEAD4; font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
 .login-card .sub { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
-.gsi { display: flex; justify-content: center; min-height: 44px; }
+/* Google 로그인 버튼 iframe 은 문서의 color-scheme(dark)을 물려받으면 흰 사각 캔버스가 깔린다.
+   버튼 자리의 iframe 은 light 로 맞춰 투명하게 두고, 버튼 색은 Google theme(filled_black · pill) 옵션이 정한다. */
+.gsi { display: flex; justify-content: center; min-height: 44px; color-scheme: light; }
 .login-hint { margin: 18px 0 0; color: var(--muted-2); font-size: 12px; }
 .login-error { margin: 14px 0 0; color: #ff6b60; font-size: 13px; line-height: 1.5; }
 
