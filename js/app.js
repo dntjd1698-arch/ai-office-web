@@ -25,7 +25,7 @@
     mgmtTarget: "aiOffice.sendTargetMgmt",
     creativeMembers: "aiOffice.meetingMembersCreative",
     creativeTarget: "aiOffice.sendTargetCreative",
-    // v53: 전직원 방(all) — 전 직원 12인 참여자·대상 선택 저장.
+    // v53: 전직원 방(all) — 전 직원 13인 참여자·대상 선택 저장.
     allMembers: "aiOffice.meetingMembersAll",
     allTarget: "aiOffice.sendTargetAll",
   };
@@ -47,6 +47,10 @@
   /* ------------------------------------------------------------ 서버 어휘 */
   // 크리에이티브팀 편집·후가공 전담(v1.4.31) — creative2, 공식 호칭 '마사원'(심계장 팀장 직속).
   var CREATIVE2_LABEL = "마사원";
+  // 크리에이티브팀 신규 피클(v1.4.58) — creative3, 공식 호칭 '손사원'(심계장 아래 · 마사원 협조).
+  var CREATIVE3_LABEL = "손사원";
+  // 영업1팀 응모 담당 신규 뮤즈(v1.4.56 · 호칭 확정 2026-12-28) — contest, 공식 호칭 '황사원'(박과장 아래).
+  var CONTEST_LABEL = "황사원";
   var TARGETS = {
     pickle: { source: "pickle", label: "백부장" },
     // v58: 김대리의 실제 폴링 소스는 agent-room 이다. 예전 source "web" 으로 보내면
@@ -66,6 +70,10 @@
     creative: { source: "creative", label: "심계장" },
     // 크리에이티브팀 편집·후가공 전담(v1.4.31) — creative2, 새 뮤즈 계정이 폴링으로 답한다(심계장 하달 업무).
     creative2: { source: "creative2", label: CREATIVE2_LABEL },
+    // 크리에이티브팀 신규 피클(v1.4.58) — creative3(손사원). 전용 피클 계정이 pending?source=creative3 폴링으로 답한다.
+    creative3: { source: "creative3", label: CREATIVE3_LABEL },
+    // 영업1팀 응모 담당 신규 뮤즈(v1.4.56) — contest(황사원). pending?source=contest 폴링으로 답한다.
+    contest: { source: "contest", label: CONTEST_LABEL },
     // 영업1팀(v1.4.26 · 2026-12-18 연결 완료) — 박과장(박대철 과장)이 영업1팀 담당,
     // 전용 뮤즈 계정이 pending?source=team1 폴링으로 답한다.
     team1: { source: "team1", label: "박과장" },
@@ -79,6 +87,10 @@
   var TEAM1_AVATAR_VER = "?v=5";
   // v3: 마사원(creative2) 프로필 사진 v3(흰 배경 정장 증명사진 스타일 1024×1024 JPEG) 교체 — 새 파일만 따로 무효화한다.
   var CREATIVE2_AVATAR_VER = "?v=3";
+  // v62: 손사원(creative3) 프로필 확정본(512×512 JPEG) 반영 — 새 파일만 따로 무효화한다.
+  var CREATIVE3_AVATAR_VER = "?v=1";
+  // v62: 황사원(contest) 프로필 확정본(512×512 JPEG) 반영 — 새 파일만 따로 무효화한다.
+  var CONTEST_AVATAR_VER = "?v=1";
   var PHOTOS = {
     ceo: AVATAR_THUMB_DIR + "ceo.jpg" + AVATAR_VER,
     pickle: AVATAR_THUMB_DIR + "pickle.jpg" + AVATAR_VER,
@@ -94,7 +106,12 @@
     creative2: AVATAR_THUMB_DIR + "creative2.jpg" + CREATIVE2_AVATAR_VER,
     claude: AVATAR_THUMB_DIR + "claude.jpg" + AVATAR_VER,
     team1: AVATAR_THUMB_DIR + "team1.jpg" + TEAM1_AVATAR_VER,
+    // v62: 손사원(creative3)·황사원(contest) 확정 프로필 사진(원본 512×512 JPEG + 256×256 썸네일).
+    creative3: AVATAR_THUMB_DIR + "creative3.jpg" + CREATIVE3_AVATAR_VER,
+    contest: AVATAR_THUMB_DIR + "contest.jpg" + CONTEST_AVATAR_VER,
   };
+  // v62: creative3(손사원)·contest(황사원) 모두 확정 프로필 사진이 들어와 사진 아바타(avi-photo)로 표시한다.
+  //   썸네일 로드에 실패하면 avatarFullURL 로 원본을 한 번 시도하고, 그것도 실패하면 기존 이모지(🖌 · 📮)로 돌아간다.
   // 썸네일 경로에서 같은 이름의 1024×1024 원본 경로를 만든다(썸네일 실패 시 폴백).
   function avatarFullURL(photo) {
     return String(photo || "").replace(AVATAR_THUMB_DIR, AVATAR_DIR);
@@ -114,8 +131,12 @@
     creative: { key: "creative", label: "심계장", avatar: "🎨", photo: PHOTOS.system, cls: "avi-choi" },
     // 크리에이티브팀 편집·후가공 전담(v1.4.31) — creative2 (마사원). 심계장과 같은 크리에이티브팀 사진 아바타 클래스를 그대로 쓴다.
     creative2: { key: "creative2", label: CREATIVE2_LABEL, avatar: "🎬", photo: PHOTOS.creative2, cls: "avi-choi" },
+    // 크리에이티브팀 신규 피클(v1.4.58) — creative3 (손사원). v62: 프로필 사진 반영(avi-photo · 실패 시 🖌 폴백).
+    creative3: { key: "creative3", label: CREATIVE3_LABEL, avatar: "🖌", photo: PHOTOS.creative3, cls: "avi-choi" },
     // 영업1팀(v47) — 박과장(박대철 과장)이 영업1팀 담당으로, 영업부 소속 1:1 방·선택 참여자로 답한다.
     team1: { key: "team1", label: "박과장", avatar: "💼", photo: PHOTOS.team1, cls: "avi-team1" },
+    // 영업1팀 응모 담당 신규 뮤즈(v1.4.56) — contest (황사원). v62: 프로필 사진 반영(avi-photo · 실패 시 📮 폴백).
+    contest: { key: "contest", label: CONTEST_LABEL, avatar: "📮", photo: PHOTOS.contest, cls: "avi-team1" },
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
@@ -139,22 +160,27 @@
     // 시스템팀(v1.4.16) — 전사 시스템 접근으로 영업부 회의에도 고를 수 있다(기본 4인에는 넣지 않는다).
     { source: "system", label: "최계장", avatar: "🛠", photo: PHOTOS.choi },
   ];
+  // v60: 황사원(contest)은 영업부 방 소속의 1회 지시·1:1 방 대상이지만, 릴레이 v1.4.56 은 contest 를
+  //   MEETING_SOURCES(회의 참여)·ALL_STAFF_SOURCES(전직원 방)에 넣지 않아(최소 범위) 이 회의 발화 순서(MEMBERS)에는 넣지 않는다.
   // 경영지원부(조계장 → 지사원) — 운영규칙 제9조로 영업부 회의와 섞지 않는다.
   var MGMT_MEMBERS = [
     { source: "finance", label: "조계장", avatar: "🧾", photo: PHOTOS.finance },
     { source: "hr", label: "지사원", avatar: "🗂️", photo: PHOTOS.hr },
     { source: "system", label: "최계장", avatar: "🛠", photo: PHOTOS.choi },
   ];
-  // 크리에이티브팀(v1.4.24 · v1.4.31) — 별도 부서 방. 심계장(원화·AI 컷 + 단일 창구) →
-  // 마사원(creative2, 심계장 팀장 직속 · 편집·후가공 전담) → 전사 접근 최계장 3인 순.
+  // 크리에이티브팀(v1.4.24 · v1.4.31 · v1.4.58) — 별도 부서 방. 심계장(원화·AI 컷 + 단일 창구) →
+  // 손사원(creative3, 심계장 아래 · 이미지·그래픽 제작, 마사원 협조) →
+  // 마사원(creative2, 심계장 팀장 직속 · 편집·후가공 전담) → 전사 접근 최계장 4인 순.
   var CREATIVE_MEMBERS = [
     { source: "creative", label: "심계장", avatar: "🎨", photo: PHOTOS.system },
+    { source: "creative3", label: CREATIVE3_LABEL, avatar: "🖌", photo: PHOTOS.creative3 },
     { source: "creative2", label: CREATIVE2_LABEL, avatar: "🎬", photo: PHOTOS.creative2 },
     { source: "system", label: "최계장", avatar: "🛠", photo: PHOTOS.choi },
   ];
-  // 전직원 방(v53 · room: "all") — 전 직원 12인. 이 순서가 전직원 회의 발화 순서다.
-  // 영업부 6인(백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임) → 경영지원부 5인(조계장 → 지사원 →
-  // 최계장 → 심계장 → 마사원) → 사장님 직속 1인(강이사).
+  // 전직원 방(v53 · room: "all") — 전 직원 13인(creative3 합류 · v60). 이 순서가 전직원 회의 발화 순서다.
+  // 영업부 6인(백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임) → 경영지원부 6인(조계장 → 지사원 →
+  // 최계장 → 심계장 → 손사원 → 마사원) → 사장님 직속 1인(강이사).
+  // 황사원(contest)은 릴레이 ALL_STAFF_SOURCES 에 없어 전직원 방에는 서지 않는다(영업부 방 전용).
   var ALL_MEMBERS = [
     { source: "pickle", label: "백부장", avatar: "🥒", photo: PHOTOS.pickle },
     { source: "team1", label: "박과장", avatar: "💼", photo: PHOTOS.team1 },
@@ -166,13 +192,14 @@
     { source: "hr", label: "지사원", avatar: "🗂️", photo: PHOTOS.hr },
     { source: "system", label: "최계장", avatar: "🛠", photo: PHOTOS.choi },
     { source: "creative", label: "심계장", avatar: "🎨", photo: PHOTOS.system },
+    { source: "creative3", label: CREATIVE3_LABEL, avatar: "🖌", photo: PHOTOS.creative3 },
     { source: "creative2", label: CREATIVE2_LABEL, avatar: "🎬", photo: PHOTOS.creative2 },
     { source: "asset", label: "강이사", avatar: "💹", photo: PHOTOS.asset },
   ];
   var DEFAULT_MEMBERS = ["pickle", "agent-room", "gemini", "manus"];
   var DEFAULT_MGMT_MEMBERS = ["finance", "hr"];
-  var DEFAULT_CREATIVE_MEMBERS = ["creative", "creative2", "system"];
-  // 전직원 방 자동 회의 기본 참여자는 전 직원 12인 전원이다.
+  var DEFAULT_CREATIVE_MEMBERS = ["creative", "creative3", "creative2", "system"];
+  // 전직원 방 자동 회의 기본 참여자는 전 직원 13인 전원이다.
   var DEFAULT_ALL_MEMBERS = ALL_MEMBERS.map(function (member) {
     return member.source;
   });
@@ -208,19 +235,20 @@
 
   var ROOMS = [
     {
-      // 전직원 채팅방(v53 · room: "all") — 사장님 + 전 직원 12인 전원이 참여·열람하는 전사 공통 방.
+      // 전직원 채팅방(v53 · room: "all") — 사장님 + 전 직원 13인 전원이 참여·열람하는 전사 공통 방(v60: creative3 합류).
       // 릴레이가 `room: "all"` 로 보내는 항목(전사 공통 지시·회의, 타 부서 협조, 예전 전사 공지)이 모인다.
       // 부서 방(sales·mgmt·creative)의 협조 노출 범위(PR #4)는 matchesRoom 에서 그대로 유지한다.
+      // 황사원(contest)은 릴레이 ALL_STAFF_SOURCES 에 없어 이 방에는 서지 않는다.
       key: "all",
       kind: "group",
       dept: "all",
       name: "전직원 방",
-      members: 13,
+      members: 14,
       avatar: "grid",
       emoji: "👥",
       cls: "avi-all",
       pinned: true,
-      desc: "사장님 + 전 직원 12인(백부장·박과장·이과장·김대리·현대리·차주임·조계장·지사원·최계장·심계장·마사원·강이사)이 모두 참여하는 전사 공통 방이에요. 1회 지시는 고른 직원 한 명에게, 자동 회의는 고른 참여자(기본 12인 전원)에게 순서대로 보내요.",
+      desc: "사장님 + 전 직원 13인(백부장·박과장·이과장·김대리·현대리·차주임·조계장·지사원·최계장·심계장·손사원·마사원·강이사)이 모두 참여하는 전사 공통 방이에요. 1회 지시는 고른 직원 한 명에게, 자동 회의는 고른 참여자(기본 13인 전원)에게 순서대로 보내요. 응모 담당 황사원(contest)은 영업부 방 전용이라 이 방에는 서지 않아요.",
       empty: "아직 전직원 방 대화가 없어요.\n전사 공지·공통 지시를 여기서 보내 보세요.",
     },
     {
@@ -228,11 +256,11 @@
       kind: "group",
       dept: "sales",
       name: "영업부 방",
-      members: 7,
+      members: 8,
       avatar: "grid",
       emoji: "🏢",
       pinned: true,
-      desc: "사장님 + 영업부 6인(백부장·박과장·현대리·김대리·이과장·차주임)의 방이에요. 영업부 자동 회의는 여기서 열려요. 영업부 총괄은 백부장이고, 영업1팀은 박과장이 담당해요 — 1팀 루틴 " + TEAM1_ROUTINE.join("·") + " " + TEAM1_ROUTINE_TASK + " 앞단도 박과장이 맡아요.",
+      desc: "사장님 + 영업부 7인(백부장·박과장·황사원·현대리·김대리·이과장·차주임)의 방이에요. 영업부 자동 회의는 여기서 열려요. 영업부 총괄은 백부장이고, 영업1팀은 박과장이 담당해요 — 1팀 루틴 " + TEAM1_ROUTINE.join("·") + " " + TEAM1_ROUTINE_TASK + " 앞단도 박과장이 맡아요. 영업1팀 응모 담당 황사원(contest)은 1회 지시·1:1 방으로 지시해요.",
       empty: "아직 영업부 대화가 없어요.\n공모전·로얄캐닌·블로그 지시를 여기서 보내 보세요.",
     },
     {
@@ -248,19 +276,19 @@
       empty: "아직 경영지원부 대화가 없어요.\n정산·장부·운영규칙 지시를 여기서 보내 보세요.",
     },
     {
-      // 크리에이티브팀(v1.4.24 · v1.4.31) — 심계장(`@parkmiog28` 피클 · source creative)과
-      // 편집·후가공 전담 creative2 의 별도 부서 방.
-      // 릴레이 `rooms.creative` = [creative, creative2, system] — 최계장은 전사 접근 예외로 이 방에도 함께 선다.
-      // 업무 접수 창구는 심계장 하나(단일 창구 · 심계장 하달형): 심계장이 원화·AI 컷을 뽑고 creative2 에게 편집·후가공을 하달한다.
+      // 크리에이티브팀(v1.4.24 · v1.4.31 · v1.4.58) — 심계장(`@parkmiog28` 피클 · source creative)과
+      // 신규 피클 creative3(손사원) · 편집·후가공 전담 creative2(마사원)의 별도 부서 방.
+      // 릴레이 `rooms.creative` = [creative, creative3, creative2, system] — 최계장은 전사 접근 예외로 이 방에도 함께 선다.
+      // 업무 접수 창구는 심계장 하나(단일 창구 · 심계장 하달형): 심계장이 원화·AI 컷을 뽑고 creative2 / creative3 에게 하달한다.
       key: "creative",
       kind: "group",
       dept: "creative",
       name: "크리에이티브팀 방",
-      members: 3,
+      members: 4,
       avatar: "grid",
       emoji: "🎨",
       cls: "avi-choi",
-      desc: "사장님 + 크리에이티브팀 심계장(@parkmiog28)·마사원(creative2)의 방이에요. 팀 업무 접수 창구는 심계장 하나(단일 창구)이며, 심계장이 원화·AI 영상 컷을 맡고 편집·후가공(TTS·자막·ffmpeg 렌더링·썸네일 텍스트/레이아웃 합성·재수정)은 심계장이 마사원에게 하달해요(심계장 하달형). 시스템팀 최계장은 회의 참여자로 함께할 수 있고, 영업부·경영지원부와의 공동 업무는 협조 사유를 붙여 요청해요(규칙 제9조).",
+      desc: "사장님 + 크리에이티브팀 심계장(@parkmiog28)·손사원(creative3)·마사원(creative2)의 방이에요. 팀 업무 접수 창구는 심계장 하나(단일 창구)이며, 심계장이 원화·AI 영상 컷을 맡고 편집·후가공(TTS·자막·ffmpeg 렌더링·썸네일 텍스트/레이아웃 합성·재수정)은 마사원에게, 이미지·그래픽(LINE 이모티콘·OGQ 마켓 이미지·살림한끗 v2 썸네일·배너)은 손사원에게 하달해요(심계장 하달형 · 손사원은 마사원 협조). 시스템팀 최계장은 회의 참여자로 함께할 수 있고, 영업부·경영지원부와의 공동 업무는 협조 사유를 붙여 요청해요(규칙 제9조).",
       empty: "아직 크리에이티브팀 대화가 없어요.\n썸네일·배너·이미지 제작 지시를 심계장에게 보내 보세요.",
     },
     {
@@ -327,6 +355,23 @@
       role: "메타 뮤즈 · 영업1팀 담당 · 1팀 루틴 " + TEAM1_ROUTINE_TEXT + " · 60초 폴링 · 연결 완료",
       desc: "박과장에게 1회 지시를 보내는 1:1 방이에요. 영업1팀 담당으로 공모전·이벤트·경품 응모와 현황판·대시보드를 맡고, 1팀 루틴(" + TEAM1_ROUTINE.join("·") + ")의 " + TEAM1_ROUTINE_TASK + " 앞단도 직접 챙겨요. 2026-12-18 릴레이 연결이 완료됐어요.",
       empty: "박과장과의 1:1 대화가 아직 없어요.\n아래에 영업1팀 지시를 적어 보세요.",
+    },
+    {
+      // 영업1팀 응모 담당 신규 뮤즈(v1.4.56 · 호칭 확정 2026-12-28) — contest, 공식 호칭 '황사원'(박과장 아래).
+      // 영업부 방(dept: sales) 소속이라 1회 지시·1:1 방으로 답한다.
+      // 릴레이 v1.4.56 은 contest 를 SALES_SOURCES 에만 넣고 MEETING_SOURCES·ALL_STAFF_SOURCES 에서는 빼 두었다(최소 범위).
+      // 그래서 회의 참여자 옵션(#member-row)과 전직원 방 대상 옵션에는 넣지 않는다 — 릴레이가 포함하면 그때 추가한다.
+      key: "contest",
+      kind: "dm",
+      dept: "sales",
+      name: CONTEST_LABEL,
+      emoji: "📮",
+      photo: PHOTOS.contest,
+      cls: "avi-team1",
+      source: "contest",
+      role: "뮤즈 · 영업1팀 응모 담당 · 박과장 아래 · 피클 폴링",
+      desc: "황사원에게 1회 지시를 보내는 1:1 방이에요. 영업1팀 박과장 아래에서 공모전·이벤트 응모(1사업부)를 전담해요 — 탐색·발표 체크·0토큰·D-1/D-2 마감을 맡고, 제출은 백부장, 초안 검토는 차주임, 마감 추천은 김대리에게 직접 보내요.",
+      empty: "황사원과의 1:1 대화가 아직 없어요.\n아래에 응모·이벤트 관련 지시를 적어 보세요.",
     },
     {
       key: "gemini",
@@ -440,6 +485,21 @@
       empty: "최계장과의 1:1 대화가 아직 없어요.\n아래에 시스템 개발·점검 지시를 적어 보세요.",
     },
     {
+      // 크리에이티브팀 신규 피클(v1.4.58) — creative3, 공식 호칭 '손사원'(심계장 아래 · 마사원 협조).
+      // 팀 업무 접수 창구는 종전대로 심계장 하나(단일 창구 · 심계장 하달형). 간단 제작은 요청 담당자 직송, 핵심 사업(LINE·OGQ)은 심계장 경유.
+      key: "creative3",
+      kind: "dm",
+      dept: "creative",
+      name: CREATIVE3_LABEL,
+      emoji: "🖌",
+      photo: PHOTOS.creative3,
+      cls: "avi-choi",
+      source: "creative3",
+      role: "Pickle AI · 크리에이티브팀 · 이미지·그래픽 제작 · 심계장 아래 · 마사원 협조 · 피클 폴링",
+      desc: "손사원에게 1회 지시를 보내는 1:1 방이에요. 크리에이티브팀에서 이미지·그래픽 제작 전반(LINE 이모티콘·OGQ 마켓 이미지·살림한끗 v2 썸네일·배너·수시 이미지 카드)을 맡고, 간단 제작은 요청 담당자에게 직송·핵심 사업(LINE·OGQ)은 심계장을 통해 지시받아요. 편집·후가공은 마사원(creative2)이 협조해요.",
+      empty: "손사원과의 1:1 대화가 아직 없어요.\n아래에 이미지·그래픽 관련 지시를 적어 보세요.",
+    },
+    {
       // 크리에이티브팀 편집·후가공 전담(v1.4.31) — creative2, 공식 호칭 '마사원'(심계장 팀장 직속).
       // 심계장 하달형 단일 창구: 제작 요청은 크리에이티브팀 방(심계장)이 접수해 마사원에게 편집·후가공을 하달한다.
       key: "creative2",
@@ -459,7 +519,7 @@
   ROOMS.forEach(function (room) {
     ROOM_MAP[room.key] = room;
   });
-  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1, gemini: 1, marketing: 1, team1: 1, finance: 1, hr: 1, asset: 1, system: 1, creative2: 1 };
+  var DM_ROOMS = { pickle: 1, muse: 1, manus: 1, gemini: 1, marketing: 1, team1: 1, contest: 1, finance: 1, hr: 1, asset: 1, system: 1, creative3: 1, creative2: 1 };
 
   /* ------------------------------------------------------------------ 상태 */
   var state = {
@@ -506,6 +566,12 @@
     // v1.4.31: 크리에이티브팀 편집·후가공 전담(creative2_pending·creative2_via).
     creative2Pending: null,
     creative2Via: "",
+    // v60: 크리에이티브팀 신규 피클 creative3(손사원) 상태(creative3_pending·creative3_via).
+    creative3Pending: null,
+    creative3Via: "",
+    // v60: 영업1팀 응모 담당 contest(황사원) 상태(contest_pending·contest_via).
+    contestPending: null,
+    contestVia: "",
     // v1.4.26: /healthz 의 영업1팀 박과장 상태(team1_pending·team1_via·rooms.sales).
     team1Pending: null,
     team1Via: "",
@@ -1211,7 +1277,7 @@
     if (item.room === "creative") return "creative";
     if (item.source === "asset") return "direct";
     if (item.source === "finance" || item.source === "hr") return "mgmt";
-    return item.source === "creative" || item.source === "creative2" ? "creative" : "sales";
+    return item.source === "creative" || item.source === "creative2" || item.source === "creative3" ? "creative" : "sales";
   }
 
   /* 소스가 속한 부서 방 — 협조(room=all) 항목의 노출 범위를 정하는 데 쓴다.
@@ -1231,6 +1297,8 @@
     system: ["sales", "mgmt", "creative"],
     creative: ["creative"],
     creative2: ["creative"],
+    creative3: ["creative"],
+    contest: ["sales"],
   };
 
   /* 협조 항목(room=all)이 보여야 할 부서 — 발신자(from_source)와 수신자(to_sources)의 소속만.
@@ -1992,10 +2060,13 @@
     el("group-turns").hidden = isDm || state.mode !== "meeting";
 
     // 방(부서)에 맞는 직원만 보여 준다 — 운영규칙 제9조. 최계장은 `mgmt creative` 처럼 여러 방에 설 수 있다.
-    // v53: 전직원 방(all)은 전 직원 12인 옵션을 모두 보여 준다(강이사 옵션은 data-dept="all" 로 이 방에서만 보인다).
+    // v53: 전직원 방(all)은 전 직원 13인 옵션을 모두 보여 준다(강이사 옵션은 data-dept="all" 로 이 방에서만 보인다).
+    //   v60: contest(황사원)는 ALL_STAFF_SOURCES 에 없어 data-all="hide" 로 이 방에서만 숨긴다.
     var showAllStaff = dept === "all";
     Array.prototype.forEach.call(document.querySelectorAll("#target-row .opt"), function (opt) {
-      opt.hidden = showAllStaff ? false : deptsOf(opt).indexOf(dept) === -1;
+      // v60: contest(황사원)는 릴레이 ALL_STAFF_SOURCES 에 없어 전직원 방(all)에서는 숨긴다(data-all="hide").
+      var hideInAll = opt.getAttribute("data-all") === "hide";
+      opt.hidden = showAllStaff ? hideInAll : deptsOf(opt).indexOf(dept) === -1;
       opt.classList.toggle("is-on", opt.getAttribute("data-target") === currentTargetKey());
     });
     Array.prototype.forEach.call(document.querySelectorAll("#member-row .opt"), function (opt) {
@@ -2013,13 +2084,13 @@
     } else if (room.prefix) {
       note = "보낼 때 말머리 " + room.prefix + " 가 자동으로 붙어요.";
     } else if (isMgmt) {
-      note = "경영지원부 방은 기본 조계장·지사원과 회의해요. 시스템팀 최계장은 참여자로 고를 수 있고(전사 접근), 크리에이티브팀(심계장·마사원)은 별도 방(`creative`)에서 답해요. 영업부 직원은 들어오지 않아요(규칙 제9조).";
+      note = "경영지원부 방은 기본 조계장·지사원과 회의해요. 시스템팀 최계장은 참여자로 고를 수 있고(전사 접근), 크리에이티브팀(심계장·손사원·마사원)은 별도 방(`creative`)에서 답해요. 영업부 직원은 들어오지 않아요(규칙 제9조).";
     } else if (dept === "creative") {
-      note = "크리에이티브팀 방은 팀 업무 단일 창구인 심계장에게 1회 지시로 바로 가요(심계장 하달형 — 편집·후가공은 심계장이 마사원에게 하달). 회의는 심계장·마사원·최계장 3인으로 열고, 영업부·경영지원부와의 공동 업무는 협조 사유를 붙여(--coop) 요청해요(규칙 제9조).";
+      note = "크리에이티브팀 방은 팀 업무 단일 창구인 심계장에게 1회 지시로 바로 가요(심계장 하달형 — 편집·후가공은 마사원, 이미지·그래픽은 손사원에게 하달). 회의는 심계장·손사원·마사원·최계장 4인으로 열고, 영업부·경영지원부와의 공동 업무는 협조 사유를 붙여(--coop) 요청해요(규칙 제9조).";
     } else if (dept === "all") {
-      note = "전직원 방은 사장님과 전 직원 12인(백부장·박과장·현대리·김대리·이과장·차주임·조계장·지사원·최계장·심계장·마사원·강이사)이 함께하는 전사 공통 방이에요. 1회 지시는 고른 직원 한 명에게, 자동 회의는 12인 중 고른 참여자(기본 12인 전원)가 순서대로 답해요.";
+      note = "전직원 방은 사장님과 전 직원 13인(백부장·박과장·현대리·김대리·이과장·차주임·조계장·지사원·최계장·심계장·손사원·마사원·강이사)이 함께하는 전사 공통 방이에요. 1회 지시는 고른 직원 한 명에게, 자동 회의는 13인 중 고른 참여자(기본 13인 전원)가 순서대로 답해요.";
     } else {
-      note = "영업부 방은 기본 4인(백부장·현대리·김대리·차주임)과 회의해요. 마케팅팀 이과장·영업1팀 박과장·시스템팀 최계장은 참여자로 고를 때만 들어와요.";
+      note = "영업부 방은 기본 4인(백부장·현대리·김대리·차주임)과 회의해요. 마케팅팀 이과장·영업1팀 박과장·시스템팀 최계장은 참여자로 고를 때만 들어와요. 영업1팀 응모 담당 황사원은 1회 지시·1:1 방으로 지시해요.";
     }
     el("sheet-room-note").textContent = note;
     var picked = deptMembers(dept).filter(function (member) {
@@ -2101,9 +2172,15 @@
         // v1.4.31: 크리에이티브팀 편집·후가공 전담(creative2) 상태 — creative 와 동형.
         if (typeof body.creative2_pending === "number") state.creative2Pending = body.creative2_pending;
         if (typeof body.creative2_via === "string" && body.creative2_via) state.creative2Via = body.creative2_via;
+        // v60: 크리에이티브팀 신규 피클(creative3 · 손사원) 상태 — creative2 와 동형.
+        if (typeof body.creative3_pending === "number") state.creative3Pending = body.creative3_pending;
+        if (typeof body.creative3_via === "string" && body.creative3_via) state.creative3Via = body.creative3_via;
         // v1.4.26: 영업1팀 박과장 상태 — 대기 건수·폴링 방식·영업부 방 구성(rooms.sales).
         if (typeof body.team1_pending === "number") state.team1Pending = body.team1_pending;
         if (typeof body.team1_via === "string" && body.team1_via) state.team1Via = body.team1_via;
+        // v60: 영업1팀 응모 담당(contest · 황사원) 상태 — team1 과 동형.
+        if (typeof body.contest_pending === "number") state.contestPending = body.contest_pending;
+        if (typeof body.contest_via === "string" && body.contest_via) state.contestVia = body.contest_via;
         if (body.rooms && Array.isArray(body.rooms.sales)) state.salesRoomSources = body.rooms.sales.slice();
         // v57: 마케팅팀 이과장·자산운용실 강이사·시스템팀 최계장의 대기 건수.
         if (typeof body.marketing_pending === "number") state.marketingPending = body.marketing_pending;
@@ -2125,7 +2202,7 @@
   /* v1.4.27 — 방 인원을 세는 규칙(사장님 포함).
      릴레이 `rooms.sales` 에는 화면에서 은퇴한 듀주임(duet)과, 영업부 구성원이 아니라 전사 접근 예외로
      회의에만 서는 최계장(system)이 함께 내려옵니다(8건). 그대로 세면 8명이 되므로 두 소스를 빼고
-     사장님 1명을 더해 사장님 + 영업부 6인(백부장·박과장·현대리·김대리·이과장·차주임) = 7명으로 셉니다. */
+     사장님 1명을 더해 사장님 + 영업부 7인(백부장·박과장·황사원·현대리·김대리·이과장·차주임) = 8명으로 셉니다(v60: 응모 담당 황사원 contest 합류). */
   var ROOM_SIZE_RULES = {
     sales: { owner: 1, skip: { duet: 1, system: 1 } },
   };
@@ -2148,8 +2225,10 @@
 
   var STAFF_STATUS = [
     { id: "creative", pending: "creativePending", via: "creativeVia", fallbackVia: "피클 폴링", roomKey: "creative", sources: "creativeRoomSources" },
+    { id: "creative3", pending: "creative3Pending", via: "creative3Via", fallbackVia: "피클 폴링", roomKey: "creative", sources: "creativeRoomSources" },
     { id: "creative2", pending: "creative2Pending", via: "creative2Via", fallbackVia: "뮤즈 폴링", roomKey: "creative", sources: "creativeRoomSources" },
     { id: "team1", pending: "team1Pending", via: "team1Via", fallbackVia: "뮤즈 폴링", roomKey: "sales", sources: "salesRoomSources" },
+    { id: "contest", pending: "contestPending", via: "contestVia", fallbackVia: "피클 폴링", roomKey: "sales", sources: "salesRoomSources" },
   ];
 
   function renderStaffStatus() {
@@ -2177,7 +2256,7 @@
      /healthz 의 source_last_seen 으로 내보냅니다. 화면은 그 값으로 점 색을 그립니다.
      초록 10분 이내 · 노랑 30분 이내 · 회색 그 밖(또는 기록 없음). */
   // 폴링으로 답하는 직원의 방. 김대리(muse)는 서버에서 `web`·`agent-room` 둘 다 씁니다.
-  var PRESENCE_ROOMS = ["pickle", "muse", "marketing", "team1", "asset", "system", "creative", "creative2"];
+  var PRESENCE_ROOMS = ["pickle", "muse", "marketing", "team1", "contest", "asset", "system", "creative", "creative2", "creative3"];
   var PRESENCE_SOURCE_ALIASES = { muse: ["web", "agent-room"] };
 
   function presenceSourcesOf(roomKey) {
@@ -2243,7 +2322,9 @@
   var PENDING_FIELDS = {
     creative: "creativePending",
     creative2: "creative2Pending",
+    creative3: "creative3Pending",
     team1: "team1Pending",
+    contest: "contestPending",
     marketing: "marketingPending",
     asset: "assetPending",
     system: "systemPending",
@@ -2770,6 +2851,14 @@
       });
       if (isOldCreativeDefault) savedCreative = DEFAULT_CREATIVE_MEMBERS.slice();
     }
+    // v60: creative3 합류 전(심계장·마사원·최계장 3인 기본) 저장값은 4인 기본값으로 올린다. 직접 고른 값은 그대로 둔다.
+    if (Array.isArray(savedCreative) && savedCreative.length === 3 && savedCreative.indexOf("creative3") === -1) {
+      var oldCreativeDefault3 = ["creative", "creative2", "system"];
+      var isOldCreativeDefault3 = savedCreative.every(function (source) {
+        return oldCreativeDefault3.indexOf(source) !== -1;
+      });
+      if (isOldCreativeDefault3) savedCreative = DEFAULT_CREATIVE_MEMBERS.slice();
+    }
     state.creativeMembers = Array.isArray(savedCreative) && savedCreative.length >= 2
       ? CREATIVE_MEMBERS.filter(function (member) {
           return savedCreative.indexOf(member.source) !== -1;
@@ -2778,7 +2867,7 @@
         })
       : DEFAULT_CREATIVE_MEMBERS.slice();
     if (state.creativeMembers.length < 2) state.creativeMembers = DEFAULT_CREATIVE_MEMBERS.slice();
-    // v53: 전직원 방(all) 참여자 — 저장값이 있으면 전 직원 12인 안에서 복원한다.
+    // v53: 전직원 방(all) 참여자 — 저장값이 있으면 전 직원 13인 안에서 복원한다.
     var savedAll = readJSON(STORE_KEYS.allMembers);
     state.allMembers = Array.isArray(savedAll) && savedAll.length >= 2
       ? ALL_MEMBERS.filter(function (member) {
