@@ -219,11 +219,12 @@ function assertNotIncludes(haystack, needle, message) {
 /* v60 — 2026-12-27 역할 맞교대(심계장=크리에이티브 creative ↔ 최계장=시스템 system) — app.js v59 · style.css v43 */
 /* v61 — 2026-12-28 신규 2인 반영(creative3 손사원 · contest 황사원) — app.js v60 · style.css v43 */
 /* v62 — 2026-12-28 손사원(creative3)·황사원(contest) 확정 프로필 사진 반영 — app.js v61 · style.css v43 */
-test("index.html 캐시 버전이 올라간다 (app.js v61 · style.css v43)", () => {
+/* v63 — 2026-12-28 로그인 화면 로고 잘림 수정(.logo 가로 확장)·Google 버튼 흰 사각 배경(color-scheme: light) — app.js v61 · style.css v44 */
+test("index.html 캐시 버전이 올라간다 (app.js v61 · style.css v44)", () => {
   assertIncludes(INDEX, 'js/app.js?v=61"', "app.js 캐시 버전이 v61 이 아닙니다");
   assertNotIncludes(INDEX, "js/app.js?v=60", "옛 app.js v60 캐시 버전이 남아 있습니다");
-  assertIncludes(INDEX, 'css/style.css?v=43"', "style.css 캐시 버전이 v43 이 아닙니다");
-  assertNotIncludes(INDEX, 'css/style.css?v=42"', "옛 style.css v42 캐시 버전이 남아 있습니다");
+  assertIncludes(INDEX, 'css/style.css?v=44"', "style.css 캐시 버전이 v44 이 아닙니다");
+  assertNotIncludes(INDEX, 'css/style.css?v=43"', "옛 style.css v43 캐시 버전이 남아 있습니다");
 });
 
 test("v57 — 직원 탭에 접속·적체 경고 배지·상세 패널과 CSS 스타일이 있다", () => {
@@ -3136,6 +3137,51 @@ test("v61 — 새 2인도 연결 점·실시간 연결 배지(n/10)에 들어간
   } finally {
     close(app);
   }
+});
+
+/* ---------------------------------------- v63 — 로그인 화면 로고 잘림 수정 · Google 버튼 흰 사각 배경 보완 */
+test("v63 — 로그인 로고(.logo)는 68×68 정사각 고정·overflow:hidden 없이 가로 비율(200×86)로 잘리지 않는다", () => {
+  const loginBlock = INDEX.slice(INDEX.indexOf('id="login-screen"'), INDEX.indexOf('id="app-screen"'));
+  assertIncludes(loginBlock, '<div class="logo" aria-hidden="true">', "로그인 로고 컨테이너가 인라인 스타일 없는 .logo 가 아닙니다");
+  assertIncludes(loginBlock, '<img src="assets/younova-logo.svg" alt="YOUNOVA" width="200" height="86">', "로그인 로고 img 가 200×86 비율 속성 그대로가 아닙니다");
+  assertNotIncludes(loginBlock, "width: 200px", "로고 img 에 인라인 width: 200px 스타일이 남아 있습니다");
+
+  const logoStart = CSS.indexOf(".logo {");
+  const logoEnd = CSS.indexOf("}", logoStart);
+  assert(logoStart !== -1 && logoEnd !== -1, "style.css 에 .logo 규칙이 없습니다");
+  const logoRule = CSS.slice(logoStart, logoEnd + 1);
+  assertNotIncludes(logoRule, "68px", ".logo 에 68px 정사각 고정 크기가 남아 있습니다");
+  assertNotIncludes(logoRule, "overflow: hidden", ".logo 에 overflow: hidden 이 남아 있습니다");
+  assertNotIncludes(logoRule, "height: 68px", ".logo 에 height: 68px 이 남아 있습니다");
+  assertIncludes(logoRule, "width: 100%;", ".logo 가 가로로 확장되지 않습니다(100%)");
+  assertIncludes(logoRule, "max-width: 200px;", ".logo 최대 너비가 로고 원본 너비(200px)가 아닙니다");
+  assertIncludes(logoRule, "overflow: visible;", ".logo 가 내용을 자르지 않도록 overflow: visible 이 아닙니다");
+  assertIncludes(CSS, ".logo img { width: 100%; height: auto; display: block; object-fit: contain; }", ".logo img 가 width 100% · height auto · object-fit: contain 이 아닙니다");
+
+  assertIncludes(INDEX, '<img class="brand-wordmark" src="assets/younova-logo.svg" alt="YOUNOVA" width="139" height="34">', "채팅 헤더 브랜드 워드마크가 바뀌었습니다");
+  assertIncludes(CSS, ".brand-wordmark { display: block; width: 118px; height: auto; flex: 0 0 auto; }", "헤더 .brand-wordmark 스타일이 바뀌었습니다");
+  assertEqual((INDEX.match(/class="logo"/g) || []).length, 1, ".logo 클래스가 로그인 화면 밖에서도 쓰입니다");
+  assertNotIncludes(INDEX, "class=\"logo ", ".logo 를 쓰는 다른 화면 요소가 생겼습니다");
+});
+
+test("v63 — 로그인 화면 하단 문구가 14인 기준(영업부 7인 · 경영지원부 6인 · 자산운용실 1인)이다", () => {
+  const loginBlock = INDEX.slice(INDEX.indexOf('id="login-screen"'), INDEX.indexOf('id="app-screen"'));
+  assertIncludes(loginBlock, '<p class="sub">영업부 7인(마케팅팀 포함) · 경영지원부 6인 · 사장님 직속 자산운용실 1인이 함께하는 AI 비서실</p>', "로그인 하단 문구가 14인 기준이 아닙니다");
+  ["영업부 6인", "영업부 5인", "영업부 4인", "경영지원부 5인", "경영지원부 4인", "경영지원부 3인"].forEach((old) => {
+    assertNotIncludes(loginBlock, old, "로그인 화면에 구버전 인원 문구가 남아 있습니다");
+  });
+});
+
+test("v63 — Google 로그인 버튼(.gsi)은 color-scheme: light 로 iframe 흰 사각 배경을 막는다", () => {
+  const gsiStart = CSS.indexOf(".gsi {");
+  const gsiEnd = CSS.indexOf("}", gsiStart);
+  assert(gsiStart !== -1 && gsiEnd !== -1, "style.css 에 .gsi 규칙이 없습니다");
+  const gsiRule = CSS.slice(gsiStart, gsiEnd + 1);
+  assertIncludes(gsiRule, "color-scheme: light;", ".gsi 에 color-scheme: light 가 없습니다");
+  assertIncludes(gsiRule, "display: flex;", ".gsi 가 flex 정렬을 유지하지 않습니다");
+  assertIncludes(gsiRule, "justify-content: center;", ".gsi 가 가운데 정렬을 유지하지 않습니다");
+  assertNotIncludes(gsiRule, "overflow: hidden", ".gsi 에 overflow: hidden 이 새로 들어가 44px 래퍼 안 40px 버튼을 자를 수 있습니다");
+  assertIncludes(INDEX, '<div id="gsi-button" class="gsi"></div>', "Google 로그인 버튼 컨테이너(#gsi-button.gsi)가 바뀌었습니다");
 });
 
 /* ------------------------------------------------------------------ 실행기 */
