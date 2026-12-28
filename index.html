@@ -133,9 +133,11 @@
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
-            <!-- 영업1팀 응모 담당 신규 뮤즈 황사원(contest) — 2026-12-28 확정 호칭 · 박과장 아래 · 응모 전담 · 프로필 사진 확정 전 이모지 아바타(확정 시 avi-photo + img onerror 폴백으로 교체) -->
+            <!-- 영업1팀 응모 담당 신규 뮤즈 황사원(contest) — 2026-12-28 확정 호칭 · 박과장 아래 · 응모 전담 · v62 프로필 사진 반영(avi-photo + thumb img · 실패 시 📮 폴백) -->
             <button type="button" class="person" data-room="contest" aria-label="황사원 · 영업1팀 응모 담당 · 박과장 아래 · 신규 뮤즈 · source contest · 피클 폴링">
-              <span class="avi avi-lg avi-team1" aria-hidden="true">📮</span>
+              <span class="avi avi-lg avi-photo avi-team1" aria-hidden="true" data-fallback="📮">
+                <img src="assets/avatars/thumb/contest.jpg?v=1" data-full="assets/avatars/contest.jpg?v=1" alt="" width="256" height="256" loading="lazy" onerror="window.aiOfficeAvatarFallback&amp;&amp;window.aiOfficeAvatarFallback(this)">
+              </span>
               <span class="person-main">
                 <span class="person-name">황사원 <span class="team-chip t1">영업1팀</span></span>
                 <span class="person-sub">응모 담당 · 공모전·이벤트 응모 전담</span>
@@ -257,9 +259,11 @@
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
-            <!-- 크리에이티브팀 신규 피클 손사원(creative3) — 2026-12-28 확정 호칭 · 심계장 아래 · 마사원 협조 · 프로필 사진 확정 전 이모지 아바타(확정 시 avi-photo + img onerror 폴백으로 교체) -->
+            <!-- 크리에이티브팀 신규 피클 손사원(creative3) — 2026-12-28 확정 호칭 · 심계장 아래 · 마사원 협조 · v62 프로필 사진 반영(avi-photo + thumb img · 실패 시 🖌 폴백) -->
             <button type="button" class="person" data-room="creative3" aria-label="손사원 · 크리에이티브팀 신규 피클 · 심계장 아래 · 이미지·그래픽 제작 · source creative3 · 피클 폴링">
-              <span class="avi avi-lg avi-choi" aria-hidden="true">🖌</span>
+              <span class="avi avi-lg avi-photo avi-choi" aria-hidden="true" data-fallback="🖌">
+                <img src="assets/avatars/thumb/creative3.jpg?v=1" data-full="assets/avatars/creative3.jpg?v=1" alt="" width="256" height="256" loading="lazy" onerror="window.aiOfficeAvatarFallback&amp;&amp;window.aiOfficeAvatarFallback(this)">
+              </span>
               <span class="person-main">
                 <span class="person-name">손사원 <span class="team-chip t8">크리에이티브팀</span></span>
                 <span class="person-sub">이미지·그래픽 제작 · LINE·OGQ·썸네일</span>
@@ -739,6 +743,6 @@
   </div>
 
   <script src="js/config.js?v=14"></script>
-  <script src="js/app.js?v=60"></script>
+  <script src="js/app.js?v=61"></script>
 </body>
 </html>

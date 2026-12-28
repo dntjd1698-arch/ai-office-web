@@ -87,6 +87,10 @@
   var TEAM1_AVATAR_VER = "?v=5";
   // v3: 마사원(creative2) 프로필 사진 v3(흰 배경 정장 증명사진 스타일 1024×1024 JPEG) 교체 — 새 파일만 따로 무효화한다.
   var CREATIVE2_AVATAR_VER = "?v=3";
+  // v62: 손사원(creative3) 프로필 확정본(512×512 JPEG) 반영 — 새 파일만 따로 무효화한다.
+  var CREATIVE3_AVATAR_VER = "?v=1";
+  // v62: 황사원(contest) 프로필 확정본(512×512 JPEG) 반영 — 새 파일만 따로 무효화한다.
+  var CONTEST_AVATAR_VER = "?v=1";
   var PHOTOS = {
     ceo: AVATAR_THUMB_DIR + "ceo.jpg" + AVATAR_VER,
     pickle: AVATAR_THUMB_DIR + "pickle.jpg" + AVATAR_VER,
@@ -102,10 +106,12 @@
     creative2: AVATAR_THUMB_DIR + "creative2.jpg" + CREATIVE2_AVATAR_VER,
     claude: AVATAR_THUMB_DIR + "claude.jpg" + AVATAR_VER,
     team1: AVATAR_THUMB_DIR + "team1.jpg" + TEAM1_AVATAR_VER,
+    // v62: 손사원(creative3)·황사원(contest) 확정 프로필 사진(원본 512×512 JPEG + 256×256 썸네일).
+    creative3: AVATAR_THUMB_DIR + "creative3.jpg" + CREATIVE3_AVATAR_VER,
+    contest: AVATAR_THUMB_DIR + "contest.jpg" + CONTEST_AVATAR_VER,
   };
-  // v60: creative3(손사원)·contest(황사원)는 확정 프로필 사진 전까지 사진 없이 이모지 아바타로 표시한다.
-  //   확정 사진을 받으면 assets/avatars/creative3.jpg · contest.jpg(와 thumb/)를 넣고
-  //   PHOTOS.creative3 · PHOTOS.contest 를 추가해 SPEAKERS · ROOMS(DM) · CREATIVE_MEMBERS/ALL_MEMBERS 의 photo 에 연결한다.
+  // v62: creative3(손사원)·contest(황사원) 모두 확정 프로필 사진이 들어와 사진 아바타(avi-photo)로 표시한다.
+  //   썸네일 로드에 실패하면 avatarFullURL 로 원본을 한 번 시도하고, 그것도 실패하면 기존 이모지(🖌 · 📮)로 돌아간다.
   // 썸네일 경로에서 같은 이름의 1024×1024 원본 경로를 만든다(썸네일 실패 시 폴백).
   function avatarFullURL(photo) {
     return String(photo || "").replace(AVATAR_THUMB_DIR, AVATAR_DIR);
@@ -125,12 +131,12 @@
     creative: { key: "creative", label: "심계장", avatar: "🎨", photo: PHOTOS.system, cls: "avi-choi" },
     // 크리에이티브팀 편집·후가공 전담(v1.4.31) — creative2 (마사원). 심계장과 같은 크리에이티브팀 사진 아바타 클래스를 그대로 쓴다.
     creative2: { key: "creative2", label: CREATIVE2_LABEL, avatar: "🎬", photo: PHOTOS.creative2, cls: "avi-choi" },
-    // 크리에이티브팀 신규 피클(v1.4.58) — creative3 (손사원). 사진 전까지 심계장과 같은 크리에이티브팀 계열(avi-choi) 이모지 아바타.
-    creative3: { key: "creative3", label: CREATIVE3_LABEL, avatar: "🖌", cls: "avi-choi" },
+    // 크리에이티브팀 신규 피클(v1.4.58) — creative3 (손사원). v62: 프로필 사진 반영(avi-photo · 실패 시 🖌 폴백).
+    creative3: { key: "creative3", label: CREATIVE3_LABEL, avatar: "🖌", photo: PHOTOS.creative3, cls: "avi-choi" },
     // 영업1팀(v47) — 박과장(박대철 과장)이 영업1팀 담당으로, 영업부 소속 1:1 방·선택 참여자로 답한다.
     team1: { key: "team1", label: "박과장", avatar: "💼", photo: PHOTOS.team1, cls: "avi-team1" },
-    // 영업1팀 응모 담당 신규 뮤즈(v1.4.56) — contest (황사원). 사진 전까지 박과장과 같은 영업1팀 계열(avi-team1) 이모지 아바타.
-    contest: { key: "contest", label: CONTEST_LABEL, avatar: "📮", cls: "avi-team1" },
+    // 영업1팀 응모 담당 신규 뮤즈(v1.4.56) — contest (황사원). v62: 프로필 사진 반영(avi-photo · 실패 시 📮 폴백).
+    contest: { key: "contest", label: CONTEST_LABEL, avatar: "📮", photo: PHOTOS.contest, cls: "avi-team1" },
     // 듀주임은 화면에서 빠졌지만, 예전 기록이 남아 있으면 이름·아바타는 그대로 보여 준다.
     duet: { key: "duet", label: "듀주임", avatar: "🎼", cls: "avi-duet" },
   };
@@ -167,7 +173,7 @@
   // 마사원(creative2, 심계장 팀장 직속 · 편집·후가공 전담) → 전사 접근 최계장 4인 순.
   var CREATIVE_MEMBERS = [
     { source: "creative", label: "심계장", avatar: "🎨", photo: PHOTOS.system },
-    { source: "creative3", label: CREATIVE3_LABEL, avatar: "🖌" },
+    { source: "creative3", label: CREATIVE3_LABEL, avatar: "🖌", photo: PHOTOS.creative3 },
     { source: "creative2", label: CREATIVE2_LABEL, avatar: "🎬", photo: PHOTOS.creative2 },
     { source: "system", label: "최계장", avatar: "🛠", photo: PHOTOS.choi },
   ];
@@ -186,7 +192,7 @@
     { source: "hr", label: "지사원", avatar: "🗂️", photo: PHOTOS.hr },
     { source: "system", label: "최계장", avatar: "🛠", photo: PHOTOS.choi },
     { source: "creative", label: "심계장", avatar: "🎨", photo: PHOTOS.system },
-    { source: "creative3", label: CREATIVE3_LABEL, avatar: "🖌" },
+    { source: "creative3", label: CREATIVE3_LABEL, avatar: "🖌", photo: PHOTOS.creative3 },
     { source: "creative2", label: CREATIVE2_LABEL, avatar: "🎬", photo: PHOTOS.creative2 },
     { source: "asset", label: "강이사", avatar: "💹", photo: PHOTOS.asset },
   ];
@@ -360,6 +366,7 @@
       dept: "sales",
       name: CONTEST_LABEL,
       emoji: "📮",
+      photo: PHOTOS.contest,
       cls: "avi-team1",
       source: "contest",
       role: "뮤즈 · 영업1팀 응모 담당 · 박과장 아래 · 피클 폴링",
@@ -485,6 +492,7 @@
       dept: "creative",
       name: CREATIVE3_LABEL,
       emoji: "🖌",
+      photo: PHOTOS.creative3,
       cls: "avi-choi",
       source: "creative3",
       role: "Pickle AI · 크리에이티브팀 · 이미지·그래픽 제작 · 심계장 아래 · 마사원 협조 · 피클 폴링",

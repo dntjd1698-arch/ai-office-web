@@ -218,9 +218,10 @@ function assertNotIncludes(haystack, needle, message) {
 /* v59 — 아바타 256×256 경량 썸네일 우선 사용(직원 탭 목록·카드·말풍선) — app.js v58 · style.css v42 */
 /* v60 — 2026-12-27 역할 맞교대(심계장=크리에이티브 creative ↔ 최계장=시스템 system) — app.js v59 · style.css v43 */
 /* v61 — 2026-12-28 신규 2인 반영(creative3 손사원 · contest 황사원) — app.js v60 · style.css v43 */
-test("index.html 캐시 버전이 올라간다 (app.js v60 · style.css v43)", () => {
-  assertIncludes(INDEX, 'js/app.js?v=60"', "app.js 캐시 버전이 v60 이 아닙니다");
-  assertNotIncludes(INDEX, "js/app.js?v=59", "옛 app.js v59 캐시 버전이 남아 있습니다");
+/* v62 — 2026-12-28 손사원(creative3)·황사원(contest) 확정 프로필 사진 반영 — app.js v61 · style.css v43 */
+test("index.html 캐시 버전이 올라간다 (app.js v61 · style.css v43)", () => {
+  assertIncludes(INDEX, 'js/app.js?v=61"', "app.js 캐시 버전이 v61 이 아닙니다");
+  assertNotIncludes(INDEX, "js/app.js?v=60", "옛 app.js v60 캐시 버전이 남아 있습니다");
   assertIncludes(INDEX, 'css/style.css?v=43"', "style.css 캐시 버전이 v43 이 아닙니다");
   assertNotIncludes(INDEX, 'css/style.css?v=42"', "옛 style.css v42 캐시 버전이 남아 있습니다");
 });
@@ -2677,9 +2678,11 @@ test("v58 — API 요청(feed·healthz)에 AbortSignal 타임아웃이 걸린다
 });
 
 /* ------------------------------------------------------------------ v59 아바타 256×256 경량 썸네일 */
-const AVATAR_NAMES = ["ceo", "choi", "claude", "creative2", "finance", "gemini", "hr", "manus", "marketing", "muse", "pickle", "system", "team1"];
+const AVATAR_NAMES = ["ceo", "choi", "claude", "contest", "creative2", "creative3", "finance", "gemini", "hr", "manus", "marketing", "muse", "pickle", "system", "team1"];
+/* v62 — contest(황사원)·creative3(손사원) 확정 프로필 사진은 수령 원본 그대로 512×512 JPEG 로 넣었다(나머지 13명은 1024×1024). */
+const AVATAR_NEW_512 = ["contest", "creative3"];
 
-test("v59 — 13명 아바타의 256×256 썸네일이 모두 있고 원본(1024×1024)은 그대로 보존된다", () => {
+test("v59 — 15명 아바타의 256×256 썸네일이 모두 있고 원본(1024×1024 · 신규 2인 512×512)은 그대로 보존된다", () => {
   let origTotal = 0;
   let thumbTotal = 0;
   AVATAR_NAMES.forEach((name) => {
@@ -2693,7 +2696,8 @@ test("v59 — 13명 아바타의 256×256 썸네일이 모두 있고 원본(1024
     assert(thumbBuf[0] === 0xff && thumbBuf[1] === 0xd8, "thumb/" + name + ".jpg 가 JPEG 이 아닙니다");
     const origSize = jpegSize(origBuf);
     const thumbSize = jpegSize(thumbBuf);
-    assert(origSize && origSize.width === 1024 && origSize.height === 1024, name + ".jpg 원본이 1024×1024 가 아닙니다");
+    const origEdge = AVATAR_NEW_512.indexOf(name) >= 0 ? 512 : 1024;
+    assert(origSize && origSize.width === origEdge && origSize.height === origEdge, name + ".jpg 원본이 " + origEdge + "×" + origEdge + " 가 아닙니다");
     assert(thumbSize && thumbSize.width === 256 && thumbSize.height === 256, "thumb/" + name + ".jpg 가 256×256 이 아닙니다");
     assert(thumbBuf.length < 30 * 1024, "thumb/" + name + ".jpg 가 30KB 를 넘습니다: " + thumbBuf.length);
     origTotal += origBuf.length;
@@ -2706,7 +2710,7 @@ test("v59 — 13명 아바타의 256×256 썸네일이 모두 있고 원본(1024
   assertEqual(
     thumbFiles.join(","),
     AVATAR_NAMES.map((n) => n + ".jpg").sort().join(","),
-    "thumb/ 폴더 파일 목록이 원본 13개와 다릅니다"
+    "thumb/ 폴더 파일 목록이 원본 15개와 다릅니다"
   );
   assertIncludes(README, "v59", "README 에 v59 썸네일 최적화 설명이 없습니다");
 });
@@ -2736,7 +2740,7 @@ test("v59 — js/app.js 의 PHOTOS 도 썸네일 경로를 쓰고 avatarFullURL 
   const end = APP.indexOf("};", start);
   assert(start !== -1 && end > start, "app.js 에서 PHOTOS 정의를 찾지 못했습니다");
   const block = APP.slice(start, end);
-  const keys = ["ceo", "pickle", "muse", "manus", "gemini", "finance", "marketing", "asset", "system", "hr", "choi", "creative2", "claude", "team1"];
+  const keys = ["ceo", "pickle", "muse", "manus", "gemini", "finance", "marketing", "asset", "system", "hr", "choi", "creative2", "claude", "team1", "creative3", "contest"];
   keys.forEach((key) => {
     const line = block.split("\n").find((l) => l.trim().indexOf(key + ":") === 0);
     assert(line, "PHOTOS." + key + " 항목이 없습니다");
@@ -2797,7 +2801,7 @@ function photoBlock() {
 }
 
 /* ------------------------------------------- v61 — 2026-12-28 신규 2인: creative3(손사원) · contest(황사원) */
-test("v61 — 직원 화면에 손사원(creative3) 카드가 크리에이티브팀 이모지 아바타로 있다", () => {
+test("v62 — 직원 화면에 손사원(creative3) 카드가 크리에이티브팀 사진 아바타로 있다", () => {
   const card = personCard("creative3");
   assertIncludes(card, "손사원", "creative3 카드 이름이 '손사원'이 아닙니다");
   assertIncludes(card, 'team-chip t8">크리에이티브팀<', "손사원 카드 배지가 '크리에이티브팀'이 아닙니다");
@@ -2806,14 +2810,21 @@ test("v61 — 직원 화면에 손사원(creative3) 카드가 크리에이티브
   assertIncludes(card, "마사원 협조", "손사원 카드에 '마사원 협조' 표기가 없습니다");
   assertIncludes(card, 'id="creative3-via"', "손사원 카드에 폴링 방식 태그(#creative3-via)가 없습니다");
   assertIncludes(card, 'id="creative3-pending"', "손사원 카드에 대기 건수 태그(#creative3-pending)가 없습니다");
-  assertIncludes(card, 'class="avi avi-lg avi-choi" aria-hidden="true">🖌<', "손사원 아바타가 크리에이티브팀 계열 이모지 아바타(avi-choi)가 아닙니다");
-  assertNotIncludes(card, "<img", "손사원 카드에 사진(img) 아바타가 들어 있습니다(확정 사진 전에는 이모지)");
-  assertNotIncludes(INDEX, "creative3.jpg", "index.html 이 존재하지 않는 creative3.jpg 를 참조합니다");
-  assertNotIncludes(photoBlock(), "creative3", "PHOTOS 에 아직 파일이 없는 creative3 항목이 들어 있습니다");
-  assertIncludes(APP, "creative3: { key: \"creative3\", label: CREATIVE3_LABEL, avatar: \"🖌\", cls: \"avi-choi\" }", "app.js SPEAKERS creative3 이 이모지 아바타(사진 없음)가 아닙니다");
+  assertIncludes(card, 'class="avi avi-lg avi-photo avi-choi" aria-hidden="true" data-fallback="🖌"', "손사원 아바타가 크리에이티브팀 사진 아바타(avi-photo · 폴백 🖌)가 아닙니다");
+  assertIncludes(
+    card,
+    '<img src="assets/avatars/thumb/creative3.jpg?v=1" data-full="assets/avatars/creative3.jpg?v=1" alt="" width="256" height="256" loading="lazy" onerror="window.aiOfficeAvatarFallback&amp;&amp;window.aiOfficeAvatarFallback(this)">',
+    "손사원 카드 사진 아바타 마크업이 썸네일 우선·원본 폴백 방식이 아닙니다"
+  );
+  assertIncludes(INDEX, "assets/avatars/thumb/creative3.jpg?v=1", "index.html 이 creative3.jpg 썸네일을 참조하지 않습니다");
+  assertIncludes(photoBlock(), '"creative3.jpg" + CREATIVE3_AVATAR_VER', "PHOTOS.creative3 이 creative3.jpg 경로가 아닙니다");
+  assertIncludes(APP, 'var CREATIVE3_AVATAR_VER = "?v=1"', "app.js 의 creative3.jpg 캐시 버스터가 ?v=1 이 아닙니다");
+  assertIncludes(APP, 'creative3: { key: "creative3", label: CREATIVE3_LABEL, avatar: "🖌", photo: PHOTOS.creative3, cls: "avi-choi" }', "app.js SPEAKERS creative3 이 사진 아바타(photo: PHOTOS.creative3)가 아닙니다");
+  assertIncludes(APP, '{ source: "creative3", label: CREATIVE3_LABEL, avatar: "🖌", photo: PHOTOS.creative3 },', "app.js CREATIVE_MEMBERS/ALL_MEMBERS creative3 에 photo 가 없습니다");
+  assertIncludes(APP, 'name: CREATIVE3_LABEL,\n      emoji: "🖌",\n      photo: PHOTOS.creative3,', "app.js ROOMS creative3(1:1 방)에 photo 가 없습니다");
 });
 
-test("v61 — 직원 화면에 황사원(contest) 카드가 영업1팀 이모지 아바타로 있다", () => {
+test("v62 — 직원 화면에 황사원(contest) 카드가 영업1팀 사진 아바타로 있다", () => {
   const card = personCard("contest");
   assertIncludes(card, "황사원", "contest 카드 이름이 '황사원'이 아닙니다");
   assertIncludes(card, 'team-chip t1">영업1팀<', "황사원 카드 배지가 '영업1팀'이 아닙니다");
@@ -2821,14 +2832,56 @@ test("v61 — 직원 화면에 황사원(contest) 카드가 영업1팀 이모지
   assertIncludes(card, "박과장 아래", "황사원 카드에 '박과장 아래' 표기가 없습니다");
   assertIncludes(card, 'id="contest-via"', "황사원 카드에 폴링 방식 태그(#contest-via)가 없습니다");
   assertIncludes(card, 'id="contest-pending"', "황사원 카드에 대기 건수 태그(#contest-pending)가 없습니다");
-  assertIncludes(card, 'class="avi avi-lg avi-team1" aria-hidden="true">📮<', "황사원 아바타가 영업1팀 계열 이모지 아바타(avi-team1)가 아닙니다");
-  assertNotIncludes(card, "<img", "황사원 카드에 사진(img) 아바타가 들어 있습니다(확정 사진 전에는 이모지)");
-  assertNotIncludes(INDEX, "contest.jpg", "index.html 이 존재하지 않는 contest.jpg 를 참조합니다");
-  assertNotIncludes(photoBlock(), "contest", "PHOTOS 에 아직 파일이 없는 contest 항목이 들어 있습니다");
-  assertIncludes(APP, "contest: { key: \"contest\", label: CONTEST_LABEL, avatar: \"📮\", cls: \"avi-team1\" }", "app.js SPEAKERS contest 가 이모지 아바타(사진 없음)가 아닙니다");
-  ["creative3", "contest"].forEach((name) => {
-    assert(!fs.existsSync(path.join(ROOT, "assets", "avatars", name + ".jpg")), name + ".jpg 를 새로 만들면 안 됩니다(확정 사진은 유우성 님 측 제공)");
+  assertIncludes(card, 'class="avi avi-lg avi-photo avi-team1" aria-hidden="true" data-fallback="📮"', "황사원 아바타가 영업1팀 사진 아바타(avi-photo · 폴백 📮)가 아닙니다");
+  assertIncludes(
+    card,
+    '<img src="assets/avatars/thumb/contest.jpg?v=1" data-full="assets/avatars/contest.jpg?v=1" alt="" width="256" height="256" loading="lazy" onerror="window.aiOfficeAvatarFallback&amp;&amp;window.aiOfficeAvatarFallback(this)">',
+    "황사원 카드 사진 아바타 마크업이 썸네일 우선·원본 폴백 방식이 아닙니다"
+  );
+  assertIncludes(INDEX, "assets/avatars/thumb/contest.jpg?v=1", "index.html 이 contest.jpg 썸네일을 참조하지 않습니다");
+  assertIncludes(photoBlock(), '"contest.jpg" + CONTEST_AVATAR_VER', "PHOTOS.contest 가 contest.jpg 경로가 아닙니다");
+  assertIncludes(APP, 'var CONTEST_AVATAR_VER = "?v=1"', "app.js 의 contest.jpg 캐시 버스터가 ?v=1 이 아닙니다");
+  assertIncludes(APP, 'contest: { key: "contest", label: CONTEST_LABEL, avatar: "📮", photo: PHOTOS.contest, cls: "avi-team1" }', "app.js SPEAKERS contest 가 사진 아바타(photo: PHOTOS.contest)가 아닙니다");
+  assertIncludes(APP, 'name: CONTEST_LABEL,\n      emoji: "📮",\n      photo: PHOTOS.contest,', "app.js ROOMS contest(1:1 방)에 photo 가 없습니다");
+});
+
+test("v62 — 손사원(creative3)·황사원(contest) 확정 아바타(원본 512×512 · 썸네일 256×256)가 수령 원본과 바이트 동일하다", () => {
+  const expected = {
+    contest: {
+      bytes: 37050,
+      sha256: "d72438935849d35f9676c11652e59a23718492cae71c9b6da4715c9f2b91c4e2",
+      thumbBytes: 8574,
+      thumbSha256: "8b9b477d98c26ce2d865a5e8885070d14ced5ad4e2999b493e3634e359bce7c0",
+    },
+    creative3: {
+      bytes: 35309,
+      sha256: "b448ca060672fcefacc3d4989921ee9882428ad5973903a06911184001c1e516",
+      thumbBytes: 8425,
+      thumbSha256: "f52847a876aaef5731dd37157858029e7099c2e9588263049dece8b595352da7",
+    },
+  };
+  Object.keys(expected).forEach((name) => {
+    const exp = expected[name];
+    const origPath = path.join(ROOT, "assets", "avatars", name + ".jpg");
+    const thumbPath = path.join(ROOT, "assets", "avatars", "thumb", name + ".jpg");
+    assert(fs.existsSync(origPath), name + ".jpg 원본이 없습니다");
+    assert(fs.existsSync(thumbPath), "thumb/" + name + ".jpg 썸네일이 없습니다");
+    const buf = fs.readFileSync(origPath);
+    assertEqual(buf.length, exp.bytes, name + ".jpg 바이트 크기가 수령 원본과 다릅니다");
+    assertEqual(crypto.createHash("sha256").update(buf).digest("hex"), exp.sha256, name + ".jpg 가 수령 원본과 바이트 단위로 다릅니다");
+    assertEqual(buf[0].toString(16) + buf[1].toString(16), "ffd8", name + ".jpg 가 JPEG 이 아닙니다");
+    const size = jpegSize(buf);
+    assertEqual(size.width + "x" + size.height, "512x512", name + ".jpg 해상도가 512×512 가 아닙니다");
+    const tbuf = fs.readFileSync(thumbPath);
+    assertEqual(tbuf.length, exp.thumbBytes, "thumb/" + name + ".jpg 바이트 크기가 다릅니다");
+    assertEqual(crypto.createHash("sha256").update(tbuf).digest("hex"), exp.thumbSha256, "thumb/" + name + ".jpg 가 build_avatar_thumbs.py 결과와 다릅니다");
+    const tsize = jpegSize(tbuf);
+    assertEqual(tsize.width + "x" + tsize.height, "256x256", "thumb/" + name + ".jpg 해상도가 256×256 이 아닙니다");
   });
+  assertNotIncludes(INDEX, 'avi-lg avi-team1" aria-hidden="true">📮', "index.html 에 황사원 이모지 아바타가 남아 있습니다");
+  assertNotIncludes(INDEX, 'avi-lg avi-choi" aria-hidden="true">🖌', "index.html 에 손사원 이모지 아바타가 남아 있습니다");
+  assertNotIncludes(APP, 'avatar: "📮", cls: "avi-team1" }', "app.js SPEAKERS contest 가 아직 사진 없는 이모지 아바타입니다");
+  assertNotIncludes(APP, 'avatar: "🖌", cls: "avi-choi" }', "app.js SPEAKERS creative3 이 아직 사진 없는 이모지 아바타입니다");
 });
 
 test("v61 — 조직도에 영업1팀 산하 황사원(응모 담당) · 크리에이티브팀 산하 손사원(신규 피클) 자리가 보인다", () => {
@@ -2945,7 +2998,7 @@ test("v61 — 황사원(contest) 1:1 방이 박과장 방 다음에 있고 열�
   }
 });
 
-test("v61 — creative3·contest 답변은 각자 말풍선·이모지 아바타로 보이고 해당 방에만 보인다", async () => {
+test("v62 — creative3·contest 답변은 각자 말풍선·사진 아바타로 보이고 해당 방에만 보인다", async () => {
   const sonItem = item({
     id: "msg_v61_son",
     message: "LINE 스탬프 시안 부탁드립니다",
@@ -2976,10 +3029,12 @@ test("v61 — creative3·contest 답변은 각자 말풍선·이모지 아바타
     await flush();
     const creativeLog = app.doc.getElementById("chat-log");
     assertIncludes(creativeLog.textContent, "손사원", "크리에이티브팀 방에 손사원 이름이 없습니다");
-    const sonAvi = creativeLog.querySelector(".msg.them .avi.avi-choi");
-    assert(sonAvi, "손사원 이모지 아바타(avi-choi)가 없습니다");
-    assertIncludes(sonAvi.textContent, "🖌", "손사원 말풍선 아바타가 🖌 이 아닙니다");
-    assert(!sonAvi.classList.contains("avi-photo"), "손사원 말풍선 아바타가 사진(avi-photo)으로 렌더됐습니다");
+    const sonAvi = creativeLog.querySelector(".msg.them .avi.avi-photo.avi-choi");
+    assert(sonAvi, "손사원 사진 아바타(avi-photo · avi-choi)가 없습니다");
+    const sonImg = sonAvi.querySelector("img");
+    assert(sonImg, "손사원 말풍선 사진 아바타 img 가 없습니다");
+    assertIncludes(sonImg.getAttribute("src"), "assets/avatars/thumb/creative3.jpg", "손사원 말풍선 아바타가 creative3.jpg 썸네일이 아닙니다");
+    assertIncludes(sonImg.getAttribute("data-full") || "", "assets/avatars/creative3.jpg", "손사원 말풍선 아바타 data-full 이 creative3.jpg 원본이 아닙니다");
 
     app.doc.getElementById("room-back").click();
     await flush();
@@ -2987,10 +3042,12 @@ test("v61 — creative3·contest 답변은 각자 말풍선·이모지 아바타
     await flush();
     const salesLog = app.doc.getElementById("chat-log");
     assertIncludes(salesLog.textContent, "황사원", "영업부 방에 황사원 이름이 없습니다");
-    const hwangAvi = salesLog.querySelector(".msg.them .avi.avi-team1");
-    assert(hwangAvi, "황사원 이모지 아바타(avi-team1)가 없습니다");
-    assertIncludes(hwangAvi.textContent, "📮", "황사원 말풍선 아바타가 📮 가 아닙니다");
-    assert(!hwangAvi.classList.contains("avi-photo"), "황사원 말풍선 아바타가 사진(avi-photo)으로 렌더됐습니다");
+    const hwangAvi = salesLog.querySelector(".msg.them .avi.avi-photo.avi-team1");
+    assert(hwangAvi, "황사원 사진 아바타(avi-photo · avi-team1)가 없습니다");
+    const hwangImg = hwangAvi.querySelector("img");
+    assert(hwangImg, "황사원 말풍선 사진 아바타 img 가 없습니다");
+    assertIncludes(hwangImg.getAttribute("src"), "assets/avatars/thumb/contest.jpg", "황사원 말풍선 아바타가 contest.jpg 썸네일이 아닙니다");
+    assertIncludes(hwangImg.getAttribute("data-full") || "", "assets/avatars/contest.jpg", "황사원 말풍선 아바타 data-full 이 contest.jpg 원본이 아닙니다");
   } finally {
     close(app);
   }
