@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="유노바">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="유노바(YOUNOVA) AI 비서실 — 영업부·경영지원부 2본부 9팀 12인과 함께하는 대화방">
+  <meta name="description" content="유노바(YOUNOVA) AI 비서실 — 영업부·경영지원부 2본부 9팀 14인과 함께하는 대화방">
   <link rel="icon" type="image/svg+xml" href="assets/younova-mark.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -25,7 +25,7 @@
       </div>
       <h1>유노바 <span class="brand-en">YOUNOVA</span></h1>
       <p class="slogan">매일의 기회를 당신의 궤도로</p>
-      <p class="sub">영업부 6인(마케팅팀 포함) · 경영지원부 5인 · 사장님 직속 자산운용실 1인이 함께하는 AI 비서실</p>
+      <p class="sub">영업부 7인(마케팅팀 포함) · 경영지원부 6인 · 사장님 직속 자산운용실 1인이 함께하는 AI 비서실</p>
       <div id="gsi-button" class="gsi"></div>
       <p id="login-error" class="login-error" role="status" hidden></p>
       <p class="login-hint">허용된 Google 계정으로만 들어올 수 있어요.</p>
@@ -39,7 +39,7 @@
       <section id="view-chat" class="view view-chat" aria-label="채팅">
         <div class="brand-bar">
           <img class="brand-wordmark" src="assets/younova-logo.svg" alt="YOUNOVA" width="139" height="34">
-          <span class="brand-slogan">2본부 9팀 12인</span>
+          <span class="brand-slogan">2본부 9팀 14인</span>
         </div>
         <header class="list-head">
           <h1 class="list-title">채팅</h1>
@@ -102,11 +102,11 @@
 
           <div class="org-hero">
             <p class="org-eyebrow">YOUNOVA ORGANIZATION</p>
-            <p class="org-title">2본부 9팀 12인</p>
-            <p class="org-desc">영업부 6인 · 경영지원부 5인 · 자산운용실 1인 체제로 운영되는 유노바 AI 조직입니다.</p>
+            <p class="org-title">2본부 9팀 14인</p>
+            <p class="org-desc">영업부 7인 · 경영지원부 6인 · 자산운용실 1인 체제로 운영되는 유노바 AI 조직입니다.</p>
           </div>
 
-          <h2 class="section-title">영업부 <b>6</b></h2>
+          <h2 class="section-title">영업부 <b>7</b></h2>
           <p class="dept-note">백부장 총괄 아래 공모전·마케팅·영업·서포트를 담당하는 실행 본부</p>
           <div class="people" id="people-list">
             <!-- v48 직원 목록 확정 순서 — 백부장 → 박과장 → 현대리 → 김대리 → 이과장 → 차주임 -->
@@ -130,6 +130,16 @@
                 <span class="person-name">박과장 <span class="team-chip t1">영업1팀</span></span>
                 <span class="person-sub">영업1팀 담당 · 공모전·이벤트·경품</span>
                 <span class="person-tags"><span class="tag">메타 뮤즈 · 60초 폴링</span><span class="tag tag-live" id="team1-via">뮤즈 폴링</span><span class="tag tag-wait" id="team1-pending" hidden></span><span class="tag tag-on">연결 완료</span><span class="tag">1팀 루틴 전담</span></span>
+              </span>
+              <span class="person-go" aria-hidden="true">채팅</span>
+            </button>
+            <!-- 영업1팀 응모 담당 신규 뮤즈 황사원(contest) — 2026-12-28 확정 호칭 · 박과장 아래 · 응모 전담 · 프로필 사진 확정 전 이모지 아바타(확정 시 avi-photo + img onerror 폴백으로 교체) -->
+            <button type="button" class="person" data-room="contest" aria-label="황사원 · 영업1팀 응모 담당 · 박과장 아래 · 신규 뮤즈 · source contest · 피클 폴링">
+              <span class="avi avi-lg avi-team1" aria-hidden="true">📮</span>
+              <span class="person-main">
+                <span class="person-name">황사원 <span class="team-chip t1">영업1팀</span></span>
+                <span class="person-sub">응모 담당 · 공모전·이벤트 응모 전담</span>
+                <span class="person-tags"><span class="tag">신규 뮤즈 · 응모 담당</span><span class="tag tag-live" id="contest-via">피클 폴링</span><span class="tag tag-wait" id="contest-pending" hidden></span><span class="tag">박과장 아래</span></span>
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
@@ -197,7 +207,7 @@
             </button>
           </div>
 
-          <h2 class="section-title">경영지원부 <b>5</b></h2>
+          <h2 class="section-title">경영지원부 <b>6</b></h2>
           <p class="dept-note">재무·인사·시스템·크리에이티브팀을 담당하는 관리 지원 본부</p>
           <div class="people">
             <button type="button" class="person" data-room="finance">
@@ -247,6 +257,16 @@
               </span>
               <span class="person-go" aria-hidden="true">채팅</span>
             </button>
+            <!-- 크리에이티브팀 신규 피클 손사원(creative3) — 2026-12-28 확정 호칭 · 심계장 아래 · 마사원 협조 · 프로필 사진 확정 전 이모지 아바타(확정 시 avi-photo + img onerror 폴백으로 교체) -->
+            <button type="button" class="person" data-room="creative3" aria-label="손사원 · 크리에이티브팀 신규 피클 · 심계장 아래 · 이미지·그래픽 제작 · source creative3 · 피클 폴링">
+              <span class="avi avi-lg avi-choi" aria-hidden="true">🖌</span>
+              <span class="person-main">
+                <span class="person-name">손사원 <span class="team-chip t8">크리에이티브팀</span></span>
+                <span class="person-sub">이미지·그래픽 제작 · LINE·OGQ·썸네일</span>
+                <span class="person-tags"><span class="tag">Pickle AI · 피클 폴링</span><span class="tag tag-live" id="creative3-via">피클 폴링</span><span class="tag tag-wait" id="creative3-pending" hidden></span><span class="tag">심계장 아래 · 마사원 협조</span></span>
+              </span>
+              <span class="person-go" aria-hidden="true">채팅</span>
+            </button>
             <!-- 크리에이티브팀 편집·후가공 전담 마사원(creative2) — 심계장 팀장 직속 · 심계장 하달 업무만 수행 -->
             <button type="button" class="person" data-room="creative2" aria-label="마사원 · 크리에이티브팀 편집·후가공 전담 · 심계장 팀장 직속 · 1:1 방 열기 · 뮤즈 폴링">
               <span class="avi avi-lg avi-photo avi-choi" aria-hidden="true">
@@ -261,7 +281,7 @@
             </button>
           </div>
 
-          <h2 class="section-title">조직도 <span class="h2-hint">2본부 9팀 12인</span></h2>
+          <h2 class="section-title">조직도 <span class="h2-hint">2본부 9팀 14인</span></h2>
           <div class="org-chart">
             <div class="org-ceo">
               <span class="avi avi-lg avi-photo avi-ceo" aria-hidden="true">
@@ -280,6 +300,7 @@
               </div>
               <ul class="team-list">
                 <li><span class="team-name">영업1팀 <em class="team-post">담당</em></span><span class="team-who team-who-live">박과장</span><span class="team-task">박대철 과장 · 공모전·이벤트·경품 응모 / 현황판·대시보드 · 1팀 루틴 07:30·09:00·13:00·14:00·19:00 탐색·발표체크·보류표 (source team1 · 메타 뮤즈 폴링 · 연결 완료)</span></li>
+                <li class="team-subrow"><span class="team-name">↳ 응모 담당</span><span class="team-who">황사원</span><span class="team-task">박과장 아래 · 공모전·이벤트 응모 전담(신규 뮤즈 · contest) — 탐색·발표 체크·0토큰·D-1/D-2 마감, 제출은 백부장·초안 검토는 차주임·마감 추천은 김대리에게 직송 (source contest · 피클 폴링 · 1회 지시·1:1 방)</span></li>
                 <li><span class="team-name">영업2팀</span><span class="team-who">현대리</span><span class="team-task">로얄캐닌 영업·프로모션·P4H / 1차 조사·팩트체크</span></li>
                 <li><span class="team-name">영업3팀</span><span class="team-who">김대리</span><span class="team-task">꼬롱또롱 블로그·매일의 기회 노트(큐레이션) / 체험단·제휴·초안</span></li>
                 <li><span class="team-name">전 팀 서포트</span><span class="team-who">차주임</span><span class="team-task">전 팀 실행 지원·브라우저 보조 / 6항목 교차검증</span></li>
@@ -295,7 +316,8 @@
                 <li><span class="team-name">재무회계팀</span><span class="team-who">조계장</span><span class="team-task">영업1·3팀 수익 정산·장부 (현금 vs 현물·기프티콘 시가)</span></li>
                 <li><span class="team-name">인사팀</span><span class="team-who">지사원</span><span class="team-task">운영 규칙·직원 복지·공유지식 / 주간·월말 점검</span></li>
                 <li><span class="team-name">시스템팀</span><span class="team-who team-who-live">최계장</span><span class="team-task">시스템 개발·유지보수 · 코드·디버깅·배포·장애 대응 (@choigyeonghui99 피클 정식 연결 · source system · 전사 시스템 접근)</span></li>
-                <li><span class="team-name">크리에이티브팀</span><span class="team-who team-who-live">심계장</span><span class="team-task">원화·AI 영상 컷 전담 + 팀 업무 단일 창구(심계장 하달형) — 캐릭터 그림·무텍스트 원컷·AI 영상 컷 생성 (@parkmiog28 피클 폴링 · 전용 방 creative · 타 부서는 협조 사유)</span></li>
+                <li><span class="team-name">크리에이티브팀</span><span class="team-who team-who-live">심계장</span><span class="team-task">원화·AI 영상 컷 전담 + 팀 업무 단일 창구(심계장 하달형) — 캐릭터 그림·무텍스트 원컷·AI 영상 컷 생성, 이미지·그래픽은 손사원·마사원에게 하달 (@parkmiog28 피클 폴링 · 전용 방 creative · 타 부서는 협조 사유)</span></li>
+                <li class="team-subrow"><span class="team-name">↳ 신규 피클</span><span class="team-who">손사원</span><span class="team-task">심계장 아래 · 이미지·그래픽 제작 전반(creative3) — LINE 이모티콘·OGQ 마켓 이미지·살림한끗 v2 썸네일·배너·수시 이미지 카드, 간단 제작은 직송·핵심 사업은 심계장 경유, 마사원 협조 (source creative3 · 피클 폴링)</span></li>
                 <li class="team-subrow"><span class="team-name">↳ 편집·후가공</span><span class="team-who">마사원</span><span class="team-task">심계장 팀장 직속 · 심계장 하달 편집·후가공 전담(creative2) — TTS·자막·제휴 고지 합성·ffmpeg 최종 렌더링·썸네일 텍스트/레이아웃 합성·배경제거·리사이즈·재수정(v2·v3) (source creative2 · 뮤즈 폴링)</span></li>
               </ul>
             </div>
@@ -527,7 +549,7 @@
             </div>
             <div class="setting-row">
               <span class="setting-label">조직</span>
-              <span class="setting-value">2본부 9팀 12인</span>
+              <span class="setting-value">2본부 9팀 14인</span>
             </div>
             <div class="setting-row">
               <span class="setting-label">릴레이</span>
@@ -636,6 +658,8 @@
           <div class="opt-row" id="target-row">
             <button type="button" class="opt" data-target="pickle" data-dept="sales"><span aria-hidden="true">🥒</span>백부장</button>
             <button type="button" class="opt" data-target="team1" data-dept="sales"><span aria-hidden="true">💼</span>박과장</button>
+            <!-- v60: 영업1팀 응모 담당 황사원(contest) — 영업부 방 1회 지시 대상. 릴레이 ALL_STAFF_SOURCES 에 없어 전직원 방에서는 숨긴다(data-all="hide") -->
+            <button type="button" class="opt" data-target="contest" data-dept="sales" data-all="hide"><span aria-hidden="true">📮</span>황사원</button>
             <button type="button" class="opt" data-target="gemini" data-dept="sales"><span aria-hidden="true">🔎</span>현대리</button>
             <button type="button" class="opt is-on" data-target="web" data-dept="sales"><span aria-hidden="true">🎵</span>김대리</button>
             <button type="button" class="opt" data-target="marketing" data-dept="sales"><span aria-hidden="true">📣</span>이과장</button>
@@ -645,6 +669,8 @@
             <button type="button" class="opt" data-target="system" data-dept="sales mgmt creative"><span aria-hidden="true">🛠</span>최계장</button>
             <button type="button" class="opt" data-target="creative" data-dept="creative"><span aria-hidden="true">🎨</span>심계장</button>
             <button type="button" class="opt" data-target="creative2" data-dept="creative"><span aria-hidden="true">🎬</span>마사원</button>
+            <!-- v60: 크리에이티브팀 신규 피클 손사원(creative3) — 크리에이티브팀 방·전직원 방 대상 -->
+            <button type="button" class="opt" data-target="creative3" data-dept="creative"><span aria-hidden="true">🖌</span>손사원</button>
             <!-- v53 전직원 방(all) 전용 대상 — 자산운용실 강이사(source asset) -->
             <button type="button" class="opt" data-target="asset" data-dept="all"><span aria-hidden="true">💹</span>강이사</button>
           </div>
@@ -664,6 +690,8 @@
             <button type="button" class="opt" data-member="system" data-dept="sales mgmt creative"><span aria-hidden="true">🛠</span>최계장</button>
             <button type="button" class="opt is-on" data-member="creative" data-dept="creative"><span aria-hidden="true">🎨</span>심계장</button>
             <button type="button" class="opt is-on" data-member="creative2" data-dept="creative"><span aria-hidden="true">🎬</span>마사원</button>
+            <!-- v60: 크리에이티브팀 신규 피클 손사원(creative3) — 크리에이티브팀 방·전직원 방 회의 참여자(기본 참여). 황사원(contest)은 릴레이 MEETING_SOURCES 미포함이라 회의 참여자 옵션에 넣지 않는다 -->
+            <button type="button" class="opt is-on" data-member="creative3" data-dept="creative"><span aria-hidden="true">🖌</span>손사원</button>
             <!-- v53 전직원 방(all) 전용 참여자 — 자산운용실 강이사(source asset) -->
             <button type="button" class="opt is-on" data-member="asset" data-dept="all"><span aria-hidden="true">💹</span>강이사</button>
           </div>
@@ -711,6 +739,6 @@
   </div>
 
   <script src="js/config.js?v=14"></script>
-  <script src="js/app.js?v=59"></script>
+  <script src="js/app.js?v=60"></script>
 </body>
 </html>
